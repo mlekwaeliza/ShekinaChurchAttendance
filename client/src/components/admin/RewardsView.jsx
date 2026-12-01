@@ -35,10 +35,8 @@ import { fdate } from '../../utils/date';
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 const getRankMedal = (rank) => {
-  if (rank === 1) return { icon: '🥇', color: '#F59E0B', bg: 'rgba(245,158,11,0.12)' };
-  if (rank === 2) return { icon: '🥈', color: '#94A3B8', bg: 'rgba(148,163,184,0.12)' };
-  if (rank === 3) return { icon: '🥉', color: '#CD7C2F', bg: 'rgba(205,124,47,0.12)' };
-  return { icon: String(rank), color: '#64748B', bg: 'rgba(100,116,139,0.08)' };
+  if (rank <= 3) return { icon: String(rank), color: '#5ec7ba', bg: 'rgba(20,168,150,0.12)' };
+  return { icon: String(rank), color: '#94A3B8', bg: 'rgba(148,163,184,0.08)' };
 };
 
 const ScoreBar = ({ value, max = 100, color = '#14a896' }) => (
@@ -73,7 +71,7 @@ const RankDelta = ({ delta }) => {
           gap: 2,
           color: '#34D399',
           fontSize: 11,
-          fontWeight: 700
+          fontWeight: 600
         }}
       >
         <ArrowUpRight size={12} /> +{delta}
@@ -88,14 +86,14 @@ const RankDelta = ({ delta }) => {
           gap: 2,
           color: '#F87171',
           fontSize: 11,
-          fontWeight: 700
+          fontWeight: 600
         }}
       >
         <ArrowDownRight size={12} /> {delta}
       </span>
     );
   return (
-    <span style={{ color: '#64748B', fontSize: 11 }}>
+    <span style={{ color: '#94A3B8', fontSize: 11 }}>
       <Minus size={10} />
     </span>
   );
@@ -110,7 +108,7 @@ const Badge = ({ badge }) => (
       gap: 4,
       padding: '2px 8px',
       borderRadius: 99,
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: 600,
       background: 'rgba(20,168,150,0.12)',
       color: '#5ec7ba',
@@ -166,23 +164,21 @@ const InsightCard = ({ insight }) => {
 const KpiCard = ({ label, name, score, secondary, icon, color }) => (
   <div
     style={{
-      background: 'linear-gradient(135deg, rgba(15,23,42,0.9), rgba(30,41,59,0.9))',
-      border: '1px solid rgba(20,168,150,0.15)',
+      background: '#0F172A',
+      border: '1px solid rgba(148,163,184,0.18)',
       borderRadius: 14,
       padding: '16px 18px',
       display: 'flex',
       flexDirection: 'column',
       gap: 8,
-      transition: 'transform 0.2s, box-shadow 0.2s',
+      transition: 'box-shadow 0.2s',
       cursor: 'default',
       minWidth: 0
     }}
     onMouseEnter={(e) => {
-      e.currentTarget.style.transform = 'translateY(-2px)';
-      e.currentTarget.style.boxShadow = '0 8px 30px rgba(20,168,150,0.15)';
+      e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.18)';
     }}
     onMouseLeave={(e) => {
-      e.currentTarget.style.transform = 'translateY(0)';
       e.currentTarget.style.boxShadow = 'none';
     }}
   >
@@ -190,10 +186,8 @@ const KpiCard = ({ label, name, score, secondary, icon, color }) => (
       <span
         style={{
           fontSize: 11,
-          fontWeight: 700,
-          textTransform: 'uppercase',
-          letterSpacing: '0.08em',
-          color: '#64748B'
+          fontWeight: 600,
+          color: '#94A3B8'
         }}
       >
         {label}
@@ -217,7 +211,7 @@ const KpiCard = ({ label, name, score, secondary, icon, color }) => (
       style={{
         margin: 0,
         fontSize: 15,
-        fontWeight: 700,
+        fontWeight: 600,
         color: '#F1F5F9',
         lineHeight: 1.3,
         overflow: 'hidden',
@@ -231,7 +225,7 @@ const KpiCard = ({ label, name, score, secondary, icon, color }) => (
     {score != null && (
       <div style={{ marginTop: 2 }}>
         <ScoreBar value={score} color={color} />
-        <span style={{ fontSize: 11, color, fontWeight: 700 }}>{score}%</span>
+        <span style={{ fontSize: 11, color, fontWeight: 600 }}>{score}%</span>
       </div>
     )}
   </div>
@@ -255,7 +249,7 @@ const WeightRow = ({ label, keyName, value, onChange }) => (
         width: 36,
         textAlign: 'center',
         fontSize: 13,
-        fontWeight: 700,
+        fontWeight: 600,
         color: '#5ec7ba',
         background: 'rgba(20,168,150,0.1)',
         borderRadius: 6,
@@ -304,9 +298,8 @@ const LeaderboardRow = ({
         alignItems: 'center',
         gap: 12,
         padding: '14px 16px',
-        background:
-          rank <= 3 ? `linear-gradient(135deg, ${medal.bg}, transparent)` : 'rgba(15,23,42,0.5)',
-        border: `1px solid ${rank <= 3 ? `${medal.color}20` : 'rgba(71,85,105,0.3)'}`,
+        background: rank <= 3 ? medal.bg : 'rgba(15,23,42,0.5)',
+        border: rank <= 3 ? '1px solid rgba(20,168,150,0.25)' : '1px solid rgba(71,85,105,0.3)',
         borderRadius: 12,
         cursor: onClick ? 'pointer' : 'default',
         transition: 'transform 0.15s, box-shadow 0.15s',
@@ -332,12 +325,12 @@ const LeaderboardRow = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: rank <= 3 ? 16 : 13,
-          fontWeight: 800,
+          fontSize: 13,
+          fontWeight: 600,
           color: medal.color
         }}
       >
-        {rank <= 3 ? medal.icon : rank}
+        {rank}
       </div>
 
       {/* Name + sub */}
@@ -346,7 +339,7 @@ const LeaderboardRow = ({
           <p
             style={{
               margin: 0,
-              fontWeight: 700,
+              fontWeight: 600,
               color: '#F1F5F9',
               fontSize: 14,
               overflow: 'hidden',
@@ -365,7 +358,7 @@ const LeaderboardRow = ({
             style={{
               margin: 0,
               fontSize: 11,
-              color: '#64748B',
+              color: '#94A3B8',
               marginTop: 2,
               display: 'flex',
               alignItems: 'center',
@@ -382,13 +375,13 @@ const LeaderboardRow = ({
                   background: 'rgba(249,115,22,0.1)',
                   color: '#F97316',
                   fontSize: 9,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 2
                 }}
               >
-                ⏰ Avg: {item.avgSubmissionTime}
+                Avg: {item.avgSubmissionTime}
               </span>
             )}
             {item.leader_name && (
@@ -399,7 +392,7 @@ const LeaderboardRow = ({
                   background: 'rgba(167,139,250,0.12)',
                   color: '#A78BFA',
                   fontSize: 9,
-                  fontWeight: 700
+                  fontWeight: 600
                 }}
               >
                 Reports {item.submitted_days || 0}/{item.assigned_days || 0} · Members{' '}
@@ -415,16 +408,16 @@ const LeaderboardRow = ({
 
       {/* Score */}
       <div style={{ textAlign: 'right', flexShrink: 0, minWidth: 60 }}>
-        <p style={{ margin: 0, fontSize: 18, fontWeight: 800, color: metricColor, lineHeight: 1 }}>
+        <p style={{ margin: 0, fontSize: 18, fontWeight: 600, color: metricColor, lineHeight: 1 }}>
           {score}
         </p>
-        <p style={{ margin: 0, fontSize: 10, color: '#64748B', marginTop: 2 }}>
+        <p style={{ margin: 0, fontSize: 10, color: '#94A3B8', marginTop: 2 }}>
           {subLabel || 'Score'}
         </p>
       </div>
 
       {onClick && (
-        <ChevronRight size={16} color="#64748B" style={{ flexShrink: 0, marginLeft: 4 }} />
+        <ChevronRight size={16} color="#94A3B8" style={{ flexShrink: 0, marginLeft: 4 }} />
       )}
     </div>
   );
@@ -515,7 +508,7 @@ const FamilyManager = ({ families, allMembers, onRefresh, styles }) => {
           border: '1px solid rgba(71,85,105,0.25)'
         }}
       >
-        <div style={{ fontSize: 13, fontWeight: 700, color: '#b8e6e0', marginBottom: 10 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: '#b8e6e0', marginBottom: 10 }}>
           Create New Family
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -558,7 +551,7 @@ const FamilyManager = ({ families, allMembers, onRefresh, styles }) => {
           border: '1px solid rgba(71,85,105,0.25)'
         }}
       >
-        <div style={{ fontSize: 13, fontWeight: 700, color: '#b8e6e0', marginBottom: 10 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: '#b8e6e0', marginBottom: 10 }}>
           Assign Member to Family
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -608,7 +601,7 @@ const FamilyManager = ({ families, allMembers, onRefresh, styles }) => {
 
       {/* Family list */}
       {families.length === 0 ? (
-        <p style={{ color: '#64748B', textAlign: 'center', padding: 40 }}>
+        <p style={{ color: '#94A3B8', textAlign: 'center', padding: 40 }}>
           No families created yet. Create one above to get started.
         </p>
       ) : (
@@ -638,10 +631,10 @@ const FamilyManager = ({ families, allMembers, onRefresh, styles }) => {
                 <Home size={16} color="#5ec7ba" />
               </div>
               <div style={{ flex: 1 }}>
-                <p style={{ margin: 0, fontWeight: 700, color: '#F1F5F9', fontSize: 14 }}>
+                <p style={{ margin: 0, fontWeight: 600, color: '#F1F5F9', fontSize: 14 }}>
                   {f.name}
                 </p>
-                <p style={{ margin: 0, fontSize: 11, color: '#64748B' }}>
+                <p style={{ margin: 0, fontSize: 11, color: '#94A3B8' }}>
                   {f.memberCount} member{f.memberCount !== 1 ? 's' : ''}
                 </p>
               </div>
@@ -809,27 +802,21 @@ const RewardsView = () => {
   const s = {
     root: {
       fontFamily: "'Inter', -apple-system, sans-serif",
-      background: 'transparent',
+      background: '#0B1220',
+      border: '1px solid rgba(148,163,184,0.14)',
+      borderRadius: 18,
+      padding: 20,
       minHeight: '100%',
       color: '#F1F5F9'
     },
     header: {
-      background: 'linear-gradient(135deg, rgba(10,15,30,0.95) 0%, rgba(15,23,42,0.95) 100%)',
-      border: '1px solid rgba(20,168,150,0.18)',
+      background: '#0F172A',
+      border: '1px solid rgba(148,163,184,0.16)',
       borderRadius: 18,
       padding: '24px 28px',
       marginBottom: 20,
       position: 'relative',
       overflow: 'hidden'
-    },
-    heroGlow: {
-      position: 'absolute',
-      top: -40,
-      right: -40,
-      width: 200,
-      height: 200,
-      background: 'radial-gradient(circle, rgba(20,168,150,0.2) 0%, transparent 70%)',
-      pointerEvents: 'none'
     },
     tabBar: {
       display: 'flex',
@@ -849,12 +836,11 @@ const RewardsView = () => {
       borderRadius: 9,
       cursor: 'pointer',
       fontSize: 13,
-      fontWeight: active ? 700 : 500,
+      fontWeight: active ? 600 : 500,
       background: active ? '#0d897b' : 'transparent',
-      color: active ? '#FFF' : '#64748B',
+      color: active ? '#FFF' : '#94A3B8',
       border: 'none',
-      transition: 'all 0.2s',
-      boxShadow: active ? '0 2px 12px rgba(20,168,150,0.35)' : 'none'
+      transition: 'background-color 0.2s, color 0.2s'
     }),
     filterBar: {
       display: 'flex',
@@ -871,22 +857,20 @@ const RewardsView = () => {
       fontSize: 12,
       fontWeight: active ? 700 : 500,
       background: active ? 'rgba(20,168,150,0.25)' : 'transparent',
-      color: active ? '#5ec7ba' : '#64748B',
+      color: active ? '#5ec7ba' : '#94A3B8',
       border: active ? '1px solid rgba(20,168,150,0.3)' : '1px solid transparent',
-      transition: 'all 0.15s'
+      transition: 'background-color 0.15s, color 0.15s, border-color 0.15s'
     }),
     section: {
-      background: 'linear-gradient(135deg, rgba(10,15,30,0.8), rgba(15,23,42,0.8))',
+      background: '#0F172A',
       border: '1px solid rgba(71,85,105,0.25)',
       borderRadius: 16,
       padding: '20px 22px'
     },
     sectionTitle: {
-      fontSize: 12,
-      fontWeight: 700,
-      textTransform: 'uppercase',
-      letterSpacing: '0.08em',
-      color: '#64748B',
+      fontSize: 13,
+      fontWeight: 600,
+      color: '#94A3B8',
       display: 'flex',
       alignItems: 'center',
       gap: 6,
@@ -910,8 +894,8 @@ const RewardsView = () => {
       padding: 20
     },
     modalBox: {
-      background: 'linear-gradient(135deg, #0F172A, #1E293B)',
-      border: '1px solid rgba(20,168,150,0.25)',
+      background: '#0F172A',
+      border: '1px solid rgba(148,163,184,0.2)',
       borderRadius: 18,
       padding: 28,
       width: '100%',
@@ -943,7 +927,7 @@ const RewardsView = () => {
             animation: 'spin 0.8s linear infinite'
           }}
         />
-        <p style={{ color: '#64748B', fontSize: 14 }}>Loading performance data…</p>
+        <p style={{ color: '#94A3B8', fontSize: 14 }}>Loading performance data…</p>
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       </div>
     );
@@ -1051,7 +1035,6 @@ const RewardsView = () => {
     <div style={s.root}>
       {/* ── Header ── */}
       <div style={s.header}>
-        <div style={s.heroGlow} />
         <div style={{ position: 'relative', zIndex: 1 }}>
           <div
             style={{
@@ -1072,8 +1055,7 @@ const RewardsView = () => {
                     background: '#0d897b',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: '0 4px 20px rgba(20,168,150,0.4)'
+                    justifyContent: 'center'
                   }}
                 >
                   <Trophy size={20} color="#FFF" />
@@ -1083,14 +1065,14 @@ const RewardsView = () => {
                     style={{
                       margin: 0,
                       fontSize: 20,
-                      fontWeight: 800,
+                      fontWeight: 600,
                       color: '#F1F5F9',
                       lineHeight: 1.2
                     }}
                   >
                     {t('recognition.title')} — {t('recognition.hallOfFame')}
                   </h2>
-                  <p style={{ margin: 0, fontSize: 12, color: '#64748B' }}>
+                  <p style={{ margin: 0, fontSize: 12, color: '#94A3B8' }}>
                     {t('pastor.weeklySummary')}
                   </p>
                 </div>
@@ -1149,20 +1131,20 @@ const RewardsView = () => {
           <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
             {[
               {
-                label: '🥇 Top Member',
+                label: 'Top member',
                 name: kpis.topMember?.full_name || kpis.topMember?.name,
                 score: kpis.topMember?.overallScore ?? kpis.topMember?.score,
                 sub: kpis.topMember?.section_name
               },
               {
-                label: '👑 Top Leader',
+                label: 'Top leader',
                 name:
                   kpis.topLeader?.leader_name || kpis.topLeader?.full_name || kpis.topLeader?.name,
                 score: kpis.topLeader?.overallScore ?? kpis.topLeader?.score,
                 sub: kpis.topLeader?.section_name
               },
               {
-                label: '🏠 Best Cell',
+                label: 'Best cell',
                 name: kpis.bestCell?.name,
                 score: kpis.bestCell?.overallScore,
                 sub: `${kpis.bestCell?.membersCount || 0} members`
@@ -1181,10 +1163,8 @@ const RewardsView = () => {
                 <p
                   style={{
                     margin: 0,
-                    fontSize: 10,
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.07em',
+                    fontSize: 11,
+                    fontWeight: 600,
                     color: '#14a896'
                   }}
                 >
@@ -1194,7 +1174,7 @@ const RewardsView = () => {
                   style={{
                     margin: '4px 0 2px',
                     fontSize: 15,
-                    fontWeight: 800,
+                    fontWeight: 600,
                     color: '#F1F5F9',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -1207,7 +1187,7 @@ const RewardsView = () => {
                 {hero.score != null && (
                   <div style={{ marginTop: 6 }}>
                     <ScoreBar value={hero.score} color="#14a896" />
-                    <span style={{ fontSize: 11, fontWeight: 700, color: '#5ec7ba' }}>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: '#5ec7ba' }}>
                       {hero.score}% overall
                     </span>
                   </div>
@@ -1290,7 +1270,7 @@ const RewardsView = () => {
           <div style={{ position: 'relative', flex: 1 }}>
             <Search
               size={16}
-              color="#64748B"
+              color="#94A3B8"
               style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }}
             />
             <input
@@ -1327,7 +1307,7 @@ const RewardsView = () => {
                   transform: 'translateY(-50%)',
                   background: 'none',
                   border: 'none',
-                  color: '#64748B',
+                  color: '#94A3B8',
                   cursor: 'pointer',
                   padding: 2,
                   display: 'flex',
@@ -1359,10 +1339,10 @@ const RewardsView = () => {
           >
             {[
               { label: 'All', key: 'all' },
-              { label: '👨 Men', key: 'men' },
-              { label: '👩 Women', key: 'women' },
-              { label: '🧒 Youth', key: 'youth' },
-              { label: '🙌 Evangelists', key: 'visitors' }
+              { label: 'Men', key: 'men' },
+              { label: 'Women', key: 'women' },
+              { label: 'Youth', key: 'youth' },
+              { label: 'Evangelists', key: 'visitors' }
             ].map(({ label, key }) => (
               <button
                 key={key}
@@ -1379,7 +1359,7 @@ const RewardsView = () => {
                   borderColor:
                     memberFilter === key ? 'rgba(20,168,150,0.5)' : 'rgba(20,168,150,0.15)',
                   color: memberFilter === key ? '#b8e6e0' : '#5ec7ba',
-                  transition: 'all 0.15s'
+                  transition: 'background-color 0.15s, color 0.15s, border-color 0.15s'
                 }}
               >
                 {label}
@@ -1402,23 +1382,23 @@ const RewardsView = () => {
                   outline: 'none'
                 }}
               >
-                <option value="all">👨‍👩‍👧 All Families</option>
+                <option value="all">All families</option>
                 {families.map((f) => (
                   <option key={f.id} value={f.id}>
-                    🏠 {f.name} ({f.memberCount})
+                    {f.name} ({f.memberCount})
                   </option>
                 ))}
               </select>
             )}
           </div>
           {members.length === 0 ? (
-            <p style={{ color: '#64748B', textAlign: 'center', padding: 40 }}>
+            <p style={{ color: '#94A3B8', textAlign: 'center', padding: 40 }}>
               No member data available for this period.
             </p>
           ) : (
             members.map((m, i) => {
               const item = m.family_name
-                ? { ...m, section_name: `${m.section_name || ''} • 🏠 ${m.family_name}` }
+                ? { ...m, section_name: `${m.section_name || ''} · ${m.family_name}` }
                 : m;
               return (
                 <LeaderboardRow
@@ -1444,7 +1424,7 @@ const RewardsView = () => {
             <Crown size={14} /> Leader Performance Ranking
           </div>
           {leaders.length === 0 ? (
-            <p style={{ color: '#64748B', textAlign: 'center', padding: 40 }}>
+            <p style={{ color: '#94A3B8', textAlign: 'center', padding: 40 }}>
               No leader data for this period.
             </p>
           ) : (
@@ -1471,7 +1451,7 @@ const RewardsView = () => {
             <Heart size={14} /> Home Cell Rankings
           </div>
           {cells.length === 0 ? (
-            <p style={{ color: '#64748B', textAlign: 'center', padding: 40 }}>
+            <p style={{ color: '#94A3B8', textAlign: 'center', padding: 40 }}>
               No home cell data for this period.
             </p>
           ) : (
@@ -1487,11 +1467,9 @@ const RewardsView = () => {
                     alignItems: 'center',
                     gap: 12,
                     padding: '14px 16px',
-                    background:
-                      i < 3
-                        ? `linear-gradient(135deg, ${getRankMedal(i + 1).bg}, transparent)`
-                        : 'rgba(15,23,42,0.4)',
-                    border: `1px solid ${i < 3 ? `${getRankMedal(i + 1).color}20` : 'rgba(71,85,105,0.25)'}`,
+                    background: i < 3 ? getRankMedal(i + 1).bg : 'rgba(15,23,42,0.4)',
+                    border:
+                      i < 3 ? '1px solid rgba(20,168,150,0.25)' : '1px solid rgba(71,85,105,0.25)',
                     borderRadius: 12,
                     marginBottom: 6
                   }}
@@ -1505,19 +1483,19 @@ const RewardsView = () => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: i < 3 ? 16 : 13,
-                      fontWeight: 800,
+                      fontSize: 13,
+                      fontWeight: 600,
                       color: getRankMedal(i + 1).color,
                       flexShrink: 0
                     }}
                   >
-                    {i < 3 ? getRankMedal(i + 1).icon : i + 1}
+                    {i + 1}
                   </div>
                   <div style={{ flex: 1 }}>
-                    <p style={{ margin: 0, fontWeight: 700, color: '#F1F5F9', fontSize: 14 }}>
+                    <p style={{ margin: 0, fontWeight: 600, color: '#F1F5F9', fontSize: 14 }}>
                       {c.name}
                     </p>
-                    <p style={{ margin: 0, fontSize: 11, color: '#64748B' }}>
+                    <p style={{ margin: 0, fontSize: 11, color: '#94A3B8' }}>
                       {c.membersCount} members · {c.visitors} visitors this period
                     </p>
                   </div>
@@ -1532,14 +1510,14 @@ const RewardsView = () => {
                     }}
                   >
                     <span
-                      style={{ fontSize: 18, fontWeight: 800, color: '#F472B6', lineHeight: 1 }}
+                      style={{ fontSize: 18, fontWeight: 600, color: '#F472B6', lineHeight: 1 }}
                     >
                       {c.overallScore}
                     </span>
                     <div style={{ width: 70 }}>
                       <ScoreBar value={c.attendance} color="#34D399" />
                     </div>
-                    <span style={{ fontSize: 10, color: '#64748B' }}>
+                    <span style={{ fontSize: 10, color: '#94A3B8' }}>
                       {c.attendance}% attendance
                     </span>
                   </div>
@@ -1556,7 +1534,7 @@ const RewardsView = () => {
             <Building2 size={14} /> Section Rankings
           </div>
           {sections.length === 0 ? (
-            <p style={{ color: '#64748B', textAlign: 'center', padding: 40 }}>
+            <p style={{ color: '#94A3B8', textAlign: 'center', padding: 40 }}>
               No section data for this period.
             </p>
           ) : (
@@ -1570,11 +1548,9 @@ const RewardsView = () => {
                   alignItems: 'center',
                   gap: 12,
                   padding: '14px 16px',
-                  background:
-                    i < 3
-                      ? `linear-gradient(135deg, ${getRankMedal(i + 1).bg}, transparent)`
-                      : 'rgba(15,23,42,0.4)',
-                  border: `1px solid ${i < 3 ? `${getRankMedal(i + 1).color}20` : 'rgba(71,85,105,0.25)'}`,
+                  background: i < 3 ? getRankMedal(i + 1).bg : 'rgba(15,23,42,0.4)',
+                  border:
+                    i < 3 ? '1px solid rgba(20,168,150,0.25)' : '1px solid rgba(71,85,105,0.25)',
                   borderRadius: 12,
                   marginBottom: 6
                 }}
@@ -1588,19 +1564,19 @@ const RewardsView = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: i < 3 ? 16 : 13,
-                    fontWeight: 800,
+                    fontSize: 13,
+                    fontWeight: 600,
                     color: getRankMedal(i + 1).color,
                     flexShrink: 0
                   }}
                 >
-                  {i < 3 ? getRankMedal(i + 1).icon : i + 1}
+                  {i + 1}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <p style={{ margin: 0, fontWeight: 700, color: '#F1F5F9', fontSize: 14 }}>
+                  <p style={{ margin: 0, fontWeight: 600, color: '#F1F5F9', fontSize: 14 }}>
                     {sec.name}
                   </p>
-                  <p style={{ margin: 0, fontSize: 11, color: '#64748B' }}>
+                  <p style={{ margin: 0, fontSize: 11, color: '#94A3B8' }}>
                     {sec.visitors} visitors · {sec.growth}% growth
                   </p>
                 </div>
@@ -1609,7 +1585,7 @@ const RewardsView = () => {
                   <span
                     style={{
                       fontSize: 18,
-                      fontWeight: 800,
+                      fontWeight: 600,
                       color: '#38BDF8',
                       lineHeight: 1,
                       display: 'block'
@@ -1620,7 +1596,7 @@ const RewardsView = () => {
                   <div style={{ width: 80, marginLeft: 'auto', marginTop: 4 }}>
                     <ScoreBar value={sec.attendance} color="#38BDF8" />
                   </div>
-                  <span style={{ fontSize: 10, color: '#64748B' }}>{sec.attendance}% att.</span>
+                  <span style={{ fontSize: 10, color: '#94A3B8' }}>{sec.attendance}% att.</span>
                 </div>
               </div>
             ))
@@ -1634,7 +1610,7 @@ const RewardsView = () => {
             <Shield size={14} /> Ministry / Department Rankings
           </div>
           {departments.length === 0 ? (
-            <p style={{ color: '#64748B', textAlign: 'center', padding: 40 }}>
+            <p style={{ color: '#94A3B8', textAlign: 'center', padding: 40 }}>
               No ministry data for this period.
             </p>
           ) : (
@@ -1648,11 +1624,9 @@ const RewardsView = () => {
                   alignItems: 'center',
                   gap: 12,
                   padding: '14px 16px',
-                  background:
-                    i < 3
-                      ? `linear-gradient(135deg, ${getRankMedal(i + 1).bg}, transparent)`
-                      : 'rgba(15,23,42,0.4)',
-                  border: `1px solid ${i < 3 ? `${getRankMedal(i + 1).color}20` : 'rgba(71,85,105,0.25)'}`,
+                  background: i < 3 ? getRankMedal(i + 1).bg : 'rgba(15,23,42,0.4)',
+                  border:
+                    i < 3 ? '1px solid rgba(20,168,150,0.25)' : '1px solid rgba(71,85,105,0.25)',
                   borderRadius: 12,
                   marginBottom: 6
                 }}
@@ -1666,19 +1640,19 @@ const RewardsView = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: i < 3 ? 16 : 13,
-                    fontWeight: 800,
+                    fontSize: 13,
+                    fontWeight: 600,
                     color: getRankMedal(i + 1).color,
                     flexShrink: 0
                   }}
                 >
-                  {i < 3 ? getRankMedal(i + 1).icon : i + 1}
+                  {i + 1}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <p style={{ margin: 0, fontWeight: 700, color: '#F1F5F9', fontSize: 14 }}>
+                  <p style={{ margin: 0, fontWeight: 600, color: '#F1F5F9', fontSize: 14 }}>
                     {d.name}
                   </p>
-                  <p style={{ margin: 0, fontSize: 11, color: '#64748B' }}>
+                  <p style={{ margin: 0, fontSize: 11, color: '#94A3B8' }}>
                     {d.membersCount} members · {d.attendance}% attendance
                   </p>
                 </div>
@@ -1687,7 +1661,7 @@ const RewardsView = () => {
                   <span
                     style={{
                       fontSize: 18,
-                      fontWeight: 800,
+                      fontWeight: 600,
                       color: '#F472B6',
                       lineHeight: 1,
                       display: 'block'
@@ -1698,7 +1672,7 @@ const RewardsView = () => {
                   <div style={{ width: 80, marginLeft: 'auto', marginTop: 4 }}>
                     <ScoreBar value={d.overallScore} color="#F472B6" />
                   </div>
-                  <span style={{ fontSize: 10, color: '#64748B' }}>ministry score</span>
+                  <span style={{ fontSize: 10, color: '#94A3B8' }}>ministry score</span>
                 </div>
               </div>
             ))
@@ -1741,12 +1715,12 @@ const RewardsView = () => {
               style={{
                 padding: '8px 16px',
                 borderRadius: 10,
-                background: 'linear-gradient(135deg, #F59E0B, #D97706)',
+                background: '#0d897b',
                 border: 'none',
                 color: '#FFF',
                 cursor: awarding ? 'not-allowed' : 'pointer',
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 opacity: awarding ? 0.7 : 1,
                 display: 'flex',
                 alignItems: 'center',
@@ -1758,7 +1732,7 @@ const RewardsView = () => {
             </button>
           </div>
           {awards.length === 0 ? (
-            <p style={{ color: '#64748B', textAlign: 'center', padding: 40 }}>
+            <p style={{ color: '#94A3B8', textAlign: 'center', padding: 40 }}>
               No awards recorded yet.
             </p>
           ) : (
@@ -1789,16 +1763,14 @@ const RewardsView = () => {
                       flexShrink: 0
                     }}
                   >
-                    🏆
+                    <Trophy size={18} color="#5ec7ba" />
                   </div>
                   <div style={{ flex: 1 }}>
                     <p
                       style={{
                         margin: 0,
                         fontSize: 11,
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.07em',
+                        fontWeight: 600,
                         color: '#F59E0B'
                       }}
                     >
@@ -1808,18 +1780,18 @@ const RewardsView = () => {
                       style={{
                         margin: '3px 0 2px',
                         fontSize: 15,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         color: '#F1F5F9'
                       }}
                     >
                       {a.recipient}
                     </p>
-                    <p style={{ margin: 0, fontSize: 11, color: '#64748B' }}>{a.details}</p>
+                    <p style={{ margin: 0, fontSize: 11, color: '#94A3B8' }}>{a.details}</p>
                   </div>
                   <span
                     style={{
                       fontSize: 11,
-                      color: '#64748B',
+                      color: '#94A3B8',
                       background: 'rgba(71,85,105,0.2)',
                       padding: '4px 10px',
                       borderRadius: 6,
@@ -1841,7 +1813,7 @@ const RewardsView = () => {
             <Sparkles size={14} /> AI-Powered Performance Insights
           </div>
           {insights.length === 0 ? (
-            <p style={{ color: '#64748B', textAlign: 'center', padding: 40 }}>
+            <p style={{ color: '#94A3B8', textAlign: 'center', padding: 40 }}>
               No insights available for this period.
             </p>
           ) : (
@@ -1890,10 +1862,10 @@ const RewardsView = () => {
                     textAlign: 'center'
                   }}
                 >
-                  <p style={{ margin: 0, fontSize: 22, fontWeight: 800, color: '#5ec7ba' }}>
+                  <p style={{ margin: 0, fontSize: 22, fontWeight: 600, color: '#5ec7ba' }}>
                     {stat.value}
                   </p>
-                  <p style={{ margin: 0, fontSize: 11, color: '#64748B', marginTop: 2 }}>
+                  <p style={{ margin: 0, fontSize: 11, color: '#94A3B8', marginTop: 2 }}>
                     {stat.label}
                   </p>
                 </div>
@@ -1923,10 +1895,10 @@ const RewardsView = () => {
                 }}
               >
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#F1F5F9' }}>
+                  <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: '#F1F5F9' }}>
                     Performance Weights
                   </h3>
-                  <p style={{ margin: '4px 0 0', fontSize: 12, color: '#64748B' }}>
+                  <p style={{ margin: '4px 0 0', fontSize: 12, color: '#94A3B8' }}>
                     Adjust scoring weights. Each group should ideally total 100%.
                   </p>
                 </div>
@@ -1961,14 +1933,12 @@ const RewardsView = () => {
                 <p
                   style={{
                     margin: '0 0 8px',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    color: '#5ec7ba',
-                    letterSpacing: '0.07em'
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: '#5ec7ba'
                   }}
                 >
-                  👤 Member Weights
+                  Member weights
                 </p>
                 {[
                   ['Church Attendance', 'perf_member_church_attendance'],
@@ -1995,8 +1965,8 @@ const RewardsView = () => {
                     justifyContent: 'space-between'
                   }}
                 >
-                  <span style={{ fontSize: 12, color: '#64748B' }}>Total</span>
-                  <span style={{ fontSize: 13, fontWeight: 800, color: '#94A3B8' }}>
+                  <span style={{ fontSize: 12, color: '#94A3B8' }}>Total</span>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: '#94A3B8' }}>
                     {[
                       'perf_member_church_attendance',
                       'perf_member_cell_attendance',
@@ -2021,14 +1991,12 @@ const RewardsView = () => {
                 <p
                   style={{
                     margin: '0 0 8px',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    color: '#A78BFA',
-                    letterSpacing: '0.07em'
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: '#A78BFA'
                   }}
                 >
-                  👑 Leader Weights
+                  Leader weights
                 </p>
                 {[
                   ['Attendance Submission Rate', 'perf_leader_submission_rate'],
@@ -2057,8 +2025,8 @@ const RewardsView = () => {
                     justifyContent: 'space-between'
                   }}
                 >
-                  <span style={{ fontSize: 12, color: '#64748B' }}>Total</span>
-                  <span style={{ fontSize: 13, fontWeight: 800, color: '#94A3B8' }}>
+                  <span style={{ fontSize: 12, color: '#94A3B8' }}>Total</span>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: '#94A3B8' }}>
                     {[
                       'perf_leader_submission_rate',
                       'perf_leader_member_attendance',
@@ -2100,7 +2068,7 @@ const RewardsView = () => {
                     color: '#FFF',
                     cursor: savingWeights ? 'not-allowed' : 'pointer',
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     opacity: savingWeights ? 0.7 : 1,
                     display: 'flex',
                     alignItems: 'center',
@@ -2144,7 +2112,7 @@ const RewardsView = () => {
                         marginBottom: 16
                       }}
                     >
-                      <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#F1F5F9' }}>
+                      <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: '#F1F5F9' }}>
                         {item.full_name || item.name || 'Profile'}
                       </h3>
                       <button
@@ -2184,7 +2152,7 @@ const RewardsView = () => {
                           animation: 'spin 0.8s linear infinite'
                         }}
                       />
-                      <p style={{ color: '#64748B', fontSize: 13 }}>Loading profile…</p>
+                      <p style={{ color: '#94A3B8', fontSize: 13 }}>Loading profile…</p>
                     </div>
                   </div>
                 </div>
@@ -2208,7 +2176,7 @@ const RewardsView = () => {
                         marginBottom: 16
                       }}
                     >
-                      <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#F1F5F9' }}>
+                      <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: '#F1F5F9' }}>
                         {item.full_name || item.name || 'Profile'}
                       </h3>
                       <button
@@ -2262,11 +2230,9 @@ const RewardsView = () => {
             const insight = d.aiInsight || '';
 
             const sectionTitle = {
-              fontSize: 11,
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.08em',
-              color: '#64748B',
+              fontSize: 12,
+              fontWeight: 600,
+              color: '#94A3B8',
               marginBottom: 10
             };
             const card = {
@@ -2277,19 +2243,17 @@ const RewardsView = () => {
             };
             const statLabel = {
               margin: 0,
-              fontSize: 10,
-              fontWeight: 600,
-              color: '#64748B',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em'
+              fontSize: 11,
+              fontWeight: 500,
+              color: '#94A3B8'
             };
             const statValue = {
               margin: '2px 0 0',
               fontSize: 15,
-              fontWeight: 800,
+              fontWeight: 600,
               color: '#F1F5F9'
             };
-            const miniLabel = { margin: 0, fontSize: 9, fontWeight: 600, color: '#64748B' };
+            const miniLabel = { margin: 0, fontSize: 9, fontWeight: 600, color: '#94A3B8' };
 
             const MetricRow = ({ label, value, sub, color }) => (
               <div
@@ -2303,11 +2267,11 @@ const RewardsView = () => {
               >
                 <span style={{ fontSize: 12, color: '#CBD5E1' }}>{label}</span>
                 <div style={{ textAlign: 'right' }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: color || '#F1F5F9' }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: color || '#F1F5F9' }}>
                     {value}
                   </span>
                   {sub && (
-                    <span style={{ fontSize: 10, color: '#64748B', marginLeft: 6 }}>{sub}</span>
+                    <span style={{ fontSize: 10, color: '#94A3B8', marginLeft: 6 }}>{sub}</span>
                   )}
                 </div>
               </div>
@@ -2362,14 +2326,14 @@ const RewardsView = () => {
                             height: 56,
                             borderRadius: '50%',
                             position: 'relative',
-                            background: `linear-gradient(135deg, ${e.gradeColor || '#14a896'}, ${e.level?.color || '#5ec7ba'})`,
+                            background: '#0d897b',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             fontSize: 22,
-                            fontWeight: 800,
+                            fontWeight: 600,
                             color: '#FFF',
-                            boxShadow: `0 0 0 3px rgba(255,255,255,0.08), 0 0 20px ${e.gradeColor || '#14a896'}40`
+                            boxShadow: '0 0 0 3px rgba(255,255,255,0.06)'
                           }}
                         >
                           {(e.full_name || '?')[0]}
@@ -2379,7 +2343,7 @@ const RewardsView = () => {
                             style={{
                               margin: 0,
                               fontSize: 17,
-                              fontWeight: 800,
+                              fontWeight: 600,
                               color: '#F1F5F9',
                               lineHeight: 1.2
                             }}
@@ -2391,13 +2355,13 @@ const RewardsView = () => {
                               margin: '2px 0 0',
                               fontSize: 11,
                               color: e.level?.color || '#5ec7ba',
-                              fontWeight: 700
+                              fontWeight: 600
                             }}
                           >
                             {e.level?.name || 'Member'} {e.grade && `• Grade ${e.grade}`}
                           </p>
                           {isGroup && e.memberCount != null && (
-                            <p style={{ margin: '1px 0 0', fontSize: 10, color: '#64748B' }}>
+                            <p style={{ margin: '1px 0 0', fontSize: 10, color: '#94A3B8' }}>
                               {e.memberCount} member{e.memberCount !== 1 ? 's' : ''}
                             </p>
                           )}
@@ -2413,7 +2377,7 @@ const RewardsView = () => {
                       >
                         {e.section_name && (
                           <div style={miniLabel}>
-                            <span style={{ color: '#64748B' }}>Section: </span>
+                            <span style={{ color: '#94A3B8' }}>Section: </span>
                             <span style={{ color: '#CBD5E1', fontWeight: 600 }}>
                               {e.section_name}
                             </span>
@@ -2421,7 +2385,7 @@ const RewardsView = () => {
                         )}
                         {e.leader_name && entityType === 'member' && (
                           <div style={miniLabel}>
-                            <span style={{ color: '#64748B' }}>Leader: </span>
+                            <span style={{ color: '#94A3B8' }}>Leader: </span>
                             <span style={{ color: '#CBD5E1', fontWeight: 600 }}>
                               {e.leader_name}
                             </span>
@@ -2429,7 +2393,7 @@ const RewardsView = () => {
                         )}
                         {e.membership_id && (
                           <div style={miniLabel}>
-                            <span style={{ color: '#64748B' }}>ID: </span>
+                            <span style={{ color: '#94A3B8' }}>ID: </span>
                             <span style={{ color: '#CBD5E1', fontWeight: 600 }}>
                               {e.membership_id}
                             </span>
@@ -2437,19 +2401,19 @@ const RewardsView = () => {
                         )}
                         {e.gender && (
                           <div style={miniLabel}>
-                            <span style={{ color: '#64748B' }}>Gender: </span>
+                            <span style={{ color: '#94A3B8' }}>Gender: </span>
                             <span style={{ color: '#CBD5E1', fontWeight: 600 }}>{e.gender}</span>
                           </div>
                         )}
                         {e.age_group && (
                           <div style={miniLabel}>
-                            <span style={{ color: '#64748B' }}>Age: </span>
+                            <span style={{ color: '#94A3B8' }}>Age: </span>
                             <span style={{ color: '#CBD5E1', fontWeight: 600 }}>{e.age_group}</span>
                           </div>
                         )}
                         {isGroup && e.members != null && (
                           <div style={miniLabel}>
-                            <span style={{ color: '#64748B' }}>Members: </span>
+                            <span style={{ color: '#94A3B8' }}>Members: </span>
                             <span style={{ color: '#CBD5E1', fontWeight: 600 }}>
                               {e.members.length}
                             </span>
@@ -2461,18 +2425,18 @@ const RewardsView = () => {
                       <div
                         style={{
                           fontSize: 32,
-                          fontWeight: 800,
+                          fontWeight: 600,
                           color: e.gradeColor || '#5ec7ba',
                           lineHeight: 1
                         }}
                       >
                         {e.overallScore}
                       </div>
-                      <div style={{ fontSize: 10, color: '#64748B', marginBottom: 4 }}>
+                      <div style={{ fontSize: 10, color: '#94A3B8', marginBottom: 4 }}>
                         out of 100
                       </div>
                       {e.rank && (
-                        <div style={{ fontSize: 12, fontWeight: 700, color: '#F1F5F9' }}>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: '#F1F5F9' }}>
                           Rank #{e.rank}
                           {e.totalEntities ? ` of ${e.totalEntities}` : ''}
                         </div>
@@ -2482,7 +2446,7 @@ const RewardsView = () => {
                           style={{
                             fontSize: 11,
                             color:
-                              e.rankDelta > 0 ? '#34D399' : e.rankDelta < 0 ? '#F87171' : '#64748B'
+                              e.rankDelta > 0 ? '#34D399' : e.rankDelta < 0 ? '#F87171' : '#94A3B8'
                           }}
                         >
                           {e.rankDelta > 0
@@ -2490,17 +2454,17 @@ const RewardsView = () => {
                             : e.rankDelta < 0
                               ? `↓ ${e.rankDelta}`
                               : '—'}
-                          <span style={{ color: '#64748B', marginLeft: 4 }}>
+                          <span style={{ color: '#94A3B8', marginLeft: 4 }}>
                             from #{e.prevRank}
                           </span>
                         </div>
                       )}
-                      <div style={{ fontSize: 10, color: '#64748B', marginTop: 4 }}>
+                      <div style={{ fontSize: 10, color: '#94A3B8', marginTop: 4 }}>
                         {e.riskLevel === 'Low'
-                          ? '🟢 Low Risk'
+                          ? 'Low risk'
                           : e.riskLevel === 'Medium'
-                            ? '🟡 Medium Risk'
-                            : '🔴 High Risk'}
+                            ? 'Medium risk'
+                            : 'High risk'}
                       </div>
                     </div>
                   </div>
@@ -2577,7 +2541,7 @@ const RewardsView = () => {
                             <p style={statLabel}>{c.label}</p>
                             <p style={{ ...statValue, color: c.color, fontSize: 14 }}>{c.value}</p>
                             {c.sub && (
-                              <p style={{ margin: '1px 0 0', fontSize: 9, color: '#64748B' }}>
+                              <p style={{ margin: '1px 0 0', fontSize: 9, color: '#94A3B8' }}>
                                 {c.sub}
                               </p>
                             )}
@@ -2627,7 +2591,7 @@ const RewardsView = () => {
                                     borderRadius: 3
                                   }}
                                 />
-                                <span style={{ fontSize: 8, color: '#64748B' }}>{m.month}</span>
+                                <span style={{ fontSize: 8, color: '#94A3B8' }}>{m.month}</span>
                                 <span style={{ fontSize: 8, color: '#94A3B8', fontWeight: 600 }}>
                                   {m.overallScore}%
                                 </span>
@@ -2692,7 +2656,7 @@ const RewardsView = () => {
                                 <span
                                   style={{
                                     fontSize: 11,
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     color:
                                       r.value >= 80
                                         ? '#34D399'
@@ -2725,20 +2689,20 @@ const RewardsView = () => {
                           <div
                             style={{
                               fontSize: 36,
-                              fontWeight: 800,
+                              fontWeight: 600,
                               color: rel.gradeColor || '#5ec7ba',
                               lineHeight: 1
                             }}
                           >
                             {rel.overall}
                           </div>
-                          <div style={{ fontSize: 10, color: '#64748B', marginTop: 4 }}>
+                          <div style={{ fontSize: 10, color: '#94A3B8', marginTop: 4 }}>
                             Overall Reliability
                           </div>
                           <div
                             style={{
                               fontSize: 18,
-                              fontWeight: 800,
+                              fontWeight: 600,
                               color: rel.gradeColor || '#5ec7ba',
                               marginTop: 4
                             }}
@@ -2856,7 +2820,9 @@ const RewardsView = () => {
                               gap: 6
                             }}
                           >
-                            <span style={{ fontSize: 14 }}>{a.icon || '🏅'}</span>
+                            <span style={{ fontSize: 14 }}>
+                              {a.icon && !/\p{Extended_Pictographic}/u.test(a.icon) ? a.icon : '•'}
+                            </span>
                             <span style={{ fontSize: 11, fontWeight: 600, color: '#F1F5F9' }}>
                               {a.name}
                             </span>
@@ -2885,7 +2851,7 @@ const RewardsView = () => {
                               <span
                                 style={{
                                   fontSize: 12,
-                                  fontWeight: 700,
+                                  fontWeight: 600,
                                   color:
                                     r.score >= 80
                                       ? '#34D399'
@@ -2915,13 +2881,13 @@ const RewardsView = () => {
                             alignItems: 'center'
                           }}
                         >
-                          <span style={{ fontSize: 12, fontWeight: 700, color: '#94A3B8' }}>
+                          <span style={{ fontSize: 12, fontWeight: 600, color: '#94A3B8' }}>
                             Total Score
                           </span>
                           <span
                             style={{
                               fontSize: 14,
-                              fontWeight: 800,
+                              fontWeight: 600,
                               color: e.gradeColor || '#5ec7ba'
                             }}
                           >
@@ -2939,17 +2905,17 @@ const RewardsView = () => {
                             }}
                           >
                             <div style={{ textAlign: 'center' }}>
-                              <span style={{ color: '#64748B' }}>Church Avg</span>
+                              <span style={{ color: '#94A3B8' }}>Church Avg</span>
                               <br />
                               <b style={{ color: '#F1F5F9' }}>{cmp.churchAvg}%</b>
                             </div>
                             <div style={{ textAlign: 'center' }}>
-                              <span style={{ color: '#64748B' }}>Section Avg</span>
+                              <span style={{ color: '#94A3B8' }}>Section Avg</span>
                               <br />
                               <b style={{ color: '#F1F5F9' }}>{cmp.sectionAvg}%</b>
                             </div>
                             <div style={{ textAlign: 'center' }}>
-                              <span style={{ color: '#64748B' }}>Difference</span>
+                              <span style={{ color: '#94A3B8' }}>Difference</span>
                               <br />
                               <b
                                 style={{

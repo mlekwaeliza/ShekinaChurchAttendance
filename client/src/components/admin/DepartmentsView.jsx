@@ -595,7 +595,7 @@ const DepartmentsView = ({ allMembers = [], showMessage }) => {
                               }}
                               className="focus-ring flex w-48 cursor-pointer flex-col justify-between rounded-xl border border-separator/60 bg-system-grouped-background/70 p-3 text-center shadow-sm transition-colors hover:bg-system-fill dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:bg-white/[0.06]"
                             >
-                              <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-secondary-label">
+                              <span className="text-[11px] font-semibold  text-secondary-label">
                                 Department
                               </span>
                               <h5 className="mt-1 truncate text-subheadline font-semibold text-label">
@@ -662,7 +662,7 @@ const DepartmentsView = ({ allMembers = [], showMessage }) => {
                                   </div>
                                 </div>
                               ) : (
-                                <div className="mt-6 text-[10px] italic text-tertiary-label">
+                                <div className="mt-6 text-[11px] text-tertiary-label">
                                   No departments report here
                                 </div>
                               )}
@@ -680,7 +680,7 @@ const DepartmentsView = ({ allMembers = [], showMessage }) => {
                                         <h6 className="text-caption-1 font-semibold text-label">
                                           {grand.name}
                                         </h6>
-                                        <p className="mt-1 text-[10px] text-tertiary-label">
+                                        <p className="mt-1 text-[11px] text-tertiary-label">
                                           {grand.departments.length} departments report
                                         </p>
                                       </div>
@@ -697,7 +697,7 @@ const DepartmentsView = ({ allMembers = [], showMessage }) => {
                 ))}
               </div>
             ) : (
-              <div className="py-8 text-center text-footnote italic text-secondary-label">
+              <div className="py-8 text-center text-footnote text-secondary-label">
                 No reporting pastor titles available. Define them under Titles.
               </div>
             )}

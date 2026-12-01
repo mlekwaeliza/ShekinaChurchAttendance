@@ -26,7 +26,6 @@ import {
   Megaphone,
   MessageSquare,
   DollarSign,
-  Sparkles,
   Trophy
 } from 'lucide-react';
 
@@ -73,7 +72,7 @@ const SoulWinningTrendChart = ({ data }) => (
             </span>
             <div className="flex-1 h-6 rounded-full bg-system-fill overflow-hidden">
               <div
-                className="h-full rounded-full bg-primary-500 transition-all"
+                className="h-full rounded-full bg-primary-500 transition-[width]"
                 style={{
                   width: `${Math.min((point.count / Math.max(...data.map((d) => d.count))) * 100, 100)}%`
                 }}
@@ -119,7 +118,7 @@ const ConversionFunnelChart = ({ data }) => {
             </div>
             <div className="h-3 rounded-full bg-system-fill overflow-hidden">
               <div
-                className={`h-full rounded-full ${stage.color} transition-all`}
+                className={`h-full rounded-full ${stage.color} transition-[width]`}
                 style={{ width: `${(stage.value / maxVal) * 100}%` }}
               />
             </div>
@@ -490,22 +489,15 @@ const Overview = ({ user }) => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Welcome Hero */}
-      <div className="card flex items-start gap-4 p-6 sm:p-8">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-primary-500/10">
-          <Sparkles className="h-5 w-5 text-primary-700 dark:text-primary-300" />
-        </div>
-        <div className="min-w-0">
-          <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-            Welcome{user?.full_name ? `, ${user.full_name}` : ''}
-          </p>
-          <h2 className="mt-1 text-title-1 font-semibold tracking-tight text-label">
-            Evangelism Department Report
-          </h2>
-          <p className="mt-2 max-w-lg text-footnote text-secondary-label">
-            Overview of souls won, outreach events, follow-ups, and evangelism team performance.
-          </p>
-        </div>
+      {/* Department report */}
+      <div className="card p-6 sm:p-8">
+        <p className="text-footnote text-secondary-label">
+          {user?.full_name ? `Prepared for ${user.full_name}` : 'Department report'}
+        </p>
+        <h2 className="mt-1 text-title-1 font-semibold text-label">Evangelism department report</h2>
+        <p className="mt-2 max-w-lg text-footnote text-secondary-label">
+          Overview of souls won, outreach events, follow-ups, and evangelism team performance.
+        </p>
       </div>
 
       {/* Quick Actions */}
@@ -514,13 +506,13 @@ const Overview = ({ user }) => {
           onClick={() => setShowConvertModal(true)}
           className="btn-primary flex items-center gap-2"
         >
-          <UserPlus className="w-4 h-4" /> Register New Convert
+          <UserPlus className="w-4 h-4" /> Register new convert
         </button>
         <button
           onClick={() => setShowEventModal(true)}
-          className="btn-primary flex items-center gap-2"
+          className="btn-secondary flex items-center gap-2"
         >
-          <Calendar className="w-4 h-4" /> Create Outreach Event
+          <Calendar className="w-4 h-4" /> Create outreach event
         </button>
       </div>
 
@@ -545,9 +537,7 @@ const Overview = ({ user }) => {
 
       {/* New Converts This Week */}
       <div className={STAT_STYLE}>
-        <h3 className="text-headline font-semibold text-label mb-4 flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-amber-500" /> New Converts This Week
-        </h3>
+        <h3 className="text-headline font-semibold text-label mb-4">New converts this week</h3>
         {recentConverts.length === 0 ? (
           <EmptyState
             icon={UserPlus}
@@ -2190,27 +2180,19 @@ const EvangelismReports = () => {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className={STAT_STYLE}>
-          <p className="text-caption-1 font-semibold text-secondary-label uppercase mb-1">
-            Outreach Events
-          </p>
+          <p className="text-caption-1 font-semibold text-secondary-label mb-1">Outreach Events</p>
           <p className="text-title-1 font-semibold text-label">{monthly.length}</p>
         </div>
         <div className={STAT_STYLE}>
-          <p className="text-caption-1 font-semibold text-secondary-label uppercase mb-1">
-            Souls Won
-          </p>
+          <p className="text-caption-1 font-semibold text-secondary-label mb-1">Souls Won</p>
           <p className="text-title-1 font-semibold text-emerald-600">{totalSouls}</p>
         </div>
         <div className={STAT_STYLE}>
-          <p className="text-caption-1 font-semibold text-secondary-label uppercase mb-1">
-            Baptized
-          </p>
+          <p className="text-caption-1 font-semibold text-secondary-label mb-1">Baptized</p>
           <p className="text-title-1 font-semibold text-blue-600">{annual?.baptisms || 0}</p>
         </div>
         <div className={STAT_STYLE}>
-          <p className="text-caption-1 font-semibold text-secondary-label uppercase mb-1">
-            Members Added
-          </p>
+          <p className="text-caption-1 font-semibold text-secondary-label mb-1">Members Added</p>
           <p className="text-title-1 font-semibold text-primary-600">{totalMembers}</p>
         </div>
       </div>

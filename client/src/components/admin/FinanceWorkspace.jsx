@@ -370,7 +370,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
       const currentRecord = await handleSaveDraft();
       if (!currentRecord?.id) return;
       await financeAPI.submitRecord(currentRecord.id);
-      alert('Daily record successfully submitted for approval!');
+      alert('Daily record submitted for approval');
       if (onBack) {
         onBack();
       } else {
@@ -714,7 +714,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
                       className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-system-fill p-3"
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                        <span className="text-caption-2 font-semibold text-tertiary-label">
                           {card.label}
                         </span>
                         <card.icon className={`w-4 h-4 ${tone(card.color).icon}`} />
@@ -753,7 +753,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
                       key={card.label}
                       className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-system-fill p-3"
                     >
-                      <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                      <span className="text-caption-2 font-semibold text-tertiary-label">
                         {card.label}
                       </span>
                       <p className={`text-headline font-semibold ${tone(card.color).value} mt-1`}>
@@ -770,7 +770,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
                   <div className="flex items-center gap-2">
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-primary-500/20">
                       <div
-                        className="h-full rounded-full bg-primary-600 transition-all"
+                        className="h-full rounded-full bg-primary-600 transition-[width]"
                         style={{ width: `${(workflowStep / 5) * 100}%` }}
                       />
                     </div>

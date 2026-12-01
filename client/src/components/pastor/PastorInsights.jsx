@@ -239,7 +239,7 @@ const PastorInsights = () => {
 
   return (
     <div className="space-y-8 animate-fade-in">
-      {/* 🚨 Anomalies Alert */}
+      {/* Anomalies alert */}
       {anomalies && anomalies.length > 0 && (
         <div className="card relative overflow-hidden p-6">
           <div className="absolute -right-4 -top-4 rotate-12 text-system-red/10">
@@ -322,7 +322,11 @@ const PastorInsights = () => {
         >
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={yoy}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="rgb(var(--separator))"
+              />
               <XAxis
                 dataKey="month_name"
                 tick={{ fontSize: 12, fill: '#64748b' }}
@@ -409,7 +413,11 @@ const PastorInsights = () => {
               </h4>
               <ResponsiveContainer width="100%" height="85%">
                 <BarChart data={demographics?.age_group || []} margin={{ left: -25 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="rgb(var(--separator))"
+                  />
                   <XAxis
                     dataKey="category_value"
                     tick={{ fontSize: 10, fill: '#64748b' }}
@@ -438,7 +446,7 @@ const PastorInsights = () => {
 
       {/* Bottom Grid for Lists/Tables */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-        {/* 🔥 Top Streaks - Visual Cards */}
+        {/* Top streaks */}
         <div className="xl:col-span-1 space-y-4">
           <div className="flex items-center gap-2 mb-2">
             <Flame className="w-5 h-5 text-amber-500" />
@@ -464,7 +472,7 @@ const PastorInsights = () => {
                     <div className="flex items-center gap-1 justify-end text-amber-600 dark:text-amber-400 font-semibold text-lg">
                       {streak.current_streak} <Flame className="w-4 h-4 fill-amber-500/20" />
                     </div>
-                    <p className="text-caption-2 text-tertiary-label uppercase font-semibold tracking-wider">
+                    <p className="text-caption-2 text-tertiary-label font-semibold tracking-wider">
                       Weeks
                     </p>
                   </div>
@@ -479,7 +487,7 @@ const PastorInsights = () => {
         </div>
 
         <div className="xl:col-span-2 space-y-8">
-          {/* ⭐ Engagement Leaderboard */}
+          {/* Engagement leaderboard */}
           <div>
             <div className="flex items-center gap-2 mb-4">
               <Target className="w-5 h-5 text-primary-600" />

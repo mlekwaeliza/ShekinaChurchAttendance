@@ -72,7 +72,7 @@ const MemberCard = memo(function MemberCard({
               onClick={() => onViewPhoto(member)}
               aria-label={`View photo of ${member.full_name}`}
               title="Click to view full photo"
-              className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary-500 text-3xl font-black text-white cursor-pointer transition-all hover:ring-4 hover:ring-primary-500/25 focus-ring"
+              className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary-500 text-3xl font-semibold text-white cursor-pointer transition-colors hover:ring-4 hover:ring-primary-500/25 focus-ring"
             >
               <img
                 src={member.profile_picture}
@@ -83,7 +83,7 @@ const MemberCard = memo(function MemberCard({
           ) : (
             <div
               aria-hidden="true"
-              className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary-500 text-3xl font-black text-white"
+              className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary-500 text-3xl font-semibold text-white"
             >
               <span>
                 {member.full_name
@@ -288,7 +288,7 @@ const TakeAttendance = ({
                 / {members.length}
               </span>
             </p>
-            <p className="mt-1 text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+            <p className="mt-1 text-caption-2 font-semibold text-tertiary-label">
               {t('attendance.marked')}
             </p>
           </div>
@@ -306,8 +306,8 @@ const TakeAttendance = ({
           aria-valuenow={Math.round(progress)}
         >
           <div
-            className="h-full bg-primary-500 transition-all duration-500 ease-out"
-            style={{ width: `${progress}%` }}
+            className="h-full origin-left bg-primary-500 transition-transform duration-500 ease-out"
+            style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress / 100))})` }}
           />
         </div>
         {!submitted && !editMode && members.length > 0 && (
@@ -501,7 +501,7 @@ const TakeAttendance = ({
             You are offline. Attendance will be saved locally and synced automatically when you
             reconnect.
             {pendingCount > 0 && (
-              <span className="font-bold">
+              <span className="font-semibold">
                 {' '}
                 {pendingCount} submission{pendingCount === 1 ? '' : 's'} waiting to sync.
               </span>
@@ -602,7 +602,7 @@ const TakeAttendance = ({
                     ? t('attendance.autoSubmitFailedTitle')
                     : isAutoCounting
                       ? t('attendance.autoSubmitTitle')
-                      : 'Roster Complete!'}
+                      : 'Roster complete'}
               </h3>
               <p className="mt-2 max-w-sm text-center text-footnote leading-relaxed text-secondary-label">
                 {autoSubmitFailed
@@ -625,15 +625,12 @@ const TakeAttendance = ({
                   aria-hidden="true"
                 >
                   <div
-                    className="h-full bg-system-green transition-all duration-1000 ease-linear"
+                    className="h-full origin-left bg-system-green transition-transform duration-1000 ease-linear"
                     style={{
-                      width: `${Math.max(
+                      transform: `scaleX(${Math.max(
                         0,
-                        Math.min(
-                          100,
-                          (autoSubmitSeconds / Math.max(1, autoSubmitTotalSeconds)) * 100
-                        )
-                      )}%`
+                        Math.min(1, autoSubmitSeconds / Math.max(1, autoSubmitTotalSeconds))
+                      )})`
                     }}
                   />
                 </div>
@@ -789,7 +786,7 @@ const TakeAttendance = ({
           {/* Hint for unmarked members */}
           {unmarked.length > 0 && !submitted && (
             <div className="flex items-center justify-center gap-2.5 rounded-xl bg-system-orange/[0.08] px-4 py-3 text-amber-700 dark:text-system-orange">
-              <Clock className="h-4 w-4 shrink-0 animate-pulse" />
+              <Clock className="h-4 w-4 shrink-0" />
               <p className="text-footnote font-medium">
                 {t('attendance.markRemaining', { count: unmarked.length })}
               </p>
@@ -822,7 +819,7 @@ const TakeAttendance = ({
               {completed.length}
             </span>
             <span className="font-medium tabular-nums text-tertiary-label">/ {members.length}</span>
-            <span className="ml-1 text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+            <span className="ml-1 text-caption-2 font-semibold text-tertiary-label">
               {t('attendance.marked')}
             </span>
           </p>

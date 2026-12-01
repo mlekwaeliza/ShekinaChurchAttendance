@@ -101,7 +101,7 @@ const KpiCard = ({ label, value, prev, diff, pctChg, status, icon: Icon }) => {
   return (
     <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card hover:shadow-card transition-shadow">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-caption-2 font-semibold uppercase text-tertiary-label tracking-wider">
+        <span className="text-caption-2 font-semibold text-tertiary-label tracking-wider">
           {label}
         </span>
         {Icon && <Icon className={`w-4 h-4 ${tone.icon}`} />}
@@ -344,9 +344,7 @@ const ExecutiveComparison = () => {
       <div className="flex items-center gap-2 flex-wrap rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-3 shadow-card">
         <div className="flex items-center gap-1.5">
           <Filter className="w-3.5 h-3.5 text-tertiary-label" />
-          <span className="text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-            Compare
-          </span>
+          <span className="text-caption-1 font-semibold text-tertiary-label">Compare</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex flex-col">
@@ -926,7 +924,7 @@ const ExecutiveComparison = () => {
                   const c = colors[type];
                   return (
                     <div key={type} className={`rounded-2xl border ${c.bg} p-4 shadow-card`}>
-                      <h4 className="text-caption-1 font-semibold uppercase text-secondary-label mb-3 flex items-center gap-1.5">
+                      <h4 className="text-caption-1 font-semibold text-secondary-label mb-3 flex items-center gap-1.5">
                         {type === 'best' ? (
                           <Award className={`w-3.5 h-3.5 ${c.icon}`} />
                         ) : type === 'worst' ? (
@@ -1182,7 +1180,7 @@ const ExecutiveComparison = () => {
               ) : memberMatrix && memberMatrix.length > 0 ? (
                 <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
                   <div className="min-w-max">
-                    <div className="flex bg-system-grouped-background/40 border-b border-black/[0.06] dark:border-white/[0.08] text-caption-2 font-semibold uppercase text-secondary-label">
+                    <div className="flex bg-system-grouped-background/40 border-b border-black/[0.06] dark:border-white/[0.08] text-caption-2 font-semibold text-secondary-label">
                       <div className="sticky left-0 z-10 bg-system-grouped-background/40 w-44 shrink-0 px-3 py-2">
                         Member
                       </div>
@@ -1258,7 +1256,7 @@ const ExecutiveComparison = () => {
                 </h3>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                   <div className="bg-system-fill rounded-xl p-3">
-                    <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                    <span className="text-caption-2 font-semibold text-tertiary-label">
                       Classification
                     </span>
                     <p className="text-headline font-semibold mt-1 flex items-center gap-2">
@@ -1285,7 +1283,7 @@ const ExecutiveComparison = () => {
                     </p>
                   </div>
                   <div className="bg-system-fill rounded-xl p-3">
-                    <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                    <span className="text-caption-2 font-semibold text-tertiary-label">
                       Direction
                     </span>
                     <p className="text-headline font-semibold mt-1 text-label">
@@ -1293,7 +1291,7 @@ const ExecutiveComparison = () => {
                     </p>
                   </div>
                   <div className="bg-system-fill rounded-xl p-3">
-                    <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                    <span className="text-caption-2 font-semibold text-tertiary-label">
                       Avg Rate
                     </span>
                     <p className="text-headline font-semibold mt-1 text-primary-700">
@@ -1301,7 +1299,7 @@ const ExecutiveComparison = () => {
                     </p>
                   </div>
                   <div className="bg-system-fill rounded-xl p-3">
-                    <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                    <span className="text-caption-2 font-semibold text-tertiary-label">
                       Momentum
                     </span>
                     <p

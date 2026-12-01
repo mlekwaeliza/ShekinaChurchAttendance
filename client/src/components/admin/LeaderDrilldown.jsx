@@ -147,19 +147,23 @@ const LeaderDrilldown = ({ drilldownData, onClose }) => {
                             <stop offset="95%" stopColor="#14a896" stopOpacity={0} />
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#c7c7cc" />
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          vertical={false}
+                          stroke="rgb(var(--separator))"
+                        />
                         <XAxis
                           dataKey="date"
                           axisLine={false}
                           tickLine={false}
-                          tick={{ fill: '#8e8e93', fontSize: 11 }}
+                          tick={{ fill: 'rgb(var(--secondary-label))', fontSize: 11 }}
                           dy={8}
                           minTickGap={20}
                         />
                         <YAxis
                           axisLine={false}
                           tickLine={false}
-                          tick={{ fill: '#8e8e93', fontSize: 11 }}
+                          tick={{ fill: 'rgb(var(--secondary-label))', fontSize: 11 }}
                           allowDecimals={false}
                         />
                         <Tooltip

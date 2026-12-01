@@ -142,7 +142,7 @@ const MemberCard = ({ member, stage, onClick, onMove }) => {
 
   return (
     <div
-      className="rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-2.5 hover:border-primary-500/40 hover:shadow-card transition-all cursor-pointer text-caption-1"
+      className="rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-2.5 hover:border-primary-500/40 hover:shadow-card transition-shadow cursor-pointer text-caption-1"
       onClick={onClick}
     >
       <div className="flex items-start justify-between gap-2">
@@ -334,9 +334,7 @@ const AddMemberForm = ({ form, setForm, onSubmit, onCancel }) => {
 
 const InfoCard = ({ label, value }) => (
   <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-system-grouped-background/60 dark:bg-white/[0.03] p-2.5">
-    <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-      {label}
-    </p>
+    <p className="text-caption-2 font-semibold text-tertiary-label">{label}</p>
     <p className="text-footnote font-semibold text-label mt-0.5">{value}</p>
   </div>
 );
@@ -535,7 +533,7 @@ const MemberProfileModal = ({ member, onClose, onMove, onUpdate }) => {
           {/* Progress bar */}
           <div className="mt-3">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+              <span className="text-caption-2 font-semibold text-tertiary-label">
                 Assimilation Progress
               </span>
               <span className="text-caption-2 font-semibold text-secondary-label">
@@ -544,7 +542,7 @@ const MemberProfileModal = ({ member, onClose, onMove, onUpdate }) => {
             </div>
             <div className="h-2 rounded-full bg-system-fill dark:bg-white/[0.03] overflow-hidden">
               <div
-                className="h-full rounded-full bg-primary-500 transition-all"
+                className="h-full rounded-full bg-primary-500 transition-[width]"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -586,7 +584,7 @@ const MemberProfileModal = ({ member, onClose, onMove, onUpdate }) => {
                   </div>
                   {member?.next_action && (
                     <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20 p-3">
-                      <p className="text-caption-2 font-semibold uppercase text-amber-600">
+                      <p className="text-caption-2 font-semibold text-amber-600">
                         Next Required Action
                       </p>
                       <p className="text-caption-1 text-secondary-label mt-0.5">
@@ -1038,7 +1036,7 @@ const NewMemberPipeline = () => {
         {tasks.length === 0 ? (
           <div className="text-center py-16">
             <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-emerald-400" />
-            <p className="text-footnote font-semibold text-secondary-label">All caught up!</p>
+            <p className="text-footnote font-semibold text-secondary-label">All caught up</p>
             <p className="text-caption-1 text-tertiary-label">No pending tasks for today.</p>
           </div>
         ) : (
@@ -1417,7 +1415,7 @@ const NewMemberPipeline = () => {
                   </span>
                   <div className="flex-1 h-8 rounded-lg bg-system-fill dark:bg-white/[0.03] overflow-hidden">
                     <div
-                      className={`h-full ${d.color} flex items-center justify-end pr-2 transition-all`}
+                      className={`h-full ${d.color} flex items-center justify-end pr-2 transition-[width]`}
                       style={{ width: `${(d.value / maxVal) * 100}%` }}
                     >
                       <span className="text-caption-1 font-semibold text-white">{d.value}</span>
@@ -1511,9 +1509,7 @@ const NewMemberPipeline = () => {
               <k.icon className="w-3.5 h-3.5" />
             </div>
             <p className="text-lg font-semibold text-label">{k.value}</p>
-            <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-              {k.label}
-            </p>
+            <p className="text-caption-2 font-semibold text-tertiary-label">{k.label}</p>
           </div>
         ))}
       </div>

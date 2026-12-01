@@ -175,7 +175,7 @@ const FollowUpsView = ({ dashboardMetrics, leaders = [], showMessage }) => {
                         type="button"
                         onClick={() => createTask(person)}
                         disabled={savingId === buttonId}
-                        className="rounded-xl bg-amber-500 px-3 py-2 text-caption-1 font-semibold text-white shadow-card transition-all hover:bg-amber-600 disabled:opacity-60"
+                        className="rounded-xl bg-amber-500 px-3 py-2 text-caption-1 font-semibold text-white shadow-card transition-colors hover:bg-amber-600 disabled:opacity-60"
                       >
                         {savingId === buttonId ? 'Saving...' : 'Create'}
                       </button>
@@ -236,7 +236,7 @@ const FollowUpsView = ({ dashboardMetrics, leaders = [], showMessage }) => {
                         type="button"
                         onClick={() => closeTask(task.id)}
                         disabled={savingId === task.id}
-                        className="rounded-xl border border-black/[0.06] bg-secondary-system-grouped-background px-3 py-2 text-caption-1 font-semibold text-secondary-label transition-all hover:border-emerald-400 hover:text-emerald-600 disabled:opacity-60 dark:border-white/[0.08] dark:text-label"
+                        className="rounded-xl border border-black/[0.06] bg-secondary-system-grouped-background px-3 py-2 text-caption-1 font-semibold text-secondary-label transition-colors hover:border-emerald-400 hover:text-emerald-600 disabled:opacity-60 dark:border-white/[0.08] dark:text-label"
                       >
                         {savingId === task.id ? 'Saving...' : 'Mark done'}
                       </button>

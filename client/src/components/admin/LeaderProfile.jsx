@@ -41,9 +41,7 @@ const SUBTABS = [
 // ── KPI Box ──────────────────────────────────────────────────────────────
 const KpiBox = ({ label, value }) => (
   <div className="rounded-xl bg-system-grouped-background/70 px-3 py-2 dark:bg-white/[0.03]">
-    <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-      {label}
-    </p>
+    <p className="text-caption-2 font-semibold text-tertiary-label">{label}</p>
     <p className="mt-0.5 text-headline font-semibold tabular-nums text-label">{value}</p>
   </div>
 );
@@ -63,14 +61,14 @@ const StatBar = ({ label, value, max = 100, suffix = '', color = 'indigo' }) => 
     <div>
       <div className="flex items-center justify-between mb-1">
         <span className="text-footnote font-semibold text-secondary-label">{label}</span>
-        <span className="text-footnote font-bold text-label">
+        <span className="text-footnote font-semibold text-label">
           {value}
           {suffix}
         </span>
       </div>
       <div className="h-2 rounded-full bg-system-fill overflow-hidden">
         <div
-          className={`h-full ${colors[color] || colors.indigo} rounded-full transition-all`}
+          className={`h-full ${colors[color] || colors.indigo} rounded-full transition-[width]`}
           style={{ width: `${(value / max) * 100}%` }}
         />
       </div>
@@ -158,7 +156,7 @@ const OverviewTab = ({
               key={key}
               className="rounded-xl bg-system-grouped-background/70 dark:bg-white/[0.03] p-3"
             >
-              <p className="text-caption-2 font-bold uppercase tracking-wider text-tertiary-label">
+              <p className="text-caption-2 font-semibold  text-tertiary-label">
                 {key.replace(/_/g, ' ')}
               </p>
               <p className="text-lg font-semibold text-label mt-1">{R(val.score || val)}</p>
@@ -245,14 +243,14 @@ const RosterTab = ({ roster, trends }) => {
               key={m.id}
               className="rounded-xl bg-system-grouped-background/70 dark:bg-white/[0.03] p-3 flex items-center gap-3"
             >
-              <div className="w-8 h-8 rounded-lg bg-primary-500/15 text-primary-700 flex items-center justify-center text-footnote font-bold">
+              <div className="w-8 h-8 rounded-lg bg-primary-500/15 text-primary-700 flex items-center justify-center text-footnote font-semibold">
                 {i + 1}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-footnote font-semibold text-label truncate">{m.full_name}</p>
                 <p className="text-caption-2 text-tertiary-label">{m.phone || 'No phone'}</p>
               </div>
-              <span className="text-caption-2 font-bold text-amber-600">
+              <span className="text-caption-2 font-semibold text-amber-600">
                 {R(m.hall_of_fame_points || 0)} pts
               </span>
             </div>
@@ -285,11 +283,15 @@ const RosterTab = ({ roster, trends }) => {
                   return (
                     <tr key={d} className="border-b border-separator/40 dark:border-white/[0.05]">
                       <td className="py-2 px-3 font-medium text-secondary-label">{fdate(d)}</td>
-                      <td className="py-2 px-3 text-right font-bold text-emerald-600">
+                      <td className="py-2 px-3 text-right font-semibold text-emerald-600">
                         {a.present}
                       </td>
-                      <td className="py-2 px-3 text-right font-bold text-rose-600">{a.absent}</td>
-                      <td className="py-2 px-3 text-right font-bold text-amber-600">{a.excused}</td>
+                      <td className="py-2 px-3 text-right font-semibold text-rose-600">
+                        {a.absent}
+                      </td>
+                      <td className="py-2 px-3 text-right font-semibold text-amber-600">
+                        {a.excused}
+                      </td>
                       <td className="py-2 px-3 text-right font-semibold">{rate}%</td>
                     </tr>
                   );
@@ -344,9 +346,13 @@ const AnalyticsTab = ({ trends, history }) => {
                   return (
                     <tr key={i} className="border-b border-separator/40 dark:border-white/[0.05]">
                       <td className="py-2 px-3 font-medium text-secondary-label">{fdate(date)}</td>
-                      <td className="py-2 px-3 text-right font-bold text-emerald-600">{present}</td>
-                      <td className="py-2 px-3 text-right font-bold text-rose-600">{absent}</td>
-                      <td className="py-2 px-3 text-right font-bold text-amber-600">{excused}</td>
+                      <td className="py-2 px-3 text-right font-semibold text-emerald-600">
+                        {present}
+                      </td>
+                      <td className="py-2 px-3 text-right font-semibold text-rose-600">{absent}</td>
+                      <td className="py-2 px-3 text-right font-semibold text-amber-600">
+                        {excused}
+                      </td>
                       <td className="py-2 px-3 text-right font-semibold">{rate}%</td>
                     </tr>
                   );
@@ -406,7 +412,7 @@ const MissedSubmissionsTab = ({ missedSubmissions }) => {
             leader has not submitted.
           </p>
         </div>
-        <span className="rounded-full bg-rose-100 px-2.5 py-1 text-footnote font-bold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">
+        <span className="rounded-full bg-rose-100 px-2.5 py-1 text-footnote font-semibold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">
           {missed.length} missed
         </span>
       </div>
@@ -442,7 +448,7 @@ const MissedSubmissionsTab = ({ missedSubmissions }) => {
                       {entry.service_name || 'Service'}
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-caption-2 font-bold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-caption-2 font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
                         Pending submission
                       </span>
                     </td>
@@ -493,7 +499,7 @@ const PerformanceTab = ({ performance, ranking }) => {
           <div className="card p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-caption-2 font-bold uppercase tracking-wider text-primary-400">
+                <p className="text-caption-2 font-semibold  text-primary-400">
                   Overall Leadership Score
                 </p>
                 <p className="text-3xl font-semibold text-label mt-1">
@@ -519,7 +525,7 @@ const PerformanceTab = ({ performance, ranking }) => {
                         <span className="text-footnote font-semibold text-secondary-label capitalize">
                           {item.label}
                         </span>
-                        <span className="text-footnote font-bold text-label">
+                        <span className="text-footnote font-semibold text-label">
                           {itemScore}
                           {max ? `/${max}` : ''}
                         </span>
@@ -547,7 +553,7 @@ const PerformanceTab = ({ performance, ranking }) => {
                 {asArray(achievements).map((a, i) => (
                   <span
                     key={i}
-                    className="inline-flex items-center gap-1 text-footnote font-bold px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800"
+                    className="inline-flex items-center gap-1 text-footnote font-semibold px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800"
                   >
                     <Award className="w-3 h-3" />
                     {a.name || a.key || a}
@@ -1045,9 +1051,7 @@ const LeaderProfile = ({ leaderId, onBack }) => {
             </button>
             {rank && (
               <div className="text-right">
-                <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                  Rank
-                </p>
+                <p className="text-caption-2 font-semibold text-tertiary-label">Rank</p>
                 <p className="text-title-2 font-semibold tabular-nums text-label">#{rank}</p>
               </div>
             )}

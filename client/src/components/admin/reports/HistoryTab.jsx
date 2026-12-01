@@ -21,7 +21,7 @@ const HistoryTab = ({
             key={p}
             type="button"
             onClick={() => onPeriodChange(p)}
-            className={`px-3 py-1.5 rounded-xl text-caption-1 font-medium transition-all ${historicalPeriod === p ? 'bg-primary-600 text-white shadow-card' : 'bg-system-fill text-secondary-label hover:text-secondary-label'}`}
+            className={`px-3 py-1.5 rounded-xl text-caption-1 font-medium transition-colors ${historicalPeriod === p ? 'bg-primary-600 text-white shadow-card' : 'bg-system-fill text-secondary-label hover:text-secondary-label'}`}
           >
             {p.charAt(0).toUpperCase() + p.slice(1)}
           </button>
@@ -81,7 +81,7 @@ const HistoryTab = ({
                   {['Date', 'Present', 'Absent', 'Excused', 'Total', 'Rate'].map((h) => (
                     <th
                       key={h}
-                      className={`py-2 px-3 text-caption-2 font-semibold uppercase text-tertiary-label ${h === 'Date' ? 'text-left' : 'text-right'}`}
+                      className={`py-2 px-3 text-caption-2 font-semibold text-tertiary-label ${h === 'Date' ? 'text-left' : 'text-right'}`}
                     >
                       {h}
                     </th>

@@ -20,15 +20,20 @@ const TrendAreaChart = ({ data }) => (
           <stop offset="100%" stopColor="#14a896" stopOpacity={0.02} />
         </linearGradient>
       </defs>
-      <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#c7c7cc" strokeOpacity={0.6} />
+      <CartesianGrid
+        strokeDasharray="4 4"
+        vertical={false}
+        stroke="rgb(var(--separator))"
+        strokeOpacity={0.6}
+      />
       <XAxis
         dataKey="label"
-        tick={{ fontSize: 11, fill: '#8e8e93' }}
+        tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
         tickLine={false}
         axisLine={false}
       />
       <YAxis
-        tick={{ fontSize: 11, fill: '#8e8e93' }}
+        tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
         tickLine={false}
         axisLine={false}
         allowDecimals={false}

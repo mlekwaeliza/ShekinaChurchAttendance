@@ -396,11 +396,11 @@ const Layout = ({ children, showNav = true }) => {
     ],
     evangelist: [
       {
-        section: 'DASHBOARD',
+        section: 'Dashboard',
         items: [{ path: '/evangelist', label: 'Dashboard', icon: LayoutDashboard, exact: true }]
       },
       {
-        section: 'EVANGELISM',
+        section: 'Evangelism',
         items: [
           { path: '/evangelist/outreach', label: 'Outreach Events', icon: Calendar },
           { path: '/evangelist/souls', label: 'New Believers', icon: Users },
@@ -409,25 +409,25 @@ const Layout = ({ children, showNav = true }) => {
         ]
       },
       {
-        section: 'TEAM',
+        section: 'Team',
         items: [{ path: '/evangelist/team', label: 'Evangelism Team', icon: Users }]
       },
       {
-        section: 'REPORTS',
+        section: 'Reports',
         items: [{ path: '/evangelist/reports', label: 'Reports', icon: BarChart3 }]
       },
       {
-        section: 'ACCOUNT',
+        section: 'Account',
         items: [{ path: '/change-password', label: 'Change Password', icon: Shield }]
       }
     ],
     pastor: [
       {
-        section: 'DASHBOARD',
+        section: 'Dashboard',
         items: [{ path: '/pastor', label: 'Overview', icon: LayoutDashboard, exact: true }]
       },
       {
-        section: 'PASTORAL CARE',
+        section: 'Pastoral care',
         items: [
           { path: '/pastor/insights', label: 'Insights', icon: Activity },
           { path: '/pastor/engagement', label: 'Engagement', icon: MessageSquare },
@@ -436,7 +436,7 @@ const Layout = ({ children, showNav = true }) => {
         ]
       },
       {
-        section: 'EVANGELISM',
+        section: 'Evangelism',
         items: [
           { path: '/evangelist', label: 'Evangelism Dashboard', icon: Heart, exact: true },
           { path: '/evangelist/outreach', label: 'Outreach Events', icon: Calendar },
@@ -445,50 +445,50 @@ const Layout = ({ children, showNav = true }) => {
         ]
       },
       {
-        section: 'ACCOUNT',
+        section: 'Account',
         items: [{ path: '/pastor/calendar', label: 'Calendar', icon: Calendar }]
       }
     ],
     children_leader: [
       {
-        section: 'DASHBOARD',
+        section: 'Dashboard',
         items: [
           { path: '/children-leader', label: 'Dashboard', icon: LayoutDashboard, exact: true }
         ]
       },
       {
-        section: 'MY WORK',
+        section: 'My work',
         items: [
           { path: '/children-leader/children', label: 'My Children', icon: Users },
           { path: '/children-leader/attendance', label: 'Take Attendance', icon: ClipboardList }
         ]
       },
       {
-        section: 'REPORTS',
+        section: 'Reports',
         items: [
           { path: '/children-leader/history', label: 'History', icon: Clock },
           { path: '/children-leader/trends', label: 'Trends', icon: BarChart3 }
         ]
       },
       {
-        section: 'ACCOUNT',
+        section: 'Account',
         items: [{ path: '/children-leader/calendar', label: 'Calendar', icon: Calendar }]
       }
     ],
     accountant: [
       {
-        section: 'DASHBOARD',
+        section: 'Dashboard',
         items: [{ path: '/accountant', label: 'Dashboard', icon: LayoutDashboard, exact: true }]
       },
       {
-        section: 'FINANCE',
+        section: 'Finance',
         items: [
           { path: '/accountant/finance', label: 'Finance Module', icon: Banknote },
           { path: '/accountant/analytics', label: 'Analytics', icon: BarChart3 }
         ]
       },
       {
-        section: 'ACCOUNT',
+        section: 'Account',
         items: [{ path: '/change-password', label: 'Change Password', icon: Shield }]
       }
     ]
@@ -498,18 +498,18 @@ const Layout = ({ children, showNav = true }) => {
     if (user?.role === 'leader' && user?.is_new_member_leader) {
       return [
         {
-          section: 'DASHBOARD',
+          section: 'Dashboard',
           items: [{ path: '/leader', label: 'Dashboard', icon: LayoutDashboard, exact: true }]
         },
         {
-          section: 'NEW MEMBERS',
+          section: 'New members',
           items: [
             { path: '/leader/new-members', label: 'New Members', icon: UserPlus },
             { path: '/leader/attendance', label: 'Take Attendance', icon: ClipboardList }
           ]
         },
         {
-          section: 'ACCOUNT',
+          section: 'Account',
           items: [{ path: '/leader/calendar', label: 'Calendar', icon: Calendar }]
         }
       ];
@@ -651,12 +651,12 @@ const Layout = ({ children, showNav = true }) => {
               <p className="text-sm font-semibold text-white truncate">{user?.full_name}</p>
               <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
                 <span
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${roleBadgeColor[user?.role] || ''}`}
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${roleBadgeColor[user?.role] || ''}`}
                 >
                   {roleLabel[user?.role] || user?.role}
                 </span>
                 {user?.section_name && (
-                  <span className="text-[10px] font-medium text-white/50 truncate flex items-center gap-0.5">
+                  <span className="text-[11px] font-medium text-white/50 truncate flex items-center gap-0.5">
                     <MapPin className="h-2.5 w-2.5 shrink-0" />
                     {user.section_name}
                   </span>
@@ -754,7 +754,7 @@ const Layout = ({ children, showNav = true }) => {
 
           {/* Main Content */}
           <div
-            className={`transition-all duration-350 ${collapsed ? 'md:ml-sidebar-collapsed' : 'md:ml-sidebar'} app-shell overflow-hidden`}
+            className={`${collapsed ? 'md:ml-sidebar-collapsed' : 'md:ml-sidebar'} app-shell overflow-hidden`}
           >
             {/* Header */}
             <header className="app-header">
@@ -791,8 +791,8 @@ const Layout = ({ children, showNav = true }) => {
                   title="Search (Ctrl+K)"
                 >
                   <Search className="w-4 h-4" />
-                  <span className="text-footnote font-medium">Search anything</span>
-                  <kbd className="ml-auto hidden items-center rounded border border-separator/70 bg-system-background px-1.5 py-0.5 text-[10px] font-medium text-secondary-label md:inline-flex dark:border-white/10 dark:bg-white/[0.06]">
+                  <span className="text-footnote font-medium">Search</span>
+                  <kbd className="ml-auto hidden items-center rounded border border-separator/70 bg-system-background px-1.5 py-0.5 text-[11px] font-medium text-secondary-label md:inline-flex dark:border-white/10 dark:bg-white/[0.06]">
                     ⌘K
                   </kbd>
                 </button>
@@ -823,7 +823,7 @@ const Layout = ({ children, showNav = true }) => {
                     {isOnline ? 'Online' : 'Offline'}
                   </span>
                   {!isOnline && pendingCount > 0 && (
-                    <span className="text-[10px] font-semibold text-amber-700 dark:text-system-orange">
+                    <span className="text-[11px] font-semibold text-amber-700 dark:text-system-orange">
                       {pendingCount}
                     </span>
                   )}
@@ -850,7 +850,7 @@ const Layout = ({ children, showNav = true }) => {
                         d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
                       />
                     </svg>
-                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary-600 text-white text-[11px] font-semibold rounded-full flex items-center justify-center">
                       {pendingCount}
                     </span>
                   </button>
@@ -899,17 +899,6 @@ const Layout = ({ children, showNav = true }) => {
                   ) : (
                     <Moon className="w-5 h-5" />
                   )}
-                </button>
-
-                {/* Settings link */}
-                <button
-                  onClick={() =>
-                    navigate(user?.role === 'admin' ? '/admin/settings' : '/change-password')
-                  }
-                  className="header-icon-button focus-ring hidden sm:inline-flex"
-                  aria-label="Open settings"
-                >
-                  <Settings className="w-5 h-5" />
                 </button>
               </div>
             </header>

@@ -435,7 +435,7 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
               className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                <span className="text-caption-2 font-semibold text-tertiary-label">
                   {card.label}
                 </span>
                 <card.icon className={`w-4 h-4 ${cardTone(card.color).icon}`} />
@@ -511,7 +511,7 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
                     ].map((h) => (
                       <th
                         key={h}
-                        className={`py-3 px-4 text-caption-2 font-semibold uppercase text-tertiary-label ${h === '' ? 'text-right' : h === 'Date' ? 'text-left' : 'text-right'}`}
+                        className={`py-3 px-4 text-caption-2 font-semibold text-tertiary-label ${h === '' ? 'text-right' : h === 'Date' ? 'text-left' : 'text-right'}`}
                       >
                         {h}
                       </th>
@@ -601,7 +601,7 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
           {pendingRecords.length === 0 ? (
             <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-12 text-center">
               <CheckCircle2 className="w-10 h-10 mx-auto mb-3 text-emerald-400" />
-              <p className="text-footnote font-medium text-label">All caught up!</p>
+              <p className="text-footnote font-medium text-label">All caught up</p>
               <p className="text-caption-1 text-tertiary-label mt-1">No records pending approval</p>
             </div>
           ) : (
@@ -693,7 +693,7 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
                     className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4"
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                      <span className="text-caption-2 font-semibold text-tertiary-label">
                         {card.label}
                       </span>
                       <card.icon className="w-4 h-4 text-tertiary-label" />
@@ -717,7 +717,7 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
                     key={card.label}
                     className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4"
                   >
-                    <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                    <span className="text-caption-2 font-semibold text-tertiary-label">
                       {card.label}
                     </span>
                     <p className={`text-headline font-semibold ${cardTone(card.color).value} mt-1`}>
@@ -728,7 +728,7 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4">
-                  <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                  <span className="text-caption-2 font-semibold text-tertiary-label">
                     Usable Church Funds
                   </span>
                   <p className="text-headline font-semibold text-emerald-600 mt-1">
@@ -736,7 +736,7 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
                   </p>
                 </div>
                 <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4">
-                  <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                  <span className="text-caption-2 font-semibold text-tertiary-label">
                     Net Balance
                   </span>
                   <p className="text-headline font-semibold text-emerald-600 mt-1">
@@ -858,7 +858,7 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
                   className={`rounded-2xl border ${card.border} bg-secondary-system-grouped-background dark:bg-white/[0.04] ${card.darkBorder} p-4 shadow-card`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-caption-1 font-medium text-secondary-label uppercase tracking-[0.06em]">
+                    <span className="text-caption-1 font-medium text-secondary-label ">
                       {card.label}
                     </span>
                     <card.icon className={`w-4 h-4 ${card.iconColor}`} />
@@ -923,16 +923,14 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
                 total
               }));
               const CHART_COLORS = [
+                '#0f766e',
                 '#14a896',
-                '#10b981',
+                '#5eead4',
+                '#94a3b8',
+                '#64748b',
+                '#334155',
                 '#f59e0b',
-                '#ef4444',
-                '#8b5cf6',
-                '#06b6d4',
-                '#ec4899',
-                '#f97316',
-                '#14b8a6',
-                '#84cc16'
+                '#e11d48'
               ];
 
               return (
@@ -940,8 +938,8 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
                   {monthlyData.length > 0 && (
                     <div className="rounded-2xl border border-black/[0.06] bg-secondary-system-grouped-background dark:border-white/[0.08] p-5 shadow-card">
                       <h3 className="font-semibold text-label mb-4 flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4 text-primary-600" />
-                        Monthly Income Trend
+                        <TrendingUp className="w-4 h-4 text-secondary-label" />
+                        Monthly income
                       </h3>
                       <ResponsiveContainer width="100%" height={260}>
                         <AreaChart
@@ -954,16 +952,19 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
                               <stop offset="95%" stopColor="#14a896" stopOpacity={0} />
                             </linearGradient>
                             <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3} />
-                              <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                              <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.28} />
+                              <stop offset="95%" stopColor="#94a3b8" stopOpacity={0} />
                             </linearGradient>
                             <linearGradient id="mu" x1="0" y1="0" x2="0" y2="1">
                               <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
                               <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                             </linearGradient>
                           </defs>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                          <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--separator))" />
+                          <XAxis
+                            dataKey="name"
+                            tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
+                          />
                           <YAxis
                             tickFormatter={(v) =>
                               Number(v) >= 1e6
@@ -972,7 +973,7 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
                                   ? `${(v / 1e3).toFixed(0)}K`
                                   : v
                             }
-                            tick={{ fontSize: 10 }}
+                            tick={{ fontSize: 10, fill: 'rgb(var(--secondary-label))' }}
                             width={55}
                           />
                           <Tooltip
@@ -990,7 +991,7 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
                           <Area
                             type="monotone"
                             dataKey="Tithes"
-                            stroke="#8b5cf6"
+                            stroke="#94a3b8"
                             fill="url(#mt)"
                             strokeWidth={2}
                             dot={{ r: 3 }}

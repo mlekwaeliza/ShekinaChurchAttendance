@@ -133,7 +133,7 @@ const ReportBuilderModal = ({ isOpen, onClose, dateRange, onGenerate, loading = 
                 key={key}
                 type="button"
                 onClick={() => applyTemplate(key)}
-                className={`text-left rounded-2xl border px-4 py-4 transition-all ${
+                className={`text-left rounded-2xl border px-4 py-4 transition-colors ${
                   isActive
                     ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 shadow-card'
                     : 'border-black/[0.06] dark:border-white/[0.08] hover:border-black/[0.12] dark:hover:border-white/[0.16]'

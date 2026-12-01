@@ -94,11 +94,11 @@ export const KpiCard = ({
   const diff = previousValue != null ? num - prevNum : null;
   const pctDiff = prevNum > 0 ? Math.round(((num - prevNum) / prevNum) * 100) : null;
   return (
-    <div className={`rounded-2xl border ${s.border} ${s.bg} p-4 transition-all hover:shadow-card`}>
+    <div
+      className={`rounded-2xl border ${s.border} ${s.bg} p-4 transition-shadow hover:shadow-card`}
+    >
       <div className="flex items-center justify-between mb-2">
-        <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-          {label}
-        </span>
+        <span className="text-caption-2 font-semibold text-tertiary-label">{label}</span>
         {Icon && (
           <div
             className="w-7 h-7 rounded-lg flex items-center justify-center"
@@ -156,9 +156,7 @@ export const QuickActionsPanel = ({
   <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-card">
     <div className="flex items-center gap-2 mb-3">
       <Sparkles className="w-4 h-4 text-secondary-label" />
-      <h3 className="text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-        Quick Actions
-      </h3>
+      <h3 className="text-caption-1 font-semibold text-tertiary-label">Quick Actions</h3>
     </div>
     <div className="space-y-2">
       {[
@@ -226,14 +224,14 @@ export const AIExecutiveSummary = ({ insights = [], actions = [] }) => {
         <div className="mt-4 pt-3 border-t border-separator/60 dark:border-white/[0.08]">
           <div className="flex items-center gap-1.5 mb-2">
             <AlertCircle className="w-3.5 h-3.5 text-amber-500" />
-            <span className="text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+            <span className="text-caption-1 font-semibold text-tertiary-label">
               Recommendations
             </span>
           </div>
           {actionList.map((action, i) => (
             <div key={i} className="flex items-start gap-2 mb-1.5">
               <span
-                className={`text-caption-2 font-semibold uppercase px-1.5 py-0.5 rounded-full shrink-0 ${
+                className={`text-caption-2 font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${
                   action.priority === 'high'
                     ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400'
                     : action.priority === 'medium'

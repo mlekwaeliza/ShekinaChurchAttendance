@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import {
   ResponsiveContainer,
   LineChart,
@@ -65,7 +64,6 @@ function rateVariant(rate) {
 const PastorDashboard = () => {
   const { t } = useTranslation();
   const { tab } = useParams();
-  const { user } = useAuth();
   const activeTab = tab || 'overview';
   const isOverview = activeTab === 'overview' || activeTab === 'dashboard';
 
@@ -325,9 +323,7 @@ const PastorDashboard = () => {
               <span>{reportSummary.windowLabel}</span>
             </div>
             <div>
-              <h2 className="text-title-1 font-semibold text-label">
-                {t('pastor.welcomePst', { name: user?.full_name || 'Jeremiah' })}
-              </h2>
+              <h2 className="text-title-1 font-semibold text-label">{t('pastor.welcomePst')}</h2>
               <p className="mt-1 text-subheadline text-secondary-label">{t('pastor.subtitle')}</p>
             </div>
           </div>
@@ -505,12 +501,16 @@ const PastorDashboard = () => {
           >
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={overviewTrend} margin={{ top: 8, right: 12, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#c7c7cc" />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="rgb(var(--separator))"
+                />
                 <XAxis
                   dataKey="date"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: '#8e8e93' }}
+                  tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
                   tickFormatter={(value) =>
                     formatDisplayDate(value, { month: 'short', day: 'numeric' })
                   }
@@ -518,7 +518,7 @@ const PastorDashboard = () => {
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: '#8e8e93' }}
+                  tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
                   domain={[0, 100]}
                 />
                 <Tooltip
@@ -549,12 +549,16 @@ const PastorDashboard = () => {
                 data={sectionBreakdown}
                 margin={{ top: 8, right: 12, left: -18, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#c7c7cc" />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="rgb(var(--separator))"
+                />
                 <XAxis
                   dataKey="section_name"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: '#8e8e93' }}
+                  tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
                   tickFormatter={(value) =>
                     value.length > 11 ? `${value.slice(0, 11)}...` : value
                   }
@@ -562,7 +566,7 @@ const PastorDashboard = () => {
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: '#8e8e93' }}
+                  tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
                   domain={[0, 100]}
                 />
                 <Tooltip formatter={(value) => [`${value}%`, 'Attendance Rate']} />

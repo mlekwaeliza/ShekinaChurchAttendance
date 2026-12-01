@@ -319,7 +319,7 @@ const LeaderDirectory = ({
                               e.stopPropagation();
                               navigate(`/admin/sections?profile=${sections[sectionIdx].id}`);
                             }}
-                            className="focus-ring flex items-center gap-1 rounded-lg border border-separator/60 bg-secondary-system-grouped-background px-2.5 py-1 text-[11px] font-semibold text-label shadow-xs transition-all hover:bg-system-fill dark:border-white/[0.08]"
+                            className="focus-ring flex items-center gap-1 rounded-lg border border-separator/60 bg-secondary-system-grouped-background px-2.5 py-1 text-[11px] font-semibold text-label shadow-xs transition-colors hover:bg-system-fill dark:border-white/[0.08]"
                             title="View Section Profile"
                           >
                             <Layers className="w-3 h-3 text-primary-500" /> View Section
@@ -339,12 +339,12 @@ const LeaderDirectory = ({
                         {sectionLeaders.map((leader) => (
                           <div
                             key={leader.id}
-                            className="group relative card overflow-hidden p-4 hover:shadow-card-hover transition-all duration-200"
+                            className="group relative card overflow-hidden p-4 hover:shadow-card-hover transition-shadow duration-200"
                           >
                             {/* Avatar & Name */}
                             <div className="flex items-start gap-3 mb-3">
                               <div
-                                className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl text-lg font-bold text-white ${style.deep}`}
+                                className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl text-lg font-semibold text-white ${style.deep}`}
                               >
                                 {leader.profile_picture ? (
                                   <img
@@ -368,7 +368,7 @@ const LeaderDirectory = ({
                                   {leader.is_head === 1 && (
                                     <span className="flex items-center gap-0.5 shrink-0 rounded-full bg-system-orange/15 px-1.5 py-0.5">
                                       <Shield className="w-2.5 h-2.5 text-amber-700 dark:text-system-orange" />
-                                      <span className="text-[9px] font-bold uppercase tracking-wider text-amber-700 dark:text-system-orange">
+                                      <span className="text-[11px] font-semibold  text-amber-700 dark:text-system-orange">
                                         Head
                                       </span>
                                     </span>
@@ -420,7 +420,7 @@ const LeaderDirectory = ({
                                       <span className="text-xs font-medium text-label truncate">
                                         {m.full_name}
                                       </span>
-                                      <span className="text-[10px] text-tertiary-label font-mono opacity-0 group-hover/member:opacity-100 transition-opacity">
+                                      <span className="text-[11px] text-tertiary-label font-mono opacity-0 group-hover/member:opacity-100 transition-opacity">
                                         #{m.membership_id}
                                       </span>
                                     </div>
@@ -446,7 +446,7 @@ const LeaderDirectory = ({
                                           buildWhatsAppGreeting(leader.full_name)
                                         )
                                       }
-                                      className="flex shrink-0 items-center gap-1 rounded-lg bg-system-green/15 px-2 py-1 text-[11px] font-semibold text-emerald-700 transition-all hover:bg-system-green/25 dark:text-system-green"
+                                      className="flex shrink-0 items-center gap-1 rounded-lg bg-system-green/15 px-2 py-1 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-system-green/25 dark:text-system-green"
                                       title="Chat on WhatsApp"
                                     >
                                       <MessageCircle className="w-3 h-3" />
@@ -506,10 +506,10 @@ const LeaderDirectory = ({
                       <div className="mt-4 p-4 rounded-2xl border border-system-orange/20 bg-system-orange/10 dark:bg-system-orange/[0.06]">
                         <div className="flex items-center gap-2 mb-3">
                           <Users className="w-4 h-4 text-amber-700 dark:text-system-orange" />
-                          <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-system-orange">
+                          <h4 className="text-[11px] font-semibold  text-amber-700 dark:text-system-orange">
                             Section Members (Unassigned to Leader)
                           </h4>
-                          <span className="px-1.5 py-0.5 rounded-full bg-system-orange/15 text-[10px] font-bold text-amber-700 dark:text-system-orange">
+                          <span className="px-1.5 py-0.5 rounded-full bg-system-orange/15 text-[11px] font-semibold text-amber-700 dark:text-system-orange">
                             {unassignedMembersBySection[sectionName].length}
                           </span>
                         </div>
@@ -522,7 +522,7 @@ const LeaderDirectory = ({
                               <p className="text-[11px] font-semibold text-label truncate">
                                 {m.full_name}
                               </p>
-                              <p className="text-[9px] text-tertiary-label font-mono">
+                              <p className="text-[11px] text-tertiary-label font-mono">
                                 #{m.membership_id}
                               </p>
                             </div>

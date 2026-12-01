@@ -30,7 +30,6 @@ const DashboardOverview = ({
   allMembers = [],
   sections = [],
   leaders = [],
-  pastorName = 'Pastor',
   dashboardMetrics,
   metricsLoading,
   serviceTypes = [],
@@ -61,10 +60,6 @@ const DashboardOverview = ({
       : serviceLabel;
 
   const { comparisons, needsAttention, sparkline, hallOfFame } = dashboardMetrics || {};
-  const welcomeName = pastorName?.trim() || 'Pastor';
-  const currentHour = new Date().getHours();
-  const greeting =
-    currentHour < 12 ? 'Good morning' : currentHour < 18 ? 'Good afternoon' : 'Good evening';
 
   const totalMembers = comparisons?.total_members || allMembers.length;
   const newMembersMonth = comparisons?.new_members_month || 0;
@@ -300,9 +295,7 @@ const DashboardOverview = ({
 
           <div className="flex flex-wrap items-center gap-3 self-start xl:self-auto">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-secondary-label">
-                4-week trend
-              </span>
+              <span className="text-[11px] font-semibold text-secondary-label">4-week trend</span>
               {renderSparkline()}
             </div>
             {totalToday > 0 && (
@@ -437,20 +430,17 @@ const DashboardOverview = ({
       <section className="product-surface relative overflow-hidden px-5 py-6 sm:px-7">
         <div className="relative flex min-w-0 flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="min-w-0">
-            <div className="mb-3 flex items-center gap-2">
-              <span className="section-eyebrow">Church command center</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-system-green/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-system-green">
-                <span className="h-1.5 w-1.5 rounded-full bg-system-green" />
-                Live
-              </span>
+            <div className="mb-3 flex items-center gap-2 text-footnote text-secondary-label">
+              <span className="h-1.5 w-1.5 rounded-full bg-system-green" />
+              Live
             </div>
             <h2 className="break-words font-display text-title-1 font-semibold text-label">
-              {greeting}, {welcomeName}
+              Church overview
             </h2>
             <p className="mt-2 max-w-2xl text-subheadline leading-6 text-secondary-label">
-              Here is the health of your church for{' '}
-              <span className="font-medium text-label">{showingLabel}</span>. Focus first on the
-              people and ministry areas that need attention.
+              Attendance, care, and giving for{' '}
+              <span className="font-medium text-label">{showingLabel}</span>. Start with the people
+              and ministries that need attention.
             </p>
           </div>
 
@@ -461,7 +451,7 @@ const DashboardOverview = ({
             <button onClick={handlePresentation} className="btn-secondary btn-sm focus-ring">
               <Presentation className="h-3.5 w-3.5" /> Presentation
             </button>
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-system-fill/70 px-2.5 text-[11px] font-medium text-secondary-label dark:bg-white/[0.06]">
+            <span className="inline-flex h-8 items-center gap-1.5 text-footnote text-secondary-label">
               <Clock3 className="h-3.5 w-3.5" />
               Updated {lastUpdatedStr}
             </span>
@@ -585,7 +575,7 @@ const DashboardOverview = ({
                 const day = dob.getDate();
 
                 let proximityLabel = '';
-                if (member.daysUntil === 0) proximityLabel = 'Today 🎉';
+                if (member.daysUntil === 0) proximityLabel = 'Today';
                 else if (member.daysUntil === 1) proximityLabel = 'Tomorrow';
                 else proximityLabel = `In ${member.daysUntil} days`;
 
@@ -599,7 +589,7 @@ const DashboardOverview = ({
                   >
                     <div className="flex items-center gap-3.5">
                       <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center overflow-hidden rounded-xl border border-separator/50 bg-secondary-system-grouped-background shadow-sm dark:border-white/[0.08] dark:bg-[#2c2c2e]">
-                        <div className="w-full bg-system-red/15 py-0.5 text-center text-[9px] font-bold uppercase tracking-[0.08em] text-rose-700 dark:text-system-red">
+                        <div className="w-full bg-system-red/15 py-0.5 text-center text-[11px] font-semibold  text-rose-700 dark:text-system-red">
                           {monthAbbr}
                         </div>
                         <div className="flex flex-1 items-center justify-center text-subheadline font-semibold text-label tabular-nums">
@@ -670,7 +660,7 @@ const DashboardOverview = ({
 
                   <div className="h-1.5 overflow-hidden rounded-full bg-system-fill/60 dark:bg-white/[0.06]">
                     <div
-                      className="h-full rounded-full bg-primary-500 transition-all duration-1000"
+                      className="h-full rounded-full bg-primary-500 transition-[width] duration-1000"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>

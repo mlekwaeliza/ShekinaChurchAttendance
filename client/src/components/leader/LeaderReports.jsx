@@ -179,15 +179,23 @@ const LeaderReports = ({ trendsData, trendsLoading, _loadTrends }) => {
         >
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={trendsData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#c7c7cc" vertical={false} />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="rgb(var(--separator))"
+                vertical={false}
+              />
               <XAxis
                 dataKey="date"
-                tick={{ fontSize: 11, fill: '#8e8e93' }}
+                tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={tickFormatter}
               />
-              <YAxis tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
+              <YAxis
+                tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
+                axisLine={false}
+                tickLine={false}
+              />
               <Tooltip contentStyle={chartTooltipStyle} labelFormatter={labelFormatter} />
               <Legend iconType="circle" />
               <Line
@@ -230,15 +238,23 @@ const LeaderReports = ({ trendsData, trendsLoading, _loadTrends }) => {
         >
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={trendsData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#c7c7cc" vertical={false} />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="rgb(var(--separator))"
+                vertical={false}
+              />
               <XAxis
                 dataKey="date"
-                tick={{ fontSize: 11, fill: '#8e8e93' }}
+                tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={tickFormatter}
               />
-              <YAxis tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
+              <YAxis
+                tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
+                axisLine={false}
+                tickLine={false}
+              />
               <Tooltip contentStyle={chartTooltipStyle} labelFormatter={labelFormatter} />
               <Legend iconType="circle" />
               <Area
@@ -319,16 +335,20 @@ const LeaderReports = ({ trendsData, trendsLoading, _loadTrends }) => {
                   d.total_members > 0 ? Math.round((d.present_count / d.total_members) * 100) : 0
               }))}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#c7c7cc" vertical={false} />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="rgb(var(--separator))"
+                vertical={false}
+              />
               <XAxis
                 dataKey="date"
-                tick={{ fontSize: 11, fill: '#8e8e93' }}
+                tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={tickFormatter}
               />
               <YAxis
-                tick={{ fontSize: 11, fill: '#8e8e93' }}
+                tick={{ fontSize: 11, fill: 'rgb(var(--secondary-label))' }}
                 axisLine={false}
                 tickLine={false}
                 domain={[0, 100]}

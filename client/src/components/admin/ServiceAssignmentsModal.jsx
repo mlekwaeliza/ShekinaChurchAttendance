@@ -102,9 +102,7 @@ const ServiceAssignmentsModal = ({
             return (
               <div key={section.id} className="space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-separator/60 dark:border-white/[0.08]">
-                  <h3 className="text-footnote font-semibold text-label uppercase tracking-[0.06em]">
-                    {section.name}
-                  </h3>
+                  <h3 className="text-footnote font-semibold text-label ">{section.name}</h3>
                   <button
                     onClick={() => handleSelectAll(section.name)}
                     className="text-caption-1 font-semibold text-primary-600 dark:text-primary-400 hover:underline"
@@ -120,9 +118,9 @@ const ServiceAssignmentsModal = ({
                       <div
                         key={leader.id}
                         onClick={() => toggleLeader(leader.id)}
-                        className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                        className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                           isSelected
-                            ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800 shadow-card shadow-primary-500/10'
+                            ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800 shadow-card'
                             : 'bg-secondary-system-grouped-background dark:bg-white/[0.04] border-black/[0.06] dark:border-white/[0.08] hover:border-primary-300'
                         }`}
                       >
@@ -172,7 +170,7 @@ const ServiceAssignmentsModal = ({
             <button
               onClick={() => onSave(selectedIds)}
               disabled={loading}
-              className="flex items-center justify-center gap-2 px-8 py-2.5 rounded-xl bg-primary-600 text-white font-semibold hover:bg-primary-700 shadow-lg shadow-primary-500/20 transition-all disabled:opacity-50 min-w-[120px]"
+              className="flex items-center justify-center gap-2 px-8 py-2.5 rounded-xl bg-primary-600 text-white font-semibold hover:bg-primary-700 shadow-button-primary transition-colors disabled:opacity-50 min-w-[120px]"
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

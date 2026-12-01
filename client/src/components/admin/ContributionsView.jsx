@@ -819,7 +819,7 @@ export default function ContributionsView({ showMessage, allMembers = [] }) {
                               </button>
                             ))
                         ) : (
-                          <p className="p-3 text-center text-caption-1 italic text-secondary-label">
+                          <p className="p-3 text-center text-caption-1 text-secondary-label">
                             No members found
                           </p>
                         )}
@@ -849,7 +849,7 @@ export default function ContributionsView({ showMessage, allMembers = [] }) {
                       />
                       <div className="absolute inset-x-0 z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-black/[0.06] bg-secondary-system-grouped-background shadow-card animate-fade-in dark:border-white/[0.1] dark:bg-tertiary-system-background">
                         {types.filter((t) => t.is_active !== 0).length === 0 ? (
-                          <p className="p-3 text-center text-caption-1 italic text-secondary-label">
+                          <p className="p-3 text-center text-caption-1 text-secondary-label">
                             No contribution types loaded
                           </p>
                         ) : (

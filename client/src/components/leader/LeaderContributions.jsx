@@ -313,16 +313,16 @@ export default function LeaderContributions({ members: propMembers = [], showMes
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-separator/60 text-left dark:border-white/[0.08]">
-                    <th className="px-5 py-3 text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                    <th className="px-5 py-3 text-caption-1 font-semibold text-tertiary-label">
                       Date
                     </th>
-                    <th className="px-5 py-3 text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                    <th className="px-5 py-3 text-caption-1 font-semibold text-tertiary-label">
                       Type
                     </th>
-                    <th className="px-5 py-3 text-right text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                    <th className="px-5 py-3 text-right text-caption-1 font-semibold text-tertiary-label">
                       Amount ({CURRENCY})
                     </th>
-                    <th className="px-5 py-3 text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                    <th className="px-5 py-3 text-caption-1 font-semibold text-tertiary-label">
                       Method
                     </th>
                   </tr>
@@ -472,7 +472,7 @@ export default function LeaderContributions({ members: propMembers = [], showMes
                               </button>
                             ))
                         ) : (
-                          <p className="p-3 text-center text-caption-1 italic text-tertiary-label">
+                          <p className="p-3 text-center text-caption-1 text-tertiary-label">
                             No members found
                           </p>
                         )}
@@ -504,11 +504,11 @@ export default function LeaderContributions({ members: propMembers = [], showMes
                       />
                       <div className="absolute z-50 mt-1.5 max-h-60 w-full overflow-y-auto rounded-xl border border-black/[0.08] bg-secondary-system-grouped-background shadow-popover dark:border-white/[0.1]">
                         {typesLoading ? (
-                          <p className="p-3 text-center text-caption-1 italic text-tertiary-label">
+                          <p className="p-3 text-center text-caption-1 text-tertiary-label">
                             Loading types...
                           </p>
                         ) : types.filter((t) => t.is_active !== 0).length === 0 ? (
-                          <p className="p-3 text-center text-caption-1 italic text-tertiary-label">
+                          <p className="p-3 text-center text-caption-1 text-tertiary-label">
                             No contribution types found
                           </p>
                         ) : (

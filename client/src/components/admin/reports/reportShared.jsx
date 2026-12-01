@@ -75,11 +75,9 @@ export const MetricCard = ({
   const diff = showDiff && previousValue != null ? num - prevNum : null;
   const pctDiff = showDiff && prevNum > 0 ? Math.round(((num - prevNum) / prevNum) * 100) : null;
   return (
-    <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-card hover:shadow-card transition-all">
+    <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-card hover:shadow-card transition-shadow">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-          {label}
-        </span>
+        <span className="text-caption-2 font-semibold text-tertiary-label">{label}</span>
         {Icon && (
           <div className="w-7 h-7 rounded-lg bg-system-fill flex items-center justify-center">
             <Icon className="w-3.5 h-3.5 text-secondary-label" />
@@ -161,7 +159,7 @@ export const IntelligenceTable = ({
               <th
                 key={col.key}
                 onClick={() => col.sortable !== false && handleSort(col.key)}
-                className={`py-2.5 px-3 text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label ${col.align === 'right' ? 'text-right' : 'text-left'} ${col.sortable !== false ? 'cursor-pointer hover:text-secondary-label' : ''}`}
+                className={`py-2.5 px-3 text-caption-2 font-semibold text-tertiary-label ${col.align === 'right' ? 'text-right' : 'text-left'} ${col.sortable !== false ? 'cursor-pointer hover:text-secondary-label' : ''}`}
               >
                 <span className="inline-flex items-center gap-1">
                   {col.label}

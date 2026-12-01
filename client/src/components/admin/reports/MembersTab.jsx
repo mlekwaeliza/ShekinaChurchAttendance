@@ -897,12 +897,10 @@ const MembersTab = ({ data, actions: tabActions }) => {
                 key={label}
                 type="button"
                 onClick={() => openCategory(category)}
-                className={`rounded-2xl border p-4 text-left shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card ${memberCategory === category ? 'border-primary-500/50 bg-primary-500/10 dark:bg-primary-500/10' : 'border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background'}`}
+                className={`rounded-2xl border p-4 text-left shadow-card transition-shadow hover:-translate-y-0.5 hover:shadow-card ${memberCategory === category ? 'border-primary-500/50 bg-primary-500/10 dark:bg-primary-500/10' : 'border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background'}`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                    {label}
-                  </span>
+                  <span className="text-caption-2 font-semibold text-tertiary-label">{label}</span>
                   <Icon className="w-4 h-4 text-primary-600" />
                 </div>
                 <p className="text-xl font-semibold text-label mt-2">{value}</p>
@@ -925,7 +923,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
               <div className="rounded-xl bg-secondary-system-grouped-background border border-separator/60 dark:border-white/[0.08] p-3">
-                <p className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                <p className="text-caption-2 font-semibold text-tertiary-label">
                   Historical Present
                 </p>
                 <p className="text-xl font-semibold text-emerald-600">
@@ -933,13 +931,13 @@ const MembersTab = ({ data, actions: tabActions }) => {
                 </p>
               </div>
               <div className="rounded-xl bg-secondary-system-grouped-background border border-separator/60 dark:border-white/[0.08] p-3">
-                <p className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                <p className="text-caption-2 font-semibold text-tertiary-label">
                   Historical Absent
                 </p>
                 <p className="text-xl font-semibold text-rose-600">{memberRecordTotals.absent}</p>
               </div>
               <div className="rounded-xl bg-secondary-system-grouped-background border border-separator/60 dark:border-white/[0.08] p-3">
-                <p className="text-caption-2 font-semibold uppercase text-tertiary-label">
+                <p className="text-caption-2 font-semibold text-tertiary-label">
                   Historical Excused
                 </p>
                 <p className="text-xl font-semibold text-amber-600">{memberRecordTotals.excused}</p>
@@ -1048,7 +1046,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
                       onClick={() => openCategory(id)}
                       className="rounded-xl border border-separator/60 dark:border-white/[0.08] bg-system-grouped-background/30 p-3 text-left"
                     >
-                      <p className="text-caption-2 font-semibold text-tertiary-label uppercase">
+                      <p className="text-caption-2 font-semibold text-tertiary-label">
                         {cat?.label}
                       </p>
                       <p className="text-lg font-semibold mt-1">{cat?.members.length || 0}</p>
@@ -1156,9 +1154,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label mr-1">
-              Risk:
-            </span>
+            <span className="text-caption-2 font-semibold text-tertiary-label mr-1">Risk:</span>
             {['all', 'Low', 'Medium', 'High', 'Critical'].map((r) => (
               <button
                 key={r}
@@ -1171,7 +1167,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
           </div>
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             <label className="relative">
-              <span className="mb-1 block text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+              <span className="mb-1 block text-caption-2 font-semibold text-tertiary-label">
                 Section
               </span>
               <Building2 className="pointer-events-none absolute bottom-2 left-2.5 h-3.5 w-3.5 text-tertiary-label" />
@@ -1201,7 +1197,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
               </select>
             </label>
             <label className="relative">
-              <span className="mb-1 block text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+              <span className="mb-1 block text-caption-2 font-semibold text-tertiary-label">
                 Follow-up owner
               </span>
               <UserRound className="pointer-events-none absolute bottom-2 left-2.5 h-3.5 w-3.5 text-tertiary-label" />
@@ -1234,7 +1230,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
           <div className="rounded-xl border border-primary-500/20 bg-primary-500/10 p-3 dark:border-primary-500/20 dark:bg-primary-500/10">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-primary-700 dark:text-primary-300">
+                <p className="text-caption-2 font-semibold text-primary-700 dark:text-primary-300">
                   Attendance overview counts
                 </p>
                 <p className="text-caption-2 text-secondary-label">
@@ -1247,7 +1243,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
             </div>
             <div className="mt-3 grid gap-3 lg:grid-cols-2">
               <div>
-                <p className="mb-1.5 text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                <p className="mb-1.5 text-caption-2 font-semibold text-tertiary-label">
                   By section
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -1267,9 +1263,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
                 </div>
               </div>
               <div>
-                <p className="mb-1.5 text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                  By leader
-                </p>
+                <p className="mb-1.5 text-caption-2 font-semibold text-tertiary-label">By leader</p>
                 <div className="flex flex-wrap gap-1.5">
                   {leaderMemberCounts.length ? (
                     leaderMemberCounts.map(([leader, count]) => (
@@ -1291,7 +1285,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
         </div>
         {followUpQueues.length > 0 && (
           <div className="border-b border-separator/60 bg-rose-50/50 px-4 py-3 dark:border-white/[0.08] dark:bg-rose-950/10">
-            <div className="mb-2 flex items-center gap-1.5 text-caption-2 font-semibold uppercase tracking-[0.06em] text-rose-700 dark:text-rose-300">
+            <div className="mb-2 flex items-center gap-1.5 text-caption-2 font-semibold text-rose-700 dark:text-rose-300">
               <AlertTriangle className="h-3.5 w-3.5" /> Follow-up ownership queue
             </div>
             <div className="flex gap-2 overflow-x-auto pb-1">
@@ -1379,9 +1373,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
             )}
             {memberView === 'matrix' && (
               <div className="flex items-center gap-2 ml-1">
-                <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                  Legend:
-                </span>
+                <span className="text-caption-2 font-semibold text-tertiary-label">Legend:</span>
                 <span className="inline-flex items-center gap-1 text-caption-2 font-semibold text-emerald-700 dark:text-emerald-300">
                   <span className="w-3 h-3 rounded bg-emerald-500" />P
                 </span>
@@ -1451,7 +1443,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
                         <tr className="border-y border-primary-500/20 bg-primary-500/10 dark:border-primary-500/20 dark:bg-primary-500/15">
                           <td
                             colSpan="12"
-                            className="px-3 py-2 text-caption-2 font-semibold uppercase tracking-[0.06em] text-primary-700 dark:text-primary-300"
+                            className="px-3 py-2 text-caption-2 font-semibold text-primary-700 dark:text-primary-300"
                           >
                             Group {displayedGroupIndexes.get(ownershipGroupLabel(m))}:{' '}
                             {ownershipGroupLabel(m)} ·{' '}
@@ -1576,7 +1568,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
           <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
             <div className="min-w-max">
               {/* Header row */}
-              <div className="flex bg-system-grouped-background/40 border-b border-black/[0.06] dark:border-white/[0.08] text-caption-2 font-semibold uppercase text-secondary-label sticky top-0 z-20">
+              <div className="flex bg-system-grouped-background/40 border-b border-black/[0.06] dark:border-white/[0.08] text-caption-2 font-semibold text-secondary-label sticky top-0 z-20">
                 <div className="sticky left-0 z-10 w-12 shrink-0 bg-system-fill px-3 py-2 text-right dark:bg-white/[0.03]">
                   #
                 </div>
@@ -1601,7 +1593,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
                 return (
                   <React.Fragment key={m.member_id}>
                     {showGroupHeading && (
-                      <div className="sticky left-0 z-10 border-y border-primary-500/20 bg-primary-500/10 px-3 py-2 text-caption-2 font-semibold uppercase tracking-[0.06em] text-primary-700 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-primary-300">
+                      <div className="sticky left-0 z-10 border-y border-primary-500/20 bg-primary-500/10 px-3 py-2 text-caption-2 font-semibold text-primary-700 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-primary-300">
                         Group {matrixGroupIndexes.get(ownershipGroupLabel(m))}:{' '}
                         {ownershipGroupLabel(m)} ·{' '}
                         {matrixGroupCounts.get(ownershipGroupLabel(m)) || 0} member(s)
@@ -1742,41 +1734,31 @@ const MembersTab = ({ data, actions: tabActions }) => {
                   <>
                     <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                       <div className="rounded-xl border border-separator/60 dark:border-white/[0.08] bg-system-fill p-3">
-                        <p className="text-caption-2 font-semibold uppercase text-tertiary-label">
-                          Records
-                        </p>
+                        <p className="text-caption-2 font-semibold text-tertiary-label">Records</p>
                         <p className="text-xl font-semibold text-label">
                           {selectedMemberDetails.stats?.total || 0}
                         </p>
                       </div>
                       <div className="rounded-xl border border-separator/60 dark:border-white/[0.08] bg-system-fill p-3">
-                        <p className="text-caption-2 font-semibold uppercase text-tertiary-label">
-                          Present
-                        </p>
+                        <p className="text-caption-2 font-semibold text-tertiary-label">Present</p>
                         <p className="text-xl font-semibold text-emerald-600">
                           {selectedMemberDetails.stats?.present || 0}
                         </p>
                       </div>
                       <div className="rounded-xl border border-separator/60 dark:border-white/[0.08] bg-system-fill p-3">
-                        <p className="text-caption-2 font-semibold uppercase text-tertiary-label">
-                          Absent
-                        </p>
+                        <p className="text-caption-2 font-semibold text-tertiary-label">Absent</p>
                         <p className="text-xl font-semibold text-rose-600">
                           {selectedMemberDetails.stats?.absent || 0}
                         </p>
                       </div>
                       <div className="rounded-xl border border-separator/60 dark:border-white/[0.08] bg-system-fill p-3">
-                        <p className="text-caption-2 font-semibold uppercase text-tertiary-label">
-                          Excused
-                        </p>
+                        <p className="text-caption-2 font-semibold text-tertiary-label">Excused</p>
                         <p className="text-xl font-semibold text-amber-600">
                           {selectedMemberDetails.stats?.excused || 0}
                         </p>
                       </div>
                       <div className="rounded-xl border border-separator/60 dark:border-white/[0.08] bg-system-fill p-3">
-                        <p className="text-caption-2 font-semibold uppercase text-tertiary-label">
-                          Rate
-                        </p>
+                        <p className="text-caption-2 font-semibold text-tertiary-label">Rate</p>
                         <p className="text-xl font-semibold text-primary-700">
                           {selectedMemberDetails.stats?.attendance_rate || 0}%
                         </p>
@@ -1801,7 +1783,7 @@ const MembersTab = ({ data, actions: tabActions }) => {
                                 (h) => (
                                   <th
                                     key={h}
-                                    className="py-2.5 px-3 text-left text-caption-2 font-semibold uppercase text-tertiary-label"
+                                    className="py-2.5 px-3 text-left text-caption-2 font-semibold text-tertiary-label"
                                   >
                                     {h}
                                   </th>

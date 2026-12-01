@@ -90,7 +90,7 @@ const VisitorIntake = ({ showMessage }) => {
         >
           <div className="grid grid-cols-1 gap-4">
             <div>
-              <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                 Full Name
               </label>
               <input
@@ -106,7 +106,7 @@ const VisitorIntake = ({ showMessage }) => {
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                   Phone
                 </label>
                 <input
@@ -116,7 +116,7 @@ const VisitorIntake = ({ showMessage }) => {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                   Email
                 </label>
                 <input
@@ -128,7 +128,7 @@ const VisitorIntake = ({ showMessage }) => {
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                   Invitation Source
                 </label>
                 <select
@@ -146,7 +146,7 @@ const VisitorIntake = ({ showMessage }) => {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                   Address
                 </label>
                 <input
@@ -158,7 +158,7 @@ const VisitorIntake = ({ showMessage }) => {
               </div>
             </div>
             <div>
-              <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                 Notes
               </label>
               <textarea
@@ -170,7 +170,7 @@ const VisitorIntake = ({ showMessage }) => {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-footnote font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-700 disabled:opacity-60"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-footnote font-semibold text-white shadow-button-primary transition-colors hover:bg-emerald-700 disabled:opacity-60"
             >
               <Save className="h-4 w-4" />
               {saving ? 'Saving...' : 'Save Visitor'}

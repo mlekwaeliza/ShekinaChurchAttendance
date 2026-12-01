@@ -109,7 +109,7 @@ const MemberSearchInput = ({ members = [], selected, onSelect }) => {
         }}
         onKeyDown={handleKeyDown}
         placeholder="Search by name, phone or email..."
-        className={`input pl-10 pr-9 transition-all ${selected ? 'border-emerald-400 dark:border-emerald-500 ring-1 ring-emerald-200 dark:ring-emerald-900/50' : ''}`}
+        className={`input pl-10 pr-9 transition-colors ${selected ? 'border-emerald-400 dark:border-emerald-500 ring-1 ring-emerald-200 dark:ring-emerald-900/50' : ''}`}
       />
       {(selected || query) && (
         <button
@@ -419,25 +419,25 @@ export default function ChildrenLeaderManager({ showMessage }) {
         <table className="min-w-full divide-y divide-separator/50 dark:divide-white/[0.06]">
           <thead className="bg-system-fill">
             <tr>
-              <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                 Name
               </th>
-              <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                 Username
               </th>
-              <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                 Email
               </th>
-              <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                 Phone
               </th>
-              <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                 Role
               </th>
-              <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                 Status
               </th>
-              <th className="px-4 py-3 text-right text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <th className="px-4 py-3 text-right text-caption-1 font-semibold text-secondary-label">
                 Actions
               </th>
             </tr>
@@ -577,17 +577,13 @@ export default function ChildrenLeaderManager({ showMessage }) {
           </div>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-3">
-              <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                Username
-              </p>
+              <p className="text-caption-2 font-semibold text-tertiary-label">Username</p>
               <p className="mt-1 text-footnote font-mono font-semibold text-label">
                 {createdCredentials.username}
               </p>
             </div>
             <div className="rounded-xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-3">
-              <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                Password
-              </p>
+              <p className="text-caption-2 font-semibold text-tertiary-label">Password</p>
               <p className="mt-1 text-footnote font-mono font-semibold text-label">
                 {createdCredentials.password}
               </p>
@@ -658,7 +654,7 @@ export default function ChildrenLeaderManager({ showMessage }) {
 
               {!editingLeader && (
                 <div>
-                  <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                  <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                     Select Member{' '}
                     <span className="text-tertiary-label font-normal">(Optional Auto-fill)</span>
                   </label>
@@ -671,7 +667,7 @@ export default function ChildrenLeaderManager({ showMessage }) {
               )}
 
               <div>
-                <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                   Full Name <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -685,7 +681,7 @@ export default function ChildrenLeaderManager({ showMessage }) {
 
               {!editingLeader && (
                 <div>
-                  <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                  <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                     Username <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -707,7 +703,7 @@ export default function ChildrenLeaderManager({ showMessage }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                  <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                     Email
                   </label>
                   <input
@@ -719,7 +715,7 @@ export default function ChildrenLeaderManager({ showMessage }) {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                  <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                     Phone
                   </label>
                   <input

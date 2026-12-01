@@ -255,7 +255,7 @@ export default function ExecutiveReportingCenter() {
           </span>
           <div className="flex-1 bg-system-fill rounded-full h-4 overflow-hidden">
             <div
-              className="h-full rounded-full bg-primary-500 transition-all"
+              className="h-full rounded-full bg-primary-500 transition-[width]"
               style={{ width: `${Math.min((item[valueKey] / maxValue) * 100, 100)}%` }}
             />
           </div>

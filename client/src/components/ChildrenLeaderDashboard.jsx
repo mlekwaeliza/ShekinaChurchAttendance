@@ -322,19 +322,19 @@ export default function ChildrenLeaderDashboard() {
               <table className="min-w-full divide-y divide-separator/50 dark:divide-white/[0.06]">
                 <thead className="bg-system-fill">
                   <tr>
-                    <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                    <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                       Name
                     </th>
-                    <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                    <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                       Age Group
                     </th>
-                    <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                    <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                       Class
                     </th>
-                    <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                    <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                       Parent/Guardian
                     </th>
-                    <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                    <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                       Contact
                     </th>
                   </tr>
@@ -454,7 +454,7 @@ export default function ChildrenLeaderDashboard() {
                                 </span>
                                 <div className="flex gap-1.5">
                                   <button
-                                    className={`rounded-lg px-2.5 py-1 text-caption-1 font-semibold transition-all ${
+                                    className={`rounded-lg px-2.5 py-1 text-caption-1 font-semibold transition-colors ${
                                       record?.status === 'present'
                                         ? 'bg-emerald-500 text-white shadow-card'
                                         : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:hover:bg-emerald-900/50'
@@ -464,7 +464,7 @@ export default function ChildrenLeaderDashboard() {
                                     P
                                   </button>
                                   <button
-                                    className={`rounded-lg px-2.5 py-1 text-caption-1 font-semibold transition-all ${
+                                    className={`rounded-lg px-2.5 py-1 text-caption-1 font-semibold transition-colors ${
                                       record?.status === 'absent'
                                         ? 'bg-rose-500 text-white shadow-card'
                                         : 'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-900/30 dark:text-rose-300 dark:hover:bg-rose-900/50'
@@ -474,7 +474,7 @@ export default function ChildrenLeaderDashboard() {
                                     A
                                   </button>
                                   <button
-                                    className={`rounded-lg px-2.5 py-1 text-caption-1 font-semibold transition-all ${
+                                    className={`rounded-lg px-2.5 py-1 text-caption-1 font-semibold transition-colors ${
                                       record?.status === 'excused'
                                         ? 'bg-amber-500 text-white shadow-card'
                                         : 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-300 dark:hover:bg-amber-900/50'
@@ -508,16 +508,16 @@ export default function ChildrenLeaderDashboard() {
               <table className="min-w-full divide-y divide-separator/50 dark:divide-white/[0.06]">
                 <thead className="bg-system-fill">
                   <tr>
-                    <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                    <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                       Date
                     </th>
-                    <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                    <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                       Class
                     </th>
-                    <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                    <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                       Records
                     </th>
-                    <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                    <th className="px-4 py-3 text-left text-caption-1 font-semibold text-secondary-label">
                       Submitted At
                     </th>
                   </tr>

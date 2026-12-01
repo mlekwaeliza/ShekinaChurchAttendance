@@ -77,7 +77,7 @@ const LeaderDashboard = () => {
   const handleSubmitAndRedirect = async () => {
     const success = await data.handleSubmit();
     if (success) {
-      data.showMessage('Attendance submitted successfully!');
+      data.showMessage('Attendance submitted');
       navigate('/leader');
     }
   };

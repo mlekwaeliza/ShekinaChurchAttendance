@@ -187,7 +187,7 @@
   }
 
   .card-stat {
-    @apply bg-secondary-system-grouped-background rounded-2xl border border-black/[0.06] shadow-card p-5 sm:p-6 relative overflow-hidden transition-all duration-200 dark:border-white/[0.08];
+    @apply bg-secondary-system-grouped-background rounded-2xl border border-black/[0.06] shadow-card p-5 sm:p-6 relative overflow-hidden transition-shadow duration-200 dark:border-white/[0.08];
   }
   .card-stat:hover {
     @apply shadow-card-hover;
@@ -212,7 +212,7 @@
   /* --- Buttons --- */
   .btn {
     @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5 
-           transition-all duration-200 cursor-pointer
+           transition-[background-color,color,border-color,box-shadow,transform] duration-200 cursor-pointer
            disabled:opacity-50 disabled:cursor-not-allowed
            active:scale-[0.98];
   }
@@ -221,7 +221,7 @@
      gradient or colored glow. The tint is the product's brand color. */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5
-           transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
+           transition-[background-color,color,border-color,box-shadow,transform] duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
            active:scale-[0.98]
            bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800
            shadow-[0_1px_2px_rgba(16,24,40,0.08)]
@@ -231,7 +231,7 @@
   /* Apple's gray control: a system fill rather than a bordered white card. */
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5
-           transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
+           transition-[background-color,color,border-color,box-shadow,transform] duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
            active:scale-[0.98]
            bg-system-fill text-label hover:bg-system-gray-4 active:bg-system-gray-4
            focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/20;
@@ -239,7 +239,7 @@
 
   .btn-danger {
     @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5
-           transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
+           transition-[background-color,color,border-color,box-shadow,transform] duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
            active:scale-[0.98]
            bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800
            shadow-[0_1px_2px_rgba(16,24,40,0.08)]
@@ -248,7 +248,7 @@
 
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5
-           transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
+           transition-[background-color,color,border-color,box-shadow,transform] duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
            active:scale-[0.98]
            bg-transparent text-secondary-label hover:bg-system-fill hover:text-label
            focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/20;
@@ -264,7 +264,7 @@
 
   .btn-icon {
     @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl
-           transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
+           transition-[background-color,color,border-color,box-shadow,transform] duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
            active:scale-[0.98] p-2 aspect-square;
   }
 
@@ -363,8 +363,7 @@
    * A quiet, permanently dark navy rail. Selection is a filled row with a
    * tinted icon, the way a macOS source list reads. */
   .sidebar {
-    @apply fixed left-0 top-0 bottom-0 z-50 flex flex-col shadow-sidebar
-           transition-all duration-350 ease-apple;
+    @apply fixed left-0 top-0 bottom-0 z-50 flex flex-col shadow-sidebar;
     background: #0a1628;
     border-right: 1px solid rgba(255, 255, 255, 0.07);
   }
@@ -392,7 +391,7 @@
   }
 
   .sidebar-section-label {
-    @apply text-[10px] font-semibold uppercase tracking-[0.08em] text-white/30 px-3 mt-6 mb-1.5 first:mt-0;
+    @apply text-[11px] font-medium text-white/40 px-3 mt-6 mb-1.5 first:mt-0;
   }
 
   /* --- Header --- */
@@ -407,7 +406,7 @@
   }
 
   .tab-pill {
-    @apply px-3 sm:px-4 py-1.5 text-footnote font-medium rounded-[9px] transition-all duration-150
+    @apply px-3 sm:px-4 py-1.5 text-footnote font-medium rounded-[9px] transition-colors duration-150
            text-secondary-label hover:text-label whitespace-nowrap;
   }
 
@@ -606,11 +605,11 @@
 }
 
 .brand-mark-name {
-  @apply font-display text-[15px] font-bold leading-none tracking-[-0.02em];
+  @apply font-display text-[15px] font-semibold leading-none;
 }
 
 .brand-mark-kicker {
-  @apply mt-1 text-[9px] font-bold uppercase leading-none tracking-[0.16em];
+  @apply mt-1 text-[11px] font-medium leading-none;
 }
 
 .app-canvas {
@@ -632,7 +631,7 @@
 }
 
 .section-eyebrow {
-  @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary-label;
+  @apply text-footnote font-medium text-secondary-label;
 }
 
 .focus-ring {

@@ -17,7 +17,8 @@ import {
   Award,
   CalendarDays,
   Archive,
-  Loader2
+  Loader2,
+  ArrowUpDown
 } from 'lucide-react';
 import Badge from '../ui/Badge';
 import BulkEditModal from './BulkEditModal';
@@ -202,7 +203,7 @@ function MemberSearchSelect({ members, selectedId, onChange }) {
                   : 'text-label hover:bg-system-grouped-background/70 dark:hover:bg-white/[0.05]'
               }`}
             >
-              <span className="w-7 h-7 rounded-lg bg-primary-500/[0.12] text-primary-700 dark:text-primary-300 flex items-center justify-center font-bold text-[10px] shrink-0">
+              <span className="w-7 h-7 rounded-lg bg-primary-500/[0.12] text-primary-700 dark:text-primary-300 flex items-center justify-center font-semibold text-[11px] shrink-0">
                 {(m.full_name || '')
                   .split(' ')
                   .map((n) => n[0])
@@ -212,7 +213,7 @@ function MemberSearchSelect({ members, selectedId, onChange }) {
               </span>
               <span className="truncate font-medium">{m.full_name}</span>
               {m.section_name && (
-                <span className="text-[10px] text-tertiary-label ml-auto shrink-0">
+                <span className="text-[11px] text-tertiary-label ml-auto shrink-0">
                   {m.section_name}
                 </span>
               )}
@@ -865,7 +866,10 @@ const MemberDirectory = ({
   };
 
   const SortIcon = ({ field }) => {
-    if (sortField !== field) return <span className="ml-1 text-quaternary-label">↕</span>;
+    if (sortField !== field)
+      return (
+        <ArrowUpDown className="ml-1 inline h-3 w-3 text-quaternary-label" aria-hidden="true" />
+      );
     return <span className="ml-1 text-primary-500">{sortDir === 'asc' ? '↑' : '↓'}</span>;
   };
 
@@ -926,7 +930,7 @@ const MemberDirectory = ({
           <Clock className="w-3.5 h-3.5" />
           Pending
           {pendingDeletionCount > 0 && (
-            <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-system-orange px-1.5 text-xs font-bold text-white dark:bg-system-orange dark:text-white">
+            <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-system-orange px-1.5 text-xs font-semibold text-white dark:bg-system-orange dark:text-white">
               {pendingDeletionCount}
             </span>
           )}
@@ -1023,7 +1027,7 @@ const MemberDirectory = ({
             <Filter className="w-4 h-4" />
             Filters
             {hasActiveFilters && (
-              <span className="w-5 h-5 rounded-full bg-primary-600 text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="w-5 h-5 rounded-full bg-primary-600 text-white text-[11px] font-semibold flex items-center justify-center">
                 {
                   [
                     sectionFilter,
@@ -1126,7 +1130,7 @@ const MemberDirectory = ({
           <button
             type="button"
             onClick={() => handleSectionFilterChange('')}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg bg-secondary-system-grouped-background px-2.5 py-1 text-xs font-bold text-primary-700 shadow-sm hover:bg-system-fill dark:bg-white/[0.08] dark:text-primary-300"
+            className="ml-auto inline-flex items-center gap-1 rounded-lg bg-secondary-system-grouped-background px-2.5 py-1 text-xs font-semibold text-primary-700 shadow-sm hover:bg-system-fill dark:bg-white/[0.08] dark:text-primary-300"
           >
             <X className="h-3 w-3" />
             Clear
@@ -1141,7 +1145,7 @@ const MemberDirectory = ({
           <button
             type="button"
             onClick={() => handleLeaderFilterChange('')}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg bg-secondary-system-grouped-background px-2.5 py-1 text-xs font-bold text-primary-700 shadow-sm hover:bg-system-fill dark:bg-white/[0.08] dark:text-primary-300"
+            className="ml-auto inline-flex items-center gap-1 rounded-lg bg-secondary-system-grouped-background px-2.5 py-1 text-xs font-semibold text-primary-700 shadow-sm hover:bg-system-fill dark:bg-white/[0.08] dark:text-primary-300"
           >
             <X className="h-3 w-3" />
             Clear
@@ -1155,7 +1159,7 @@ const MemberDirectory = ({
           <button
             type="button"
             onClick={() => setGenderFilter('all')}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg bg-secondary-system-grouped-background px-2.5 py-1 text-xs font-bold text-teal-700 shadow-sm hover:bg-system-fill dark:bg-white/[0.08] dark:text-system-teal"
+            className="ml-auto inline-flex items-center gap-1 rounded-lg bg-secondary-system-grouped-background px-2.5 py-1 text-xs font-semibold text-teal-700 shadow-sm hover:bg-system-fill dark:bg-white/[0.08] dark:text-system-teal"
           >
             <X className="h-3 w-3" />
             Clear
@@ -1171,7 +1175,7 @@ const MemberDirectory = ({
           <button
             type="button"
             onClick={() => setAttendanceFilter('all')}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg bg-secondary-system-grouped-background px-2.5 py-1 text-xs font-bold text-amber-800 shadow-sm hover:bg-system-fill dark:bg-white/[0.08] dark:text-system-orange"
+            className="ml-auto inline-flex items-center gap-1 rounded-lg bg-secondary-system-grouped-background px-2.5 py-1 text-xs font-semibold text-amber-800 shadow-sm hover:bg-system-fill dark:bg-white/[0.08] dark:text-system-orange"
           >
             <X className="h-3 w-3" />
             Clear
@@ -1356,7 +1360,7 @@ const MemberDirectory = ({
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div
-                            className={`w-8 h-8 rounded-lg overflow-hidden ${avatarColor} flex items-center justify-center text-white text-xs font-bold shrink-0`}
+                            className={`w-8 h-8 rounded-lg overflow-hidden ${avatarColor} flex items-center justify-center text-white text-xs font-semibold shrink-0`}
                           >
                             {member.profile_picture ? (
                               <img
@@ -1384,7 +1388,7 @@ const MemberDirectory = ({
                           </span>
                         </div>
                         {member.leader_name && (
-                          <span className="mt-1 block max-w-[12rem] truncate text-[10px] text-tertiary-label lg:hidden">
+                          <span className="mt-1 block max-w-[12rem] truncate text-[11px] text-tertiary-label lg:hidden">
                             Leader: {member.leader_name}
                           </span>
                         )}
@@ -1404,9 +1408,7 @@ const MemberDirectory = ({
                               {member.phone}
                             </span>
                           )}
-                          {!member.phone && (
-                            <span className="text-tertiary-label italic text-xs">—</span>
-                          )}
+                          {!member.phone && <span className="text-tertiary-label text-xs">—</span>}
                         </div>
                       </td>
                       {/* Attendance summary */}
@@ -1588,17 +1590,13 @@ const MemberDirectory = ({
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <div className="rounded-lg bg-system-fill p-3 dark:bg-white/[0.04]">
-                  <p className="text-caption-2 font-semibold uppercase tracking-wide text-tertiary-label">
-                    Last attended
-                  </p>
+                  <p className="text-caption-2 font-semibold  text-tertiary-label">Last attended</p>
                   <p className="mt-1 text-sm font-medium text-label">
                     {formatAttendanceDate(deletingMember.last_attendance_date)}
                   </p>
                 </div>
                 <div className="rounded-lg bg-system-fill p-3 dark:bg-white/[0.04]">
-                  <p className="text-caption-2 font-semibold uppercase tracking-wide text-tertiary-label">
-                    Time away
-                  </p>
+                  <p className="text-caption-2 font-semibold  text-tertiary-label">Time away</p>
                   <p className="mt-1 text-sm font-medium text-label">
                     {deletingMember.days_since_last_attendance === null
                       ? 'Never attended'
@@ -1606,7 +1604,7 @@ const MemberDirectory = ({
                   </p>
                 </div>
                 <div className="rounded-lg bg-system-fill p-3 dark:bg-white/[0.04]">
-                  <p className="text-caption-2 font-semibold uppercase tracking-wide text-tertiary-label">
+                  <p className="text-caption-2 font-semibold  text-tertiary-label">
                     Total attendance
                   </p>
                   <p className="mt-1 text-sm font-medium text-label">
@@ -1919,11 +1917,11 @@ const MemberDirectory = ({
                         <div className="flex items-center justify-between mb-2">
                           <Badge
                             variant={variantMap[h.action] || 'neutral'}
-                            className="text-[10px] px-2 py-0.5 uppercase tracking-wider"
+                            className="text-[11px] px-2 py-0.5 "
                           >
                             {h.action.replace('_', ' ')}
                           </Badge>
-                          <span className="text-[10px] text-tertiary-label font-medium">
+                          <span className="text-[11px] text-tertiary-label font-medium">
                             {fdatetime(h.created_at)}
                           </span>
                         </div>
@@ -1952,10 +1950,10 @@ const MemberDirectory = ({
                           </p>
                         )}
                         {h.notes && (
-                          <p className="text-xs text-secondary-label mt-1.5 italic">{h.notes}</p>
+                          <p className="text-xs text-secondary-label mt-1.5">{h.notes}</p>
                         )}
                         {h.changed_by_name && (
-                          <p className="text-[10px] text-tertiary-label mt-1.5 flex items-center gap-1">
+                          <p className="text-[11px] text-tertiary-label mt-1.5 flex items-center gap-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-system-gray-3 dark:bg-system-gray-4" />
                             by {h.changed_by_name}
                           </p>

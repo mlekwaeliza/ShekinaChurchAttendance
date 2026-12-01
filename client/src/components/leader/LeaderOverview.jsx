@@ -1,20 +1,10 @@
 import React from 'react';
-import {
-  Users,
-  FileText,
-  CheckCircle2,
-  XCircle,
-  Clock3,
-  ArrowRight,
-  MapPin,
-  Crown
-} from 'lucide-react';
+import { FileText, CheckCircle2, XCircle, Clock3, ArrowRight, Crown } from 'lucide-react';
 import StatCard from '../ui/StatCard';
 
 const LeaderOverview = ({
   members,
   eligibleMembers,
-  history,
   attendance,
   submitted,
   serviceTypes = [],
@@ -33,6 +23,7 @@ const LeaderOverview = ({
   const absentMembers = rosterMembers.filter((member) => attendance[member.id] === 'absent');
   const excusedMembers = rosterMembers.filter((member) => attendance[member.id] === 'excused');
   const unmarkedMembers = rosterMembers.filter((member) => !attendance[member.id]);
+  const markedCount = rosterMembers.length - unmarkedMembers.length;
 
   const attendanceOverviewCards = [
     {
@@ -95,51 +86,43 @@ const LeaderOverview = ({
   return (
     <div className="space-y-8 animate-fade-in">
       <section className="card p-6 sm:p-8">
-        <div className="mb-2 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-500/10 px-3 py-1 text-caption-1 font-semibold text-primary-700 dark:text-primary-300">
-            <MapPin className="h-3.5 w-3.5" />
-            {sectionName || 'Unassigned Section'}
-          </span>
-          {isHead && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-system-yellow/15 px-3 py-1 text-caption-1 font-semibold text-amber-700 dark:text-system-yellow">
-              <Crown className="h-3.5 w-3.5" />
-              Head Leader
-            </span>
-          )}
-        </div>
-        <h2 className="text-title-1 font-semibold text-label">Welcome, {leaderName || 'Leader'}</h2>
-        <p className="mt-2 max-w-lg text-subheadline leading-relaxed text-secondary-label">
-          {serviceName} dashboard is ready. Track the attendance roster for the service scheduled on
-          this day and keep your section up to date.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-3 rounded-xl bg-system-grouped-background/70 px-4 py-3 dark:bg-white/[0.03]">
-            <Users className="h-5 w-5 text-primary-700 dark:text-primary-300" />
-            <div>
-              <p className="text-caption-2 font-medium text-secondary-label">Total Members</p>
-              <p className="text-headline font-semibold text-label tabular-nums">
-                {members.length}
-              </p>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-footnote text-secondary-label">
+              <span>{serviceName}</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {rosterMembers.length} {rosterMembers.length === 1 ? 'member' : 'members'}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">
+                {markedCount} of {rosterMembers.length} marked
+              </span>
             </div>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl bg-system-grouped-background/70 px-4 py-3 dark:bg-white/[0.03]">
-            <FileText className="h-5 w-5 text-blue-700 dark:text-system-blue" />
-            <div>
-              <p className="text-caption-2 font-medium text-secondary-label">Submissions</p>
-              <p className="text-headline font-semibold text-label tabular-nums">
-                {history.length}
-              </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <h2 className="text-title-1 font-semibold text-label">
+                {sectionName || 'Your section'}
+              </h2>
+              {isHead && (
+                <span className="inline-flex items-center gap-1 text-footnote font-medium text-amber-700 dark:text-system-yellow">
+                  <Crown className="h-3.5 w-3.5" />
+                  Head leader
+                </span>
+              )}
             </div>
+            <p className="mt-2 max-w-lg text-subheadline leading-relaxed text-secondary-label">
+              Attendance for {leaderName || 'your section'}. Keep the roster current for the service
+              scheduled today.
+            </p>
           </div>
-          <div className="flex items-center gap-3 rounded-xl bg-system-grouped-background/70 px-4 py-3 dark:bg-white/[0.03]">
-            <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-system-green" />
-            <div>
-              <p className="text-caption-2 font-medium text-secondary-label">Roster Size</p>
-              <p className="text-headline font-semibold text-label tabular-nums">
-                {rosterMembers.length}
-              </p>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={onGoToAttendance}
+            className="btn-primary shrink-0 focus-ring"
+          >
+            {submitted ? 'View attendance' : 'Take attendance'}
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </section>
 
@@ -188,9 +171,7 @@ const LeaderOverview = ({
                     </li>
                   ))}
                   {card.members.length === 0 && (
-                    <li className="py-2 text-center text-caption-1 italic text-tertiary-label">
-                      None
-                    </li>
+                    <li className="py-2 text-center text-caption-1 text-tertiary-label">None</li>
                   )}
                 </ul>
               </div>

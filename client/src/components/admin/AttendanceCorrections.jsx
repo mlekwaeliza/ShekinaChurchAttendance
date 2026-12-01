@@ -21,7 +21,8 @@ import {
   BarChart3,
   Info,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Phone
 } from 'lucide-react';
 import Badge from '../ui/Badge';
 import { useModalA11y } from '../../hooks/useModalA11y';
@@ -175,49 +176,37 @@ const EditAttendanceModal = ({ record, onClose, onSaved, showMessage }) => {
         <form onSubmit={handleSubmit} className="space-y-5 p-6">
           <div className="grid grid-cols-2 gap-4 rounded-xl bg-system-fill p-4 dark:bg-white/[0.03]">
             <div>
-              <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                Section
-              </p>
+              <p className="text-caption-2 font-semibold text-tertiary-label">Section</p>
               <p className="text-footnote font-semibold text-secondary-label">
                 {record.section_name || '—'}
               </p>
             </div>
             <div>
-              <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                Service
-              </p>
+              <p className="text-caption-2 font-semibold text-tertiary-label">Service</p>
               <p className="text-footnote font-semibold text-secondary-label">
                 {record.service_name || '—'}
               </p>
             </div>
             <div>
-              <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                Leader
-              </p>
+              <p className="text-caption-2 font-semibold text-tertiary-label">Leader</p>
               <p className="text-footnote font-semibold text-secondary-label">
                 {record.leader_name || '—'}
               </p>
             </div>
             <div>
-              <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                Submitted by
-              </p>
+              <p className="text-caption-2 font-semibold text-tertiary-label">Submitted by</p>
               <p className="text-footnote font-semibold text-secondary-label">
                 {record.submitted_by_name || '—'}
               </p>
             </div>
             <div>
-              <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                Membership ID
-              </p>
+              <p className="text-caption-2 font-semibold text-tertiary-label">Membership ID</p>
               <p className="text-footnote font-mono text-secondary-label">
                 {record.membership_id || '—'}
               </p>
             </div>
             <div>
-              <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                Current status
-              </p>
+              <p className="text-caption-2 font-semibold text-tertiary-label">Current status</p>
               <div className="mt-1">
                 <StatusBadge status={record.status} />
               </div>
@@ -225,9 +214,7 @@ const EditAttendanceModal = ({ record, onClose, onSaved, showMessage }) => {
           </div>
 
           <div>
-            <p className="mb-2 text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
-              New Status
-            </p>
+            <p className="mb-2 text-caption-1 font-semibold text-secondary-label">New Status</p>
             <div className="grid grid-cols-3 gap-2">
               {Object.entries(STATUS_META).map(([key, meta]) => {
                 const Icon = meta.icon;
@@ -237,7 +224,7 @@ const EditAttendanceModal = ({ record, onClose, onSaved, showMessage }) => {
                     key={key}
                     type="button"
                     onClick={() => setStatus(key)}
-                    className={`flex items-center justify-center gap-2 rounded-xl border-2 px-3 py-2.5 text-footnote font-semibold transition-all ${
+                    className={`flex items-center justify-center gap-2 rounded-xl border-2 px-3 py-2.5 text-footnote font-semibold transition-colors ${
                       active
                         ? key === 'present'
                           ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-200'
@@ -258,7 +245,7 @@ const EditAttendanceModal = ({ record, onClose, onSaved, showMessage }) => {
           <div>
             <label
               htmlFor="edit-reason"
-              className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label"
+              className="mb-1.5 block text-caption-1 font-semibold text-secondary-label"
             >
               Reason for correction{' '}
               <span className="font-normal normal-case text-tertiary-label">
@@ -280,13 +267,13 @@ const EditAttendanceModal = ({ record, onClose, onSaved, showMessage }) => {
           </div>
 
           <div className="rounded-xl border border-black/[0.06] bg-system-grouped-background/70 p-4 dark:border-white/[0.08] dark:bg-white/[0.03]">
-            <p className="mb-3 flex items-center gap-2 text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+            <p className="mb-3 flex items-center gap-2 text-caption-1 font-semibold text-secondary-label">
               <Clock className="h-3.5 w-3.5" /> Edit History
             </p>
             {loadingHistory ? (
               <p className="text-caption-1 text-tertiary-label">Loading history...</p>
             ) : history.length === 0 ? (
-              <p className="text-caption-1 italic text-tertiary-label">No prior corrections.</p>
+              <p className="text-caption-1 text-tertiary-label">No prior corrections.</p>
             ) : (
               <ul className="space-y-2">
                 {history.map((entry) => {
@@ -307,17 +294,15 @@ const EditAttendanceModal = ({ record, onClose, onSaved, showMessage }) => {
                       </div>
                       <div className="mt-1 grid grid-cols-2 gap-2 text-secondary-label">
                         <div>
-                          <span className="text-caption-2 uppercase">From:</span>{' '}
-                          {oldVal?.status || '—'}
+                          <span className="text-caption-2">From:</span> {oldVal?.status || '—'}
                         </div>
                         <div>
-                          <span className="text-caption-2 uppercase">To:</span>{' '}
-                          {newVal?.status || '—'}
+                          <span className="text-caption-2">To:</span> {newVal?.status || '—'}
                         </div>
                       </div>
                       {newVal?.reason && (
                         <p className="mt-1 text-secondary-label">
-                          <span className="text-caption-2 uppercase">Reason:</span> {newVal.reason}
+                          <span className="text-caption-2">Reason:</span> {newVal.reason}
                         </p>
                       )}
                     </li>
@@ -338,7 +323,7 @@ const EditAttendanceModal = ({ record, onClose, onSaved, showMessage }) => {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-footnote font-semibold text-white shadow-card transition-all hover:bg-primary-700 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-footnote font-semibold text-white shadow-card transition-colors hover:bg-primary-700 disabled:opacity-50"
             >
               {saving ? 'Saving...' : 'Save Correction'}
             </button>
@@ -395,7 +380,15 @@ const BulkCorrectionModal = ({ leader, date, serviceId, onClose, onSaved, showMe
     const q = memberSearch.trim().toLowerCase();
     if (!q) return members;
     return members.filter(
-      (m) => m.full_name?.toLowerCase().includes(q) || m.membership_id?.toLowerCase().includes(q)
+      (m) =>
+        m.full_name?.toLowerCase().includes(q) ||
+        m.membership_id?.toLowerCase().includes(q) ||
+        String(m.phone || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(m.secondary_phone || '')
+          .toLowerCase()
+          .includes(q)
     );
   }, [members, memberSearch]);
 
@@ -647,8 +640,8 @@ const BulkCorrectionModal = ({ leader, date, serviceId, onClose, onSaved, showMe
                     <input
                       value={memberSearch}
                       onChange={(e) => setMemberSearch(e.target.value)}
-                      placeholder="Search this roster"
-                      aria-label="Search members in this roster"
+                      placeholder="Search name, ID, or phone"
+                      aria-label="Search members in this roster by name, membership ID, or phone"
                       className="input h-10 w-full rounded-lg pl-9 pr-9 text-footnote"
                     />
                     {memberSearch && (
@@ -740,6 +733,7 @@ const BulkCorrectionModal = ({ leader, date, serviceId, onClose, onSaved, showMe
                           .map((part) => part.charAt(0))
                           .join('')
                           .toUpperCase() || '?';
+                      const phone = member.phone || member.secondary_phone;
                       return (
                         <div
                           key={member.member_id}
@@ -760,9 +754,23 @@ const BulkCorrectionModal = ({ leader, date, serviceId, onClose, onSaved, showMe
                               <p className="truncate text-footnote font-semibold text-label">
                                 {member.full_name}
                               </p>
-                              <p className="mt-0.5 truncate text-caption-1 text-tertiary-label">
-                                {member.membership_id || 'No membership ID'}
-                              </p>
+                              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                <p className="truncate text-caption-1 text-tertiary-label">
+                                  {member.membership_id || 'No membership ID'}
+                                </p>
+                                {phone && (
+                                  <a
+                                    href={`tel:${String(phone).replace(/[^\d+]/g, '')}`}
+                                    onClick={(event) => event.stopPropagation()}
+                                    title={`Call ${member.full_name} on ${phone}`}
+                                    className="inline-flex shrink-0 items-center gap-1 text-caption-1 font-medium text-primary-700 transition-colors hover:text-primary-800 hover:underline dark:text-primary-300 dark:hover:text-primary-200"
+                                  >
+                                    <Phone className="h-3 w-3" aria-hidden="true" />
+                                    <span className="tabular-nums">{phone}</span>
+                                    <span className="sr-only"> (call)</span>
+                                  </a>
+                                )}
+                              </div>
                             </div>
                           </div>
                           <div className="flex flex-col gap-2 sm:w-[410px] sm:flex-row sm:items-center sm:justify-end">
@@ -1411,7 +1419,7 @@ const AttendanceCorrections = ({ showMessage }) => {
 
             <div className="mt-3 flex flex-wrap items-end gap-3 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
               <div className="min-w-[140px] flex-1">
-                <label className="mb-1 block text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                <label className="mb-1 block text-caption-2 font-semibold text-secondary-label">
                   From
                 </label>
                 <input
@@ -1427,7 +1435,7 @@ const AttendanceCorrections = ({ showMessage }) => {
                 />
               </div>
               <div className="min-w-[140px] flex-1">
-                <label className="mb-1 block text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                <label className="mb-1 block text-caption-2 font-semibold text-secondary-label">
                   To
                 </label>
                 <input
@@ -1463,9 +1471,7 @@ const AttendanceCorrections = ({ showMessage }) => {
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
-                Quick range
-              </span>
+              <span className="text-caption-2 font-semibold text-secondary-label">Quick range</span>
               {['today', 'yesterday', 'last7', 'last30', 'thisMonth', 'lastMonth'].map((id) => {
                 const labels = {
                   today: 'Today',
@@ -1501,7 +1507,7 @@ const AttendanceCorrections = ({ showMessage }) => {
             {showFilters && (
               <div className="mt-3 grid grid-cols-1 gap-3 border-t border-black/[0.06] pt-3 sm:grid-cols-4 dark:border-white/[0.08]">
                 <div>
-                  <label className="mb-1 block text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                  <label className="mb-1 block text-caption-2 font-semibold text-secondary-label">
                     From
                   </label>
                   <input
@@ -1512,7 +1518,7 @@ const AttendanceCorrections = ({ showMessage }) => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                  <label className="mb-1 block text-caption-2 font-semibold text-secondary-label">
                     To
                   </label>
                   <input
@@ -1523,7 +1529,7 @@ const AttendanceCorrections = ({ showMessage }) => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                  <label className="mb-1 block text-caption-2 font-semibold text-secondary-label">
                     Status
                   </label>
                   <select
@@ -1584,7 +1590,7 @@ const AttendanceCorrections = ({ showMessage }) => {
                     {columns.map((c) => (
                       <th
                         key={c.header}
-                        className="px-4 py-2 text-left text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label"
+                        className="px-4 py-2 text-left text-caption-2 font-semibold text-secondary-label"
                       >
                         {c.header}
                       </th>

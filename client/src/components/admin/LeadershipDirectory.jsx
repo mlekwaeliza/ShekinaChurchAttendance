@@ -352,17 +352,13 @@ const LeadershipDirectory = () => {
           {!loading && (
             <div className="flex gap-3">
               <div className="rounded-xl bg-system-fill px-4 py-2.5">
-                <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                  Total Leaders
-                </p>
+                <p className="text-caption-2 font-semibold text-tertiary-label">Total Leaders</p>
                 <p className="mt-0.5 text-title-1 font-semibold tabular-nums text-label">
                   {totalLeaders}
                 </p>
               </div>
               <div className="rounded-xl bg-system-fill px-4 py-2.5">
-                <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                  Active
-                </p>
+                <p className="text-caption-2 font-semibold text-tertiary-label">Active</p>
                 <p className="mt-0.5 text-title-1 font-semibold tabular-nums text-emerald-700 dark:text-system-green">
                   {activeLeaders}
                 </p>
@@ -555,9 +551,9 @@ const LeadershipDirectory = () => {
                 <button
                   key={p}
                   onClick={() => setPage(p)}
-                  className={`w-9 h-9 rounded-xl text-footnote font-semibold transition-all active:scale-[0.92] ${
+                  className={`w-9 h-9 rounded-xl text-footnote font-semibold transition-colors active:scale-[0.92] ${
                     p === page
-                      ? 'bg-primary-600 text-white shadow-card shadow-primary-500/20'
+                      ? 'bg-primary-600 text-white'
                       : 'text-secondary-label hover:bg-system-fill'
                   }`}
                 >

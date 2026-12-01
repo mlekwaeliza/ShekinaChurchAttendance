@@ -395,10 +395,8 @@ const SettingsView = ({ leaders, sections = [], loadCoreData, loadLeaders, showM
               <button
                 key={t.id}
                 onClick={() => handleTabChange(t.id)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-caption-1 font-semibold whitespace-nowrap transition-all ${
-                  active
-                    ? 'bg-primary-600 text-white shadow-card shadow-primary-500/20'
-                    : 'text-secondary-label hover:bg-system-fill'
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-caption-1 font-semibold whitespace-nowrap transition-colors ${
+                  active ? 'bg-primary-600 text-white' : 'text-secondary-label hover:bg-system-fill'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -641,7 +639,7 @@ const SettingsView = ({ leaders, sections = [], loadCoreData, loadLeaders, showM
                   className="input w-full"
                   placeholder="e.g. 10"
                 />
-                <p className="text-caption-2 text-tertiary-label mt-1 uppercase font-semibold">
+                <p className="text-caption-2 text-tertiary-label mt-1 font-semibold">
                   Awarded for "Present" status
                 </p>
               </div>
@@ -656,7 +654,7 @@ const SettingsView = ({ leaders, sections = [], loadCoreData, loadLeaders, showM
                   className="input w-full"
                   placeholder="e.g. 5"
                 />
-                <p className="text-caption-2 text-tertiary-label mt-1 uppercase font-semibold">
+                <p className="text-caption-2 text-tertiary-label mt-1 font-semibold">
                   Awarded for "Excused" status
                 </p>
               </div>
@@ -701,7 +699,7 @@ const SettingsView = ({ leaders, sections = [], loadCoreData, loadLeaders, showM
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-4 rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-system-grouped-background/60 dark:bg-white/[0.03]">
-              <span className="text-caption-1 font-semibold text-tertiary-label uppercase">
+              <span className="text-caption-1 font-semibold text-tertiary-label">
                 Active Sections
               </span>
               <p className="text-title-1 font-semibold text-label mt-1">{sections.length}</p>
@@ -710,7 +708,7 @@ const SettingsView = ({ leaders, sections = [], loadCoreData, loadLeaders, showM
               </p>
             </div>
             <div className="p-4 rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-system-grouped-background/60 dark:bg-white/[0.03]">
-              <span className="text-caption-1 font-semibold text-tertiary-label uppercase">
+              <span className="text-caption-1 font-semibold text-tertiary-label">
                 Active Leaders
               </span>
               <p className="text-title-1 font-semibold text-label mt-1">{leaders.length}</p>
@@ -847,9 +845,7 @@ const SettingsView = ({ leaders, sections = [], loadCoreData, loadLeaders, showM
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div className="rounded-xl bg-system-fill/30 p-3 text-center">
                 <Database className="w-4 h-4 mx-auto mb-1 text-tertiary-label" />
-                <p className="text-caption-2 uppercase tracking-[0.06em] text-tertiary-label">
-                  Database
-                </p>
+                <p className="text-caption-2 text-tertiary-label">Database</p>
                 <p
                   className={`text-footnote font-semibold ${healthStatus?.database?.status === 'connected' ? 'text-emerald-600' : 'text-secondary-label'}`}
                 >
@@ -860,9 +856,7 @@ const SettingsView = ({ leaders, sections = [], loadCoreData, loadLeaders, showM
               </div>
               <div className="rounded-xl bg-system-fill/30 p-3 text-center">
                 <ShieldCheck className="w-4 h-4 mx-auto mb-1 text-tertiary-label" />
-                <p className="text-caption-2 uppercase tracking-[0.06em] text-tertiary-label">
-                  Server
-                </p>
+                <p className="text-caption-2 text-tertiary-label">Server</p>
                 <p
                   className={`text-footnote font-semibold ${healthStatus?.status === 'ok' ? 'text-emerald-600' : 'text-secondary-label'}`}
                 >
@@ -871,9 +865,7 @@ const SettingsView = ({ leaders, sections = [], loadCoreData, loadLeaders, showM
               </div>
               <div className="rounded-xl bg-system-fill/30 p-3 text-center">
                 <Clock className="w-4 h-4 mx-auto mb-1 text-tertiary-label" />
-                <p className="text-caption-2 uppercase tracking-[0.06em] text-tertiary-label">
-                  Last Backup
-                </p>
+                <p className="text-caption-2 text-tertiary-label">Last Backup</p>
                 <p
                   className={`text-footnote font-semibold ${backupStatus?.warning ? 'text-amber-600' : 'text-label'}`}
                 >
@@ -884,9 +876,7 @@ const SettingsView = ({ leaders, sections = [], loadCoreData, loadLeaders, showM
               </div>
               <div className="rounded-xl bg-system-fill/30 p-3 text-center">
                 <Activity className="w-4 h-4 mx-auto mb-1 text-tertiary-label" />
-                <p className="text-caption-2 uppercase tracking-[0.06em] text-tertiary-label">
-                  Uptime
-                </p>
+                <p className="text-caption-2 text-tertiary-label">Uptime</p>
                 <p className="text-footnote font-semibold text-label">
                   {healthStatus?.uptime ?? 'Unknown'}
                 </p>
@@ -1133,7 +1123,7 @@ const SettingsView = ({ leaders, sections = [], loadCoreData, loadLeaders, showM
               </p>
             </div>
             <div className="p-6">
-              <label className="flex flex-col items-center justify-center py-12 border-2 border-dashed border-black/[0.06] dark:border-white/[0.08] rounded-xl hover:border-primary-400 dark:hover:border-primary-500 hover:bg-primary-50/30 dark:hover:bg-primary-900/10 transition-all cursor-pointer group">
+              <label className="flex flex-col items-center justify-center py-12 border-2 border-dashed border-black/[0.06] dark:border-white/[0.08] rounded-xl hover:border-primary-400 dark:hover:border-primary-500 hover:bg-primary-50/30 dark:hover:bg-primary-900/10 transition-colors cursor-pointer group">
                 <Upload className="w-10 h-10 text-tertiary-label dark:text-secondary-label group-hover:text-primary-500 transition-colors mb-3" />
                 <span className="text-footnote font-semibold text-secondary-label group-hover:text-primary-600 dark:group-hover:text-primary-400">
                   {uploading ? 'Uploading...' : 'Click to upload CSV file'}

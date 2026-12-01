@@ -221,13 +221,12 @@ module.exports = {
         modal: '0 24px 64px rgba(0, 0, 0, 0.18), 0 4px 16px rgba(0, 0, 0, 0.06)',
         'input-focus': '0 0 0 3px rgba(20, 168, 150, 0.15)',
         'button-primary': '0 1px 2px rgba(16, 24, 40, 0.08)',
-        soft: '0 2px 15px rgba(16, 24, 40, 0.04)',
-        glow: '0 0 20px rgba(20, 168, 150, 0.12)'
+        soft: '0 2px 15px rgba(16, 24, 40, 0.04)'
       },
       transitionTimingFunction: {
-        // UIKit's standard curve for state changes, spring for entrances.
+        // UIKit's standard curve for state changes, ease-out for entrances.
         apple: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
-        spring: 'cubic-bezier(0.34, 1.2, 0.64, 1)'
+        spring: 'cubic-bezier(0.16, 1, 0.3, 1)'
       },
       keyframes: {
         'fade-in': {
@@ -243,8 +242,8 @@ module.exports = {
           '100%': { opacity: '1', transform: 'translateX(0)' }
         },
         'scale-in': {
-          '0%': { opacity: '0', transform: 'scale(0.95)' },
-          '100%': { opacity: '1', transform: 'scale(1)' }
+          '0%': { opacity: '0', transform: 'translateY(4px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' }
         },
         'slide-up': {
           '0%': { opacity: '0', transform: 'translateY(12px)' },
@@ -268,8 +267,8 @@ module.exports = {
         'fade-in-down': 'fade-in-down 0.3s ease-out forwards',
         'slide-in-right': 'slide-in-right 0.3s ease-out forwards',
         'scale-in': 'scale-in 0.2s ease-out forwards',
-        'slide-up': 'slide-up 0.35s cubic-bezier(0.34, 1.2, 0.64, 1) forwards',
-        'slide-down': 'slide-down 0.35s cubic-bezier(0.34, 1.2, 0.64, 1) forwards',
+        'slide-up': 'slide-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'slide-down': 'slide-down 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         skeleton: 'skeleton-pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'spin-slow': 'spin-slow 1s linear infinite'
       },

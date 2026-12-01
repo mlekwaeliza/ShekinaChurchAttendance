@@ -131,9 +131,7 @@ const ChurchCalendar = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <label className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
-            Year
-          </label>
+          <label className="text-caption-2 font-semibold text-secondary-label">Year</label>
           <select
             value={year}
             onChange={(event) => setYear(Number(event.target.value))}
@@ -301,7 +299,7 @@ const ChurchCalendar = () => {
                         </span>
                       )}
                       {event.section_name && (
-                        <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                        <span className="text-caption-2 font-semibold text-tertiary-label">
                           {event.section_name}
                         </span>
                       )}

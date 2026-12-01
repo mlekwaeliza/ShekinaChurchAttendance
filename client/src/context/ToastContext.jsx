@@ -168,7 +168,7 @@ function ToastCard({ toast, onDismiss, onPause, onResume }) {
       role={toast.type === 'error' ? 'alert' : 'status'}
       onMouseEnter={() => onPause(toast.id)}
       onMouseLeave={() => onResume(toast.id)}
-      className={`${STYLES.base} transition-all animate-fade-in`}
+      className={`${STYLES.base} transition-colors animate-fade-in`}
     >
       <div className="flex items-start gap-3 p-3.5">
         <span

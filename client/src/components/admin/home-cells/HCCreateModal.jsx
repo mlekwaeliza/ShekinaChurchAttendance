@@ -92,7 +92,7 @@ const HCCreateModal = ({ isOpen, cell, onClose, onSaved }) => {
           )}
 
           <div>
-            <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+            <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
               Cell Name <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -110,7 +110,7 @@ const HCCreateModal = ({ isOpen, cell, onClose, onSaved }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                 Meeting Day
               </label>
               <div className="relative">
@@ -131,7 +131,7 @@ const HCCreateModal = ({ isOpen, cell, onClose, onSaved }) => {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                 Max Capacity
               </label>
               <div className="relative">
@@ -150,7 +150,7 @@ const HCCreateModal = ({ isOpen, cell, onClose, onSaved }) => {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+            <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
               Location / Venue
             </label>
             <div className="relative">

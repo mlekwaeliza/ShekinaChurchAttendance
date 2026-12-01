@@ -134,9 +134,7 @@ const WeeklyAttendanceMatrix = ({
 
           {/* Weeks Count Selector */}
           <div className="flex items-center gap-1">
-            <span className="text-caption-2 font-semibold text-tertiary-label uppercase">
-              Weeks:
-            </span>
+            <span className="text-caption-2 font-semibold text-tertiary-label">Weeks:</span>
             <select
               value={weeksCount}
               onChange={(e) => setWeeksCount(Number(e.target.value))}
@@ -153,9 +151,7 @@ const WeeklyAttendanceMatrix = ({
 
           {/* Legend */}
           <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-system-fill/50 border border-black/[0.06] dark:border-white/[0.16]">
-            <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-              Legend:
-            </span>
+            <span className="text-caption-2 font-semibold text-tertiary-label">Legend:</span>
             <span className="inline-flex items-center gap-1 text-caption-2 font-semibold text-emerald-700 dark:text-emerald-300">
               <span className="w-2.5 h-2.5 rounded bg-emerald-500" /> P
             </span>
@@ -183,7 +179,7 @@ const WeeklyAttendanceMatrix = ({
         <div className="overflow-x-auto max-h-[550px] overflow-y-auto">
           <div className="min-w-max">
             {/* Header row */}
-            <div className="flex bg-system-fill dark:bg-white/[0.03] border-b border-black/[0.06] dark:border-white/[0.08] text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label sticky top-0 z-20">
+            <div className="flex bg-system-fill dark:bg-white/[0.03] border-b border-black/[0.06] dark:border-white/[0.08] text-caption-2 font-semibold text-secondary-label sticky top-0 z-20">
               <div className="sticky left-0 z-10 bg-system-fill dark:bg-white/[0.04] w-44 shrink-0 px-3 py-2.5 border-r border-black/[0.06] dark:border-white/[0.08] shadow-card">
                 Member
               </div>

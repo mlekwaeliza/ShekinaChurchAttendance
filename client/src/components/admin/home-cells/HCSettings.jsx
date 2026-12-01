@@ -78,22 +78,22 @@ const HCSettings = ({ cells = [], onRefresh }) => {
           <table className="w-full min-w-[700px]">
             <thead>
               <tr className="border-b border-separator/60 dark:border-white/[0.08] bg-system-grouped-background/60 dark:bg-white/[0.03]">
-                <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label w-16">
+                <th className="px-4 py-3 text-left text-caption-1 font-semibold text-tertiary-label w-16">
                   Cell #
                 </th>
-                <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label w-1/4">
+                <th className="px-4 py-3 text-left text-caption-1 font-semibold text-tertiary-label w-1/4">
                   Cell Name
                 </th>
-                <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label w-48">
+                <th className="px-4 py-3 text-left text-caption-1 font-semibold text-tertiary-label w-48">
                   Meeting Day
                 </th>
-                <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label w-32">
+                <th className="px-4 py-3 text-left text-caption-1 font-semibold text-tertiary-label w-32">
                   Max Capacity
                 </th>
-                <th className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                <th className="px-4 py-3 text-left text-caption-1 font-semibold text-tertiary-label">
                   Location / Venue
                 </th>
-                <th className="px-4 py-3 text-right text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label w-24">
+                <th className="px-4 py-3 text-right text-caption-1 font-semibold text-tertiary-label w-24">
                   Actions
                 </th>
               </tr>

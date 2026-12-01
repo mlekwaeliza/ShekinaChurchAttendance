@@ -25,7 +25,7 @@ const CapacityBar = ({ count, max }) => {
     <div className="flex items-center gap-2">
       <div className="h-1.5 w-20 rounded-full bg-system-fill">
         <div
-          className={`h-1.5 rounded-full transition-all ${color}`}
+          className={`h-1.5 rounded-full transition-[width,background-color] ${color}`}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -194,14 +194,14 @@ const CellProfile = ({ cell, cells, allLeaders, onClose, onRefresh, onAddMember 
                   </div>
                   <div className="h-2 w-full rounded-full bg-system-fill">
                     <div
-                      className={`h-2 rounded-full transition-all ${pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                      className={`h-2 rounded-full transition-[width,background-color] ${pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
                 </div>
               )}
               <div>
-                <p className="mb-2 text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                <p className="mb-2 text-caption-1 font-semibold text-secondary-label">
                   Assigned Leaders
                 </p>
                 {selectedLeaderObjs.length > 0 ? (
@@ -507,7 +507,7 @@ const HCList = ({
                     ].map((h) => (
                       <th
                         key={h}
-                        className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label"
+                        className="px-4 py-3 text-left text-caption-1 font-semibold text-tertiary-label"
                       >
                         {h}
                       </th>

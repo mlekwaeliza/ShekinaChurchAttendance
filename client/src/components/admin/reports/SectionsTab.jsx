@@ -89,7 +89,7 @@ const SectionsTab = ({ data, actions }) => {
     return (
       <th
         onClick={() => handleSortSec(field)}
-        className={`px-3 py-2 text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label cursor-pointer hover:bg-system-fill/50 dark:hover:bg-white/[0.03] transition-colors whitespace-nowrap ${
+        className={`px-3 py-2 text-caption-2 font-semibold text-secondary-label cursor-pointer hover:bg-system-fill/50 dark:hover:bg-white/[0.03] transition-colors whitespace-nowrap ${
           align === 'right' ? 'text-right' : 'text-left'
         }`}
       >
@@ -116,7 +116,7 @@ const SectionsTab = ({ data, actions }) => {
     return (
       <th
         onClick={() => handleSortLead(field)}
-        className={`px-4 py-2 text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label cursor-pointer hover:bg-system-fill/50 dark:hover:bg-white/[0.03] transition-colors whitespace-nowrap ${
+        className={`px-4 py-2 text-caption-2 font-semibold text-secondary-label cursor-pointer hover:bg-system-fill/50 dark:hover:bg-white/[0.03] transition-colors whitespace-nowrap ${
           align === 'right' ? 'text-right' : 'text-left'
         }`}
       >
@@ -549,9 +549,7 @@ const SectionsTab = ({ data, actions }) => {
     };
     return (
       <div className="rounded-xl border border-separator/60 dark:border-white/[0.08] bg-system-grouped-background/60 dark:bg-white/[0.03] p-3">
-        <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-          {label}
-        </p>
+        <p className="text-caption-2 font-semibold text-tertiary-label">{label}</p>
         <p className={`text-lg font-semibold mt-1 ${toneMap[tone] || toneMap.slate}`}>
           {value ?? 0}
           {suffix}
@@ -589,7 +587,7 @@ const SectionsTab = ({ data, actions }) => {
             ].map((h, i) => (
               <th
                 key={h}
-                className={`py-2 px-2 text-caption-2 font-semibold uppercase text-tertiary-label ${i === 1 || i === 8 ? 'text-left' : 'text-right'} whitespace-nowrap`}
+                className={`py-2 px-2 text-caption-2 font-semibold text-tertiary-label ${i === 1 || i === 8 ? 'text-left' : 'text-right'} whitespace-nowrap`}
               >
                 {h}
               </th>
@@ -683,7 +681,7 @@ const SectionsTab = ({ data, actions }) => {
               <button
                 key={p.id}
                 onClick={() => setSecPeriod(p.id)}
-                className={`text-caption-2 font-semibold px-3 py-1.5 rounded-lg transition-all ${
+                className={`text-caption-2 font-semibold px-3 py-1.5 rounded-lg transition-colors ${
                   secPeriod === p.id
                     ? 'bg-primary-600 text-white shadow-card'
                     : 'text-secondary-label hover:bg-system-gray-4 dark:hover:bg-white/[0.04]'
@@ -698,7 +696,7 @@ const SectionsTab = ({ data, actions }) => {
         {secPeriod === 'custom' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-separator/60 dark:border-white/[0.08]">
             <div className="space-y-2 p-3 rounded-xl bg-system-grouped-background/60 dark:bg-white/[0.03] border border-separator/60 dark:border-white/[0.08]">
-              <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <p className="text-caption-2 font-semibold text-secondary-label">
                 Period 1 (Current Period)
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -723,7 +721,7 @@ const SectionsTab = ({ data, actions }) => {
               </div>
             </div>
             <div className="space-y-2 p-3 rounded-xl bg-system-grouped-background/60 dark:bg-white/[0.03] border border-separator/60 dark:border-white/[0.08]">
-              <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <p className="text-caption-2 font-semibold text-secondary-label">
                 Period 2 (Comparison Period)
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -772,7 +770,7 @@ const SectionsTab = ({ data, actions }) => {
           <div className="space-y-2">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div className={`rounded-2xl border p-4 shadow-card ${healthColor}`}>
-                <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label/80">
+                <p className="text-caption-2 font-semibold text-secondary-label/80">
                   Roster Health
                 </p>
                 <p className="text-2xl font-semibold mt-1">
@@ -788,7 +786,7 @@ const SectionsTab = ({ data, actions }) => {
               </div>
 
               <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card">
-                <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                <p className="text-caption-2 font-semibold text-tertiary-label">
                   Performance Leader
                 </p>
                 <p className="text-subheadline font-semibold text-label truncate mt-1">
@@ -804,9 +802,7 @@ const SectionsTab = ({ data, actions }) => {
               </div>
 
               <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card">
-                <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                  Growth Leader
-                </p>
+                <p className="text-caption-2 font-semibold text-tertiary-label">Growth Leader</p>
                 <p className="text-subheadline font-semibold text-label truncate mt-1">
                   {fastestGrowing?.name || '—'}
                 </p>
@@ -816,9 +812,7 @@ const SectionsTab = ({ data, actions }) => {
               </div>
 
               <div className="rounded-2xl border border-red-200/60 bg-red-50/50 dark:bg-red-950/15 dark:border-red-900/30 p-4 shadow-card">
-                <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-red-600/80">
-                  Requires Review
-                </p>
+                <p className="text-caption-2 font-semibold text-red-600/80">Requires Review</p>
                 <p className="text-subheadline font-semibold text-red-900 dark:text-red-400 truncate mt-1">
                   {attentionSection?.name || '—'}
                 </p>
@@ -846,9 +840,7 @@ const SectionsTab = ({ data, actions }) => {
             {showExtraKPIs && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card">
-                  <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                    Most Improved
-                  </p>
+                  <p className="text-caption-2 font-semibold text-tertiary-label">Most Improved</p>
                   <p className="text-subheadline font-semibold text-label truncate mt-1">
                     {mostImproved?.name || '—'}
                   </p>
@@ -860,7 +852,7 @@ const SectionsTab = ({ data, actions }) => {
                   )}
                 </div>
                 <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card">
-                  <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                  <p className="text-caption-2 font-semibold text-tertiary-label">
                     Retention Leader
                   </p>
                   <p className="text-subheadline font-semibold text-label truncate mt-1">
@@ -871,7 +863,7 @@ const SectionsTab = ({ data, actions }) => {
                   </p>
                 </div>
                 <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card">
-                  <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                  <p className="text-caption-2 font-semibold text-tertiary-label">
                     Consistency Leader
                   </p>
                   <p className="text-subheadline font-semibold text-label truncate mt-1">
@@ -953,11 +945,11 @@ const SectionsTab = ({ data, actions }) => {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
-                            className={`text-caption-2 font-semibold uppercase px-1 py-0.5 rounded ${act.priority === 'high' ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300' : act.priority === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'bg-system-fill text-secondary-label dark:bg-white/[0.06] dark:text-tertiary-label'}`}
+                            className={`text-caption-2 font-semibold px-1 py-0.5 rounded ${act.priority === 'high' ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300' : act.priority === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'bg-system-fill text-secondary-label dark:bg-white/[0.06] dark:text-tertiary-label'}`}
                           >
                             {act.priority}
                           </span>
-                          <span className="text-caption-2 font-semibold text-tertiary-label uppercase">
+                          <span className="text-caption-2 font-semibold text-tertiary-label">
                             {act.category}
                           </span>
                           <span className="text-caption-1 font-semibold text-label">
@@ -1130,7 +1122,7 @@ const SectionsTab = ({ data, actions }) => {
                             <button
                               key={tab}
                               onClick={() => setSectionSubTab(tab)}
-                              className={`text-caption-2 font-semibold px-3 py-1.5 rounded-lg capitalize transition-all ${
+                              className={`text-caption-2 font-semibold px-3 py-1.5 rounded-lg capitalize transition-colors ${
                                 sectionSubTab === tab
                                   ? 'bg-secondary-system-grouped-background text-label shadow-card'
                                   : 'text-secondary-label hover:text-secondary-label dark:hover:text-tertiary-label'
@@ -1494,7 +1486,7 @@ const SectionsTab = ({ data, actions }) => {
               <table className="min-w-[800px] border-collapse">
                 <thead>
                   <tr className="bg-system-grouped-background/60 dark:bg-white/[0.03] border-b border-separator/60 dark:border-white/[0.08]">
-                    <th className="px-3 py-2 text-caption-2 font-semibold uppercase text-secondary-label text-center w-12">
+                    <th className="px-3 py-2 text-caption-2 font-semibold text-secondary-label text-center w-12">
                       Rank
                     </th>
                     {renderSortHeader('Section Name', 'name')}
@@ -1519,7 +1511,7 @@ const SectionsTab = ({ data, actions }) => {
                         {renderSortHeader('Y.Growth', 'yearly_growth', 'right')}
                         {renderSortHeader('Consistency %', 'consistency_score', 'right')}
                         {renderSortHeader('Follow-up %', 'follow_up_rate', 'right')}
-                        <th className="px-3 py-2 text-caption-2 font-semibold uppercase text-secondary-label text-right">
+                        <th className="px-3 py-2 text-caption-2 font-semibold text-secondary-label text-right">
                           Prev Rank
                         </th>
                       </>

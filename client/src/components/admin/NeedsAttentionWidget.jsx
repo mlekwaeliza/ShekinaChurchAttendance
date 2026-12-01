@@ -80,7 +80,7 @@ const NeedsAttentionWidget = ({
             <span className="text-footnote font-semibold">{tab.label}</span>
             {tab.count > 0 && (
               <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold ${tab.bg} ${tab.color}`}
+                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${tab.bg} ${tab.color}`}
               >
                 {tab.count}
               </span>
@@ -164,7 +164,7 @@ const NeedsAttentionWidget = ({
                         {member.missed_dates.map((date, index) => (
                           <span
                             key={`${date}-${index}`}
-                            className="rounded bg-system-orange/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-system-orange"
+                            className="rounded bg-system-orange/15 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-system-orange"
                           >
                             {fdate(date)}
                           </span>

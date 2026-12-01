@@ -22,8 +22,7 @@ const NewMemberLeaderOverview = ({
   submitting,
   submitted,
   submitError,
-  isOnline,
-  leaderName
+  isOnline
 }) => {
   const [stats, setStats] = useState({ probation: 0, graduated: 0, permanent: 0, loading: true });
   const [searchTerm, setSearchTerm] = useState('');
@@ -156,18 +155,13 @@ const NewMemberLeaderOverview = ({
 
   return (
     <div className="animate-fade-in space-y-6">
-      {/* Welcome */}
+      {/* New member care */}
       <section className="card p-6 sm:p-8">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-500/10 px-3 py-1 text-caption-1 font-semibold text-primary-700 dark:text-primary-300">
-          <Users className="h-3.5 w-3.5" />
-          New Members
-        </span>
-        <h2 className="mt-4 text-title-1 font-semibold text-label">
-          Welcome, {leaderName || 'New Member Leader'}
-        </h2>
+        <p className="text-footnote text-secondary-label">New member care</p>
+        <h2 className="mt-1 text-title-1 font-semibold text-label">New members</h2>
         <p className="mt-2 max-w-xl text-subheadline leading-relaxed text-secondary-label">
-          Track and support our new church members during their integration journey. Submit weekly
-          attendance and monitor their progress.
+          Support new members during their integration. Submit weekly attendance and monitor their
+          progress.
         </p>
       </section>
 
@@ -213,7 +207,7 @@ const NewMemberLeaderOverview = ({
           <div className="flex items-center gap-2">
             <label
               htmlFor="new-member-week"
-              className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label"
+              className="text-caption-2 font-semibold text-tertiary-label"
             >
               Target week
             </label>
@@ -231,7 +225,7 @@ const NewMemberLeaderOverview = ({
         {/* Progress */}
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+            <span className="text-caption-2 font-semibold text-tertiary-label">
               Marking progress
             </span>
             <span className="text-footnote font-semibold tabular-nums text-label">
@@ -246,8 +240,8 @@ const NewMemberLeaderOverview = ({
             aria-valuenow={Math.round(progress)}
           >
             <div
-              className="h-full bg-primary-500 transition-all duration-500 ease-out"
-              style={{ width: `${progress}%` }}
+              className="h-full origin-left bg-primary-500 transition-transform duration-500 ease-out"
+              style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress / 100))})` }}
             />
           </div>
         </div>

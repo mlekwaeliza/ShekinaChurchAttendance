@@ -387,7 +387,7 @@ const LeaderEditModal = ({ isOpen, onClose, onSave, leader, sections, members = 
                   onChange={handleChange}
                   className="peer sr-only"
                 />
-                <div className="peer h-6 w-11 rounded-full bg-system-gray-4 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-black/[0.06] after:bg-secondary-system-grouped-background after:transition-all after:content-[''] peer-checked:bg-primary-600 peer-checked:after:translate-x-full peer-checked:after:border-transparent peer-focus-visible:ring-4 peer-focus-visible:ring-primary-500/20 dark:bg-white/[0.16] dark:after:border-transparent" />
+                <div className="peer h-6 w-11 rounded-full bg-system-gray-4 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-black/[0.06] after:bg-secondary-system-grouped-background after:transition-colors after:content-[''] peer-checked:bg-primary-600 peer-checked:after:translate-x-full peer-checked:after:border-transparent peer-focus-visible:ring-4 peer-focus-visible:ring-primary-500/20 dark:bg-white/[0.16] dark:after:border-transparent" />
               </div>
               <div className="flex flex-col">
                 <span className="text-footnote font-semibold text-label transition-colors group-hover:text-primary-700 dark:group-hover:text-primary-300">

@@ -131,7 +131,7 @@ const BulkDeleteModal = ({
           />
 
           <div className="rounded-lg border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
-            <div className="flex items-center justify-between bg-system-fill px-3 py-2 text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label dark:bg-white/[0.03] dark:text-tertiary-label">
+            <div className="flex items-center justify-between bg-system-fill px-3 py-2 text-caption-1 font-semibold text-secondary-label dark:bg-white/[0.03] dark:text-tertiary-label">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
@@ -229,7 +229,7 @@ const BulkDeleteModal = ({
           )}
 
           <div className="mt-4 rounded-lg border border-black/[0.06] bg-system-fill p-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
-            <label className="block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label mb-1">
+            <label className="block text-caption-1 font-semibold text-secondary-label mb-1">
               Type <span className="font-mono text-rose-600 dark:text-rose-300">DELETE</span> to
               confirm
             </label>

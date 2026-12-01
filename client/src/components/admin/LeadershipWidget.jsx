@@ -112,7 +112,7 @@ const LeadershipWidget = ({ onNavigate }) => {
               >
                 <span className="flex items-center gap-2 font-medium text-label">
                   {s.name}
-                  <ChevronRight className="-ml-1 h-3.5 w-3.5 text-tertiary-label opacity-0 transition-all group-hover:ml-0 group-hover:opacity-100" />
+                  <ChevronRight className="-ml-1 h-3.5 w-3.5 text-tertiary-label opacity-0 transition-colors group-hover:ml-0 group-hover:opacity-100" />
                 </span>
                 <div className="flex items-center gap-4">
                   {s.description && (

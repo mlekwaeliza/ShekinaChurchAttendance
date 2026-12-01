@@ -77,14 +77,12 @@ const KpiCard = ({ kpi }) => {
   const bg = STATUS_BG[kpi.status] || STATUS_BG.neutral;
   const color = STATUS_COLORS[kpi.status] || STATUS_COLORS.neutral;
   return (
-    <div className={`rounded-xl border p-4 ${bg} transition-all hover:shadow-card`}>
+    <div className={`rounded-xl border p-4 ${bg} transition-shadow hover:shadow-card`}>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
-          {kpi.label}
-        </span>
+        <span className="text-caption-2 font-semibold text-secondary-label">{kpi.label}</span>
         <StatusIcon status={kpi.status} />
       </div>
-      <p className="text-2xl font-extrabold text-label" style={{ color }}>
+      <p className="text-2xl font-semibold text-label" style={{ color }}>
         {fmt(
           kpi.current,
           kpi.label.includes('Rate') ||
@@ -121,7 +119,7 @@ const KpiCard = ({ kpi }) => {
       </div>
       {kpi.priority !== 'low' && (
         <div
-          className={`mt-1.5 text-caption-2 font-semibold uppercase tracking-[0.06em] ${kpi.priority === 'high' ? 'text-rose-500' : 'text-amber-500'}`}
+          className={`mt-1.5 text-caption-2 font-semibold ${kpi.priority === 'high' ? 'text-rose-500' : 'text-amber-500'}`}
         >
           {kpi.priority === 'high' ? 'Requires Immediate Attention' : 'Needs Review'}
         </div>
@@ -276,7 +274,7 @@ const ExecutiveSummary = ({ days = 90, variant = 'analytics' }) => {
                 <Heart className="w-6 h-6" style={{ color: scoreColor }} />
               </div>
               <div>
-                <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                <span className="text-caption-2 font-semibold text-tertiary-label">
                   Church Health Score
                 </span>
                 <div className="flex items-baseline gap-2">
@@ -303,33 +301,25 @@ const ExecutiveSummary = ({ days = 90, variant = 'analytics' }) => {
                 <p className="text-title-2 font-semibold text-label">
                   {R(snapshot?.church?.totalMembers || 0)}
                 </p>
-                <p className="text-caption-2 text-tertiary-label uppercase tracking-[0.06em]">
-                  Members
-                </p>
+                <p className="text-caption-2 text-tertiary-label ">Members</p>
               </div>
               <div className="text-center">
                 <p className="text-title-2 font-semibold text-label">
                   {R(snapshot?.church?.activeSections || 0)}
                 </p>
-                <p className="text-caption-2 text-tertiary-label uppercase tracking-[0.06em]">
-                  Sections
-                </p>
+                <p className="text-caption-2 text-tertiary-label ">Sections</p>
               </div>
               <div className="text-center">
                 <p className="text-title-2 font-semibold text-label">
                   {R(snapshot?.church?.activeLeaders || 0)}
                 </p>
-                <p className="text-caption-2 text-tertiary-label uppercase tracking-[0.06em]">
-                  Leaders
-                </p>
+                <p className="text-caption-2 text-tertiary-label ">Leaders</p>
               </div>
               <div className="text-center">
                 <p className="text-title-2 font-semibold text-label">
                   {R(snapshot?.attendance?.attendanceRate || 0)}%
                 </p>
-                <p className="text-caption-2 text-tertiary-label uppercase tracking-[0.06em]">
-                  Attendance
-                </p>
+                <p className="text-caption-2 text-tertiary-label ">Attendance</p>
               </div>
             </div>
           </div>
@@ -357,9 +347,15 @@ const ExecutiveSummary = ({ days = 90, variant = 'analytics' }) => {
                         <stop offset="95%" stopColor="#14a896" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="period" tick={{ fontSize: 10 }} />
-                    <YAxis tick={{ fontSize: 10 }} domain={[0, 100]} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--separator))" />
+                    <XAxis
+                      dataKey="period"
+                      tick={{ fontSize: 10, fill: 'rgb(var(--secondary-label))' }}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 10, fill: 'rgb(var(--secondary-label))' }}
+                      domain={[0, 100]}
+                    />
                     <Tooltip formatter={(v) => [`${v}%`, 'Rate']} />
                     <Area
                       type="monotone"
@@ -387,9 +383,18 @@ const ExecutiveSummary = ({ days = 90, variant = 'analytics' }) => {
                     margin={{ top: 5, right: 10, left: -10, bottom: 0 }}
                     layout="vertical"
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 10 }} />
-                    <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={90} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--separator))" />
+                    <XAxis
+                      type="number"
+                      domain={[0, 100]}
+                      tick={{ fontSize: 10, fill: 'rgb(var(--secondary-label))' }}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      tick={{ fontSize: 10, fill: 'rgb(var(--secondary-label))' }}
+                      width={90}
+                    />
                     <Tooltip formatter={(v) => [`${v}%`, 'Rate']} />
                     <Bar dataKey="attendanceRate" radius={[0, 4, 4, 0]}>
                       {asArray(sectionRankings)
@@ -425,9 +430,18 @@ const ExecutiveSummary = ({ days = 90, variant = 'analytics' }) => {
                     margin={{ top: 5, right: 10, left: -10, bottom: 0 }}
                     layout="vertical"
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 10 }} />
-                    <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={90} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--separator))" />
+                    <XAxis
+                      type="number"
+                      domain={[0, 100]}
+                      tick={{ fontSize: 10, fill: 'rgb(var(--secondary-label))' }}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      tick={{ fontSize: 10, fill: 'rgb(var(--secondary-label))' }}
+                      width={90}
+                    />
                     <Tooltip formatter={(v) => [`${v}%`, 'Rate']} />
                     <Bar dataKey="attendanceRate" radius={[0, 4, 4, 0]}>
                       {asArray(leaderRankings)
@@ -522,7 +536,7 @@ const ExecutiveSummary = ({ days = 90, variant = 'analytics' }) => {
               <div className="rounded-2xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-900/10 p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <AlertTriangle className="w-4 h-4 text-rose-500" />
-                  <h3 className="text-caption-1 font-semibold text-rose-700 dark:text-rose-300 uppercase tracking-[0.06em]">
+                  <h3 className="text-caption-1 font-semibold text-rose-700 dark:text-rose-300 ">
                     Critical Alerts — {highPriorityAlerts.length} require immediate action
                   </h3>
                 </div>
@@ -582,9 +596,15 @@ const ExecutiveSummary = ({ days = 90, variant = 'analytics' }) => {
                         <stop offset="95%" stopColor="#14a896" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="period" tick={{ fontSize: 10 }} />
-                    <YAxis tick={{ fontSize: 10 }} domain={[0, 100]} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--separator))" />
+                    <XAxis
+                      dataKey="period"
+                      tick={{ fontSize: 10, fill: 'rgb(var(--secondary-label))' }}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 10, fill: 'rgb(var(--secondary-label))' }}
+                      domain={[0, 100]}
+                    />
                     <Tooltip formatter={(v) => [`${v}%`, 'Rate']} />
                     <Area
                       type="monotone"

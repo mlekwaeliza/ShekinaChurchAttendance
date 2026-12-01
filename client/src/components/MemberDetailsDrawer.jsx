@@ -49,9 +49,7 @@ function ProfileItem({ icon: Icon, label, value, isPhone, isEmail }) {
         {Icon ? <Icon className="h-4 w-4" /> : null}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-          {label}
-        </p>
+        <p className="truncate text-caption-2 font-semibold text-tertiary-label">{label}</p>
         {isPhone && value !== '—' ? (
           <a
             href={`tel:${value}`}
@@ -77,7 +75,7 @@ function ProfileItem({ icon: Icon, label, value, isPhone, isEmail }) {
 function StatCard({ label, value, tone = 'neutral' }) {
   return (
     <div className="rounded-xl bg-system-grouped-background/70 p-3.5 dark:bg-white/[0.03]">
-      <span className="block truncate text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+      <span className="block truncate text-caption-2 font-semibold text-tertiary-label">
         {label}
       </span>
       <span
@@ -246,7 +244,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
           />
 
           {/* Drawer Container */}
-          <div className="relative z-10 flex h-full w-full flex-col border-l border-black/[0.06] bg-system-grouped-background shadow-modal transition-all duration-300 ease-apple dark:border-white/[0.1] md:max-w-3xl lg:max-w-4xl xl:max-w-5xl">
+          <div className="relative z-10 flex h-full w-full flex-col border-l border-black/[0.06] bg-system-grouped-background shadow-modal transition-colors duration-300 ease-apple dark:border-white/[0.1] md:max-w-3xl lg:max-w-4xl xl:max-w-5xl">
             {/* Header */}
             <div className="shrink-0 border-b border-separator/60 bg-secondary-system-grouped-background px-4 py-5 dark:border-white/[0.08] sm:px-6 sm:py-6">
               <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -283,12 +281,12 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                     </div>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       {member.section_name && (
-                        <span className="rounded-full bg-system-fill px-2 py-0.5 text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                        <span className="rounded-full bg-system-fill px-2 py-0.5 text-caption-2 font-semibold text-secondary-label">
                           {member.section_name}
                         </span>
                       )}
                       {member.gender && (
-                        <span className="rounded-full bg-system-fill px-2 py-0.5 text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                        <span className="rounded-full bg-system-fill px-2 py-0.5 text-caption-2 font-semibold text-secondary-label">
                           {member.gender}
                         </span>
                       )}
@@ -444,7 +442,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                               <MapPin className="w-4 h-4" />
                             </div>
                             <div>
-                              <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                              <p className="text-caption-2 font-semibold text-tertiary-label">
                                 Address
                               </p>
                               <p className="mt-1 text-footnote leading-relaxed text-label">
@@ -535,7 +533,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                               ))}
                             </div>
                           ) : (
-                            <p className="text-footnote text-tertiary-label italic">
+                            <p className="text-footnote text-tertiary-label">
                               No department assignments.
                             </p>
                           )}
@@ -571,7 +569,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                                         : attendance.stats.attendance_rate >= 50
                                           ? 'text-amber-600 dark:text-system-orange'
                                           : 'text-rose-600 dark:text-system-red'
-                                    } transition-all duration-500`}
+                                    } transition-colors duration-500`}
                                     strokeWidth="8"
                                     strokeDasharray={2 * Math.PI * 44}
                                     strokeDashoffset={
@@ -592,7 +590,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                                   <span className="text-title-2 font-semibold tabular-nums text-label">
                                     {attendance.stats.attendance_rate}%
                                   </span>
-                                  <span className="mt-0.5 text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                                  <span className="mt-0.5 text-caption-2 font-semibold text-tertiary-label">
                                     Rate
                                   </span>
                                 </div>
@@ -650,7 +648,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                                             ? 'danger'
                                             : 'neutral'
                                       }
-                                      className="px-2.5 py-0.5 text-caption-2 uppercase tracking-[0.06em]"
+                                      className="px-2.5 py-0.5 text-caption-2 "
                                     >
                                       {record.status}
                                     </Badge>
@@ -658,14 +656,14 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                                 ))}
                               </div>
                             ) : (
-                              <p className="py-8 text-center text-footnote italic text-tertiary-label">
+                              <p className="py-8 text-center text-footnote text-tertiary-label">
                                 No attendance records logged.
                               </p>
                             )}
                           </div>
                         </>
                       ) : (
-                        <div className="rounded-2xl border border-dashed border-separator/70 py-12 text-center text-footnote italic text-tertiary-label dark:border-white/[0.12]">
+                        <div className="rounded-2xl border border-dashed border-separator/70 py-12 text-center text-footnote text-tertiary-label dark:border-white/[0.12]">
                           Attendance data unavailable.
                         </div>
                       )}
@@ -716,7 +714,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                                         ? 'info'
                                         : 'neutral'
                                   }
-                                  className="ml-2 shrink-0 px-2 py-0.5 text-caption-2 uppercase tracking-[0.06em]"
+                                  className="ml-2 shrink-0 px-2 py-0.5 text-caption-2 "
                                 >
                                   {dept.role}
                                 </Badge>
@@ -724,7 +722,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                             ))}
                           </div>
                         ) : (
-                          <p className="py-8 text-center text-footnote italic text-tertiary-label">
+                          <p className="py-8 text-center text-footnote text-tertiary-label">
                             No department memberships.
                           </p>
                         )}
@@ -746,13 +744,13 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                                   </p>
                                   <Badge
                                     variant={title.status === 'active' ? 'info' : 'neutral'}
-                                    className="px-2 py-0.5 text-caption-2 uppercase tracking-[0.06em]"
+                                    className="px-2 py-0.5 text-caption-2 "
                                   >
                                     {title.status}
                                   </Badge>
                                 </div>
                                 {title.notes && (
-                                  <p className="text-footnote text-secondary-label italic mb-2">
+                                  <p className="text-footnote text-secondary-label mb-2">
                                     "{title.notes}"
                                   </p>
                                 )}
@@ -764,7 +762,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                             ))}
                           </div>
                         ) : (
-                          <p className="py-8 text-center text-footnote italic text-tertiary-label">
+                          <p className="py-8 text-center text-footnote text-tertiary-label">
                             No titles assigned.
                           </p>
                         )}
@@ -843,7 +841,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                                       )}
                                     </div>
                                     {item.notes && (
-                                      <p className="text-caption-2 text-secondary-label italic mt-1">
+                                      <p className="text-caption-2 text-secondary-label mt-1">
                                         "{item.notes}"
                                       </p>
                                     )}
@@ -855,7 +853,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                               ))}
                           </div>
                         ) : (
-                          <p className="py-8 text-center text-footnote italic text-tertiary-label">
+                          <p className="py-8 text-center text-footnote text-tertiary-label">
                             No contributions recorded.
                           </p>
                         )}
@@ -884,7 +882,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                                           ? 'danger'
                                           : 'info'
                                     }
-                                    className="px-2 py-0.5 text-caption-2 font-semibold uppercase tracking-[0.06em]"
+                                    className="px-2 py-0.5 text-caption-2 font-semibold "
                                   >
                                     {log.action}
                                   </Badge>
@@ -906,7 +904,7 @@ const MemberDetailsDrawer = ({ member, isOpen, onClose }) => {
                           ))}
                         </div>
                       ) : (
-                        <p className="py-8 text-center text-footnote italic text-tertiary-label">
+                        <p className="py-8 text-center text-footnote text-tertiary-label">
                           No audit logs recorded for this member.
                         </p>
                       )}

@@ -171,7 +171,7 @@ const BirthdayModule = () => {
       ) : data.members.length === 0 ? (
         <EmptyState
           icon={Cake}
-          title={filter === 'thisWeek' ? 'No birthdays this week 🎉' : 'No birthdays found'}
+          title={filter === 'thisWeek' ? 'No birthdays this week' : 'No birthdays found'}
           description={
             filter === 'thisWeek'
               ? 'Check next month to plan ahead or invite more members.'
@@ -210,14 +210,14 @@ const BirthdayModule = () => {
                   </div>
                   <h3 className="text-title-3 font-semibold text-label">{groupKey}</h3>
                   <div className="h-px flex-1 bg-separator/60 dark:bg-white/[0.08]"></div>
-                  <span className="text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label tabular-nums">
+                  <span className="text-caption-1 font-semibold text-secondary-label tabular-nums">
                     {members.length} birthdays
                   </span>
                 </button>
               ) : (
                 <div className="flex items-center gap-3">
                   <h3
-                    className={`text-footnote font-semibold uppercase tracking-[0.06em] ${
+                    className={`text-footnote font-semibold ${
                       groupKey === today
                         ? 'text-primary-700 dark:text-primary-300'
                         : 'text-secondary-label'
@@ -257,7 +257,7 @@ const BirthdayModule = () => {
                       <div className="space-y-1 mb-6">
                         <h4 className="text-subheadline font-semibold text-label">{member.name}</h4>
                         <div className="flex flex-wrap gap-2">
-                          <Badge variant="ghost" className="text-[10px] py-0">
+                          <Badge variant="ghost" className="text-[11px] py-0">
                             {member.section}
                           </Badge>
                           <span className="text-caption-1 font-medium text-secondary-label">

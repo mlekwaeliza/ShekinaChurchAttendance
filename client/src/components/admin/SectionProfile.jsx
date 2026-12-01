@@ -38,9 +38,7 @@ const SUBTABS = [
 // ── KPI Box ─────────────────────────────────────────────────────────────────
 const KpiBox = ({ label, value }) => (
   <div className="rounded-xl bg-system-grouped-background/70 dark:bg-white/[0.03] px-3 py-2.5">
-    <p className="text-[10px] font-semibold uppercase tracking-wider text-secondary-label">
-      {label}
-    </p>
+    <p className="text-[11px] font-semibold  text-secondary-label">{label}</p>
     <p className="text-lg font-semibold text-label tabular-nums mt-0.5">{value}</p>
   </div>
 );
@@ -66,9 +64,7 @@ const StatBox = ({ label, value, color = 'slate' }) => {
   };
   return (
     <div className="rounded-xl bg-system-grouped-background/70 dark:bg-white/[0.03] p-3">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-secondary-label">
-        {label}
-      </p>
+      <p className="text-[11px] font-semibold  text-secondary-label">{label}</p>
       <p
         className={`text-lg font-semibold tabular-nums text-label mt-1 ${colors[color] || colors.slate}`}
       >
@@ -139,7 +135,7 @@ const SectionOverview = ({
                   onClick={() => navigate(`/admin/leaders?profile=${l.id}`)}
                   className="group flex min-h-20 w-full items-center gap-3 rounded-xl p-3 text-left transition-colors hover:bg-system-grouped-background/70 dark:hover:bg-white/[0.03]"
                 >
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary-500/[0.12] text-lg font-bold text-primary-700 dark:text-primary-300">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary-500/[0.12] text-lg font-semibold text-primary-700 dark:text-primary-300">
                     {l.profile_picture ? (
                       <img
                         src={l.profile_picture}
@@ -163,11 +159,11 @@ const SectionOverview = ({
                       {l.full_name}
                     </p>
                     {l.is_head && (
-                      <p className="text-[10px] text-primary-600 dark:text-primary-400">
+                      <p className="text-[11px] text-primary-600 dark:text-primary-400">
                         Head Leader
                       </p>
                     )}
-                    {l.phone && <p className="text-[10px] text-tertiary-label">{l.phone}</p>}
+                    {l.phone && <p className="text-[11px] text-tertiary-label">{l.phone}</p>}
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-tertiary-label group-hover:text-primary-500 transition-colors shrink-0" />
                 </button>
@@ -205,7 +201,7 @@ const SectionOverview = ({
               );
             })}
           </div>
-          <div className="flex items-center justify-between mt-2 text-[10px] text-tertiary-label">
+          <div className="flex items-center justify-between mt-2 text-[11px] text-tertiary-label">
             <span>{asArray(trends)[0]?.date ? fdate(asArray(trends)[0].date) : ''}</span>
             <span>Overall: {attendanceRate}%</span>
             <span>
@@ -227,7 +223,7 @@ const SectionOverview = ({
                 key={key}
                 className="rounded-xl bg-system-grouped-background/70 dark:bg-white/[0.03] p-3"
               >
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-secondary-label">
+                <p className="text-[11px] font-semibold  text-secondary-label">
                   {key.replace(/_/g, ' ')}
                 </p>
                 <p className="text-lg font-semibold text-label tabular-nums mt-1">
@@ -315,7 +311,7 @@ const SectionMembers = ({ members }) => {
                     <div>
                       <p className="font-semibold text-label">{m.full_name}</p>
                       {m.membership_id && (
-                        <p className="text-[10px] text-tertiary-label">{m.membership_id}</p>
+                        <p className="text-[11px] text-tertiary-label">{m.membership_id}</p>
                       )}
                     </div>
                   </td>
@@ -323,7 +319,7 @@ const SectionMembers = ({ members }) => {
                   <td className="py-2.5 px-3 text-secondary-label">{m.leader_name || '—'}</td>
                   <td className="py-2.5 px-3">
                     <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${m.is_active ? 'bg-system-green/15 text-emerald-700 dark:text-system-green' : 'bg-system-fill text-secondary-label'}`}
+                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${m.is_active ? 'bg-system-green/15 text-emerald-700 dark:text-system-green' : 'bg-system-fill text-secondary-label'}`}
                     >
                       {m.is_active ? 'Active' : 'Inactive'}
                     </span>
@@ -445,7 +441,7 @@ const SectionAnalytics = ({ ranking, compData, rankings, trends }) => {
                         {R(t.excused_count)}
                       </td>
                       <td
-                        className="py-2 px-3 text-right font-bold tabular-nums"
+                        className="py-2 px-3 text-right font-semibold tabular-nums"
                         style={{ color: pct >= 75 ? '#10b981' : pct >= 50 ? '#f59e0b' : '#ef4444' }}
                       >
                         {pct}%
@@ -494,7 +490,7 @@ const SectionAnalytics = ({ ranking, compData, rankings, trends }) => {
                       {s.member_count || 0}
                     </td>
                     <td
-                      className="py-2 px-3 text-right font-bold tabular-nums"
+                      className="py-2 px-3 text-right font-semibold tabular-nums"
                       style={{
                         color:
                           (s.attendance_rate || 0) >= 75
@@ -563,7 +559,7 @@ const SectionSubmissions = ({ submissions }) => {
                 <td className="py-2.5 px-3 text-right font-semibold text-primary-700 dark:text-primary-300 tabular-nums">
                   {s.records_count || 0}
                 </td>
-                <td className="py-2.5 px-3 text-right text-tertiary-label text-[10px]">
+                <td className="py-2.5 px-3 text-right text-tertiary-label text-[11px]">
                   {s.submitted_at ? fdatetime(s.submitted_at) : '—'}
                 </td>
               </tr>

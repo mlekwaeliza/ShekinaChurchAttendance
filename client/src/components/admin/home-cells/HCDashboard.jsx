@@ -19,9 +19,7 @@ const KPI = ({ label, value, sub, icon: Icon, color }) => (
   <div className="rounded-2xl border border-black/[0.06] bg-secondary-system-grouped-background p-5 shadow-card dark:border-white/[0.08]">
     <div className="flex items-start justify-between gap-3">
       <div>
-        <p className="text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
-          {label}
-        </p>
+        <p className="text-caption-1 font-semibold text-secondary-label">{label}</p>
         <p className={`mt-1 text-title-1 font-semibold ${color}`}>{value}</p>
         {sub && <p className="mt-0.5 text-caption-1 text-secondary-label">{sub}</p>}
       </div>

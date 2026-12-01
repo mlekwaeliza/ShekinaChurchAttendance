@@ -25,29 +25,9 @@ const CATEGORIES = [
   'General'
 ];
 
-const CATEGORY_COLORS = {
-  'Pastoral & Spiritual Care':
-    'bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300',
-  'Small Groups & Discipleship': 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
-  'Operations & Administration':
-    'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
-  'Ministry Support':
-    'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300',
-  General: 'bg-system-fill text-secondary-label'
-};
-
-const CATEGORY_ACTIVE_CLASSES = {
-  'Pastoral & Spiritual Care':
-    'border-violet-400 dark:border-violet-500 bg-violet-50/40 dark:bg-violet-950/10 shadow-lg shadow-violet-500/5 scale-[1.01]',
-  'Small Groups & Discipleship':
-    'border-blue-400 dark:border-blue-500 bg-blue-50/40 dark:bg-blue-950/10 shadow-lg shadow-blue-500/5 scale-[1.01]',
-  'Operations & Administration':
-    'border-amber-400 dark:border-amber-500 bg-amber-50/40 dark:bg-amber-950/10 shadow-lg shadow-amber-500/5 scale-[1.01]',
-  'Ministry Support':
-    'border-emerald-400 dark:border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/10 shadow-lg shadow-emerald-500/5 scale-[1.01]',
-  General:
-    'border-black/[0.12] bg-secondary-system-grouped-background shadow-card dark:border-white/[0.16] dark:bg-white/[0.06] scale-[1.01]'
-};
+const CATEGORY_TONE = 'bg-system-fill text-secondary-label';
+const CATEGORY_ACTIVE =
+  'border-primary-400 bg-primary-50/60 dark:border-primary-500/60 dark:bg-primary-950/20';
 
 const CATEGORY_ICONS = {
   'Pastoral & Spiritual Care': Shield,
@@ -226,7 +206,7 @@ const TitleManager = ({ showMessage }) => {
         const cat = row.category || 'General';
         return (
           <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-caption-1 font-medium ${CATEGORY_COLORS[cat] || CATEGORY_COLORS['General']}`}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-caption-1 font-medium ${CATEGORY_TONE}`}
           >
             {cat}
           </span>
@@ -244,7 +224,7 @@ const TitleManager = ({ showMessage }) => {
             {row.reports_to_title_name}
           </span>
         ) : (
-          <span className="text-tertiary-label text-caption-1 italic">Top Level</span>
+          <span className="text-tertiary-label text-caption-1">Top Level</span>
         )
     },
     {
@@ -296,21 +276,14 @@ const TitleManager = ({ showMessage }) => {
     <div>
       {/* Banner */}
       <div className="card mb-6 flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-primary-500/10">
-            <Award className="h-5 w-5 text-primary-700 dark:text-primary-300" />
-          </div>
-          <div>
-            <h1 className="text-title-2 font-semibold text-label">
-              Congregation Titles &amp; Roles
-            </h1>
-            <p className="mt-0.5 text-footnote text-secondary-label">
-              Manage pastoral titles, ministry roles, and leadership hierarchy
-            </p>
-          </div>
+        <div>
+          <h1 className="text-title-2 font-semibold text-label">Congregation titles and roles</h1>
+          <p className="mt-1 text-footnote text-secondary-label">
+            Pastoral titles, ministry roles, and the leadership hierarchy.
+          </p>
         </div>
         <span className="badge badge-success sm:ml-auto">
-          {titles.filter((t) => t.is_active).length} Active
+          {titles.filter((t) => t.is_active).length} active
         </span>
       </div>
 
@@ -323,14 +296,13 @@ const TitleManager = ({ showMessage }) => {
             <button
               key={cat}
               onClick={() => setCategoryFilter((prev) => (prev === cat ? '' : cat))}
-              className={`flex flex-col items-start gap-1 p-3 rounded-xl border transition-all text-left ${
+              className={`flex flex-col items-start gap-1 p-3 rounded-xl border transition-colors text-left ${
                 categoryFilter === cat
-                  ? CATEGORY_ACTIVE_CLASSES[cat] ||
-                    'border-primary-400 bg-primary-50 dark:bg-primary-900/20 shadow-card'
-                  : 'border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background dark:bg-white/[0.04] hover:border-primary-300 hover:shadow-card hover:scale-[1.005]'
+                  ? CATEGORY_ACTIVE
+                  : 'border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background dark:bg-white/[0.04] hover:border-primary-300 hover:shadow-card'
               }`}
             >
-              <div className={`p-1.5 rounded-lg ${CATEGORY_COLORS[cat]}`}>
+              <div className={`p-1.5 rounded-lg ${CATEGORY_TONE}`}>
                 <Icon className="w-3.5 h-3.5" />
               </div>
               <p className="text-caption-1 font-semibold text-secondary-label leading-tight">
@@ -346,24 +318,24 @@ const TitleManager = ({ showMessage }) => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 p-4 bg-secondary-system-grouped-background rounded-xl border border-black/[0.06] dark:border-white/[0.08] shadow-card">
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={openCreate} className="btn-primary inline-flex items-center gap-2">
-            <Plus className="w-4 h-4" /> Add Title
+            <Plus className="w-4 h-4" /> Add title
           </button>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="select w-auto text-footnote h-9 rounded-lg"
           >
-            <option value="">All Statuses</option>
-            <option value="active">Active Only</option>
-            <option value="inactive">Inactive Only</option>
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
           </select>
           <select
             value={viewMode}
             onChange={(e) => setViewMode(e.target.value)}
             className="select w-auto text-footnote h-9 rounded-lg"
           >
-            <option value="grouped">Grouped by Category</option>
-            <option value="flat">All Titles (Flat)</option>
+            <option value="grouped">Grouped by category</option>
+            <option value="flat">All titles</option>
           </select>
           {(categoryFilter || statusFilter) && (
             <button
@@ -388,7 +360,7 @@ const TitleManager = ({ showMessage }) => {
                 onClick={() => setBulkActionOpen(!bulkActionOpen)}
                 className="btn-secondary text-footnote flex items-center gap-1"
               >
-                Bulk Actions <ChevronDown className="w-3 h-3" />
+                Bulk actions <ChevronDown className="w-3 h-3" />
               </button>
               {bulkActionOpen && (
                 <div className="absolute right-0 top-full mt-1 z-20 bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] rounded-lg shadow-lg py-1 min-w-[140px]">
@@ -442,7 +414,7 @@ const TitleManager = ({ showMessage }) => {
                 className="bg-secondary-system-grouped-background rounded-xl border border-black/[0.06] dark:border-white/[0.08] shadow-card overflow-hidden"
               >
                 <div
-                  className={`flex items-center gap-3 px-5 py-3 border-b border-separator/60 dark:border-white/[0.08] ${CATEGORY_COLORS[cat]}`}
+                  className={`flex items-center gap-3 px-5 py-3 border-b border-separator/60 bg-system-fill/40 dark:border-white/[0.08] dark:bg-white/[0.03]`}
                 >
                   <Icon className="w-4 h-4" />
                   <h3 className="font-semibold text-footnote">{cat}</h3>
@@ -521,13 +493,13 @@ const TitleManager = ({ showMessage }) => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingId ? 'Edit Title' : 'Add New Title'}
+        title={editingId ? 'Edit title' : 'Add title'}
         size="md"
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="col-span-2">
-              <label className="input-label">Title Name *</label>
+              <label className="input-label">Title name *</label>
               <input
                 type="text"
                 className="input"
@@ -552,7 +524,7 @@ const TitleManager = ({ showMessage }) => {
               </select>
             </div>
             <div className="col-span-2">
-              <label className="input-label">Reports To (Parent Title)</label>
+              <label className="input-label">Reports to</label>
               <select
                 className="select"
                 value={form.reports_to_title_id}
@@ -582,7 +554,7 @@ const TitleManager = ({ showMessage }) => {
               />
             </div>
             <div>
-              <label className="input-label">Sort Order</label>
+              <label className="input-label">Sort order</label>
               <input
                 type="number"
                 className="input"
@@ -626,7 +598,7 @@ const TitleManager = ({ showMessage }) => {
       <Modal
         isOpen={!!deletingId}
         onClose={() => setDeletingId(null)}
-        title="Delete Title"
+        title="Delete title"
         size="sm"
       >
         <p className="text-secondary-label mb-6">
@@ -638,7 +610,7 @@ const TitleManager = ({ showMessage }) => {
             Cancel
           </button>
           <button onClick={() => handleDelete(deletingId)} className="btn-danger flex-1">
-            Delete Title
+            Delete title
           </button>
         </div>
       </Modal>

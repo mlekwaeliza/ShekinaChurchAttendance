@@ -82,7 +82,7 @@ const HCLeadersPage = ({ cells = [], allLeaders = [] }) => {
                 ].map((h) => (
                   <th
                     key={h}
-                    className="px-4 py-3 text-left text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label"
+                    className="px-4 py-3 text-left text-caption-1 font-semibold text-tertiary-label"
                   >
                     {h}
                   </th>

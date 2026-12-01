@@ -201,7 +201,7 @@ const NotificationBell = ({ user }) => {
       >
         <Bell className="h-[18px] w-[18px]" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-system-red px-1 text-[10px] font-semibold text-white">
+          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-system-red px-1 text-[11px] font-semibold text-white">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -233,7 +233,7 @@ const NotificationBell = ({ user }) => {
                 >
                   {tab.label}
                   {tab.id === 'action' && unreadCount > 0 && (
-                    <span className="ml-1.5 rounded-full bg-system-red px-1.5 py-0.5 text-[9px] font-semibold text-white">
+                    <span className="ml-1.5 rounded-full bg-system-red px-1.5 py-0.5 text-[11px] font-semibold text-white">
                       {unreadCount}
                     </span>
                   )}
@@ -253,7 +253,7 @@ const NotificationBell = ({ user }) => {
               <div className="p-8 text-center">
                 <Bell className="mx-auto mb-3 h-10 w-10 text-tertiary-label" />
                 <p className="text-footnote font-semibold text-secondary-label">No notifications</p>
-                <p className="mt-1 text-caption-1 text-tertiary-label">You're all caught up!</p>
+                <p className="mt-1 text-caption-1 text-tertiary-label">You're all caught up</p>
               </div>
             ) : (
               filteredNotifications.map((notif) => {
@@ -318,7 +318,7 @@ const NotificationBell = ({ user }) => {
             {/* Follow-up Reminders */}
             {followUps.length > 0 && (
               <div className="mb-3">
-                <p className="mb-2 text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                <p className="mb-2 text-caption-2 font-semibold text-tertiary-label">
                   Pending Follow-ups
                 </p>
                 <div className="space-y-1.5">
@@ -344,9 +344,7 @@ const NotificationBell = ({ user }) => {
               </div>
             )}
 
-            <p className="mb-2 text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-              Quick Actions
-            </p>
+            <p className="mb-2 text-caption-2 font-semibold text-tertiary-label">Quick Actions</p>
             <div className="flex gap-2">
               {user?.role === 'admin' && (
                 <>

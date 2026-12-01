@@ -42,6 +42,8 @@ import { fdate } from '../../utils/date';
 import ExecutiveSummary from './ExecutiveSummary';
 
 const R = (v) => Math.round(Number(v) || 0);
+const CHART_GRID = 'rgb(var(--separator))';
+const CHART_TICK = 'rgb(var(--secondary-label))';
 // Apple system palette + brand teal: categorical series that stay legible in both appearances.
 const C = [
   '#14a896',
@@ -55,6 +57,17 @@ const C = [
   '#a2845e',
   '#8e8e93'
 ];
+// Finance uses a restrained teal-to-slate ramp, with amber and rose reserved for meaning.
+const EXPENSE_COLORS = [
+  '#0f766e',
+  '#14a896',
+  '#5eead4',
+  '#94a3b8',
+  '#64748b',
+  '#334155',
+  '#f59e0b',
+  '#e11d48'
+];
 
 const KpiCard = ({ label, value, prev, suffix = '' }) => {
   const num = Number(value) || 0;
@@ -64,7 +77,7 @@ const KpiCard = ({ label, value, prev, suffix = '' }) => {
   return (
     <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card">
       <div className="flex items-center justify-between mb-1">
-        <span className="text-caption-2 font-semibold uppercase text-tertiary-label">{label}</span>
+        <span className="text-caption-2 font-semibold text-tertiary-label">{label}</span>
       </div>
       <p className="text-title-2 font-semibold text-label">
         {suffix === '%' ? R(num) : num.toLocaleString()}
@@ -139,7 +152,7 @@ const SectionsTab = ({ data }) => {
         >
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-caption-2 font-semibold text-tertiary-label uppercase">
+              <span className="text-caption-2 font-semibold text-tertiary-label">
                 #{i + 1} {sec.name}
               </span>
               {i === 0 && <Award className="w-4 h-4 text-amber-500 inline ml-1" />}
@@ -170,9 +183,14 @@ const SectionsTab = ({ data }) => {
               layout="vertical"
               margin={{ top: 5, right: 20, left: 80, bottom: 5 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis type="number" tick={{ fontSize: 11 }} domain={[0, 100]} />
-              <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={80} />
+              <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
+              <XAxis type="number" tick={{ fontSize: 11, fill: CHART_TICK }} domain={[0, 100]} />
+              <YAxis
+                type="category"
+                dataKey="name"
+                tick={{ fontSize: 11, fill: CHART_TICK }}
+                width={80}
+              />
               <Tooltip formatter={(v) => [`${v}%`, 'Rate']} />
               <Bar dataKey="rate" radius={[0, 6, 6, 0]}>
                 {chartData.map((entry, i) => (
@@ -199,7 +217,7 @@ const SectionsTab = ({ data }) => {
                     (h) => (
                       <th
                         key={h}
-                        className={`py-2.5 px-3 text-caption-2 font-semibold uppercase text-tertiary-label ${['Rank', 'Section'].includes(h) ? 'text-left' : 'text-right'}`}
+                        className={`py-2.5 px-3 text-caption-2 font-semibold text-tertiary-label ${['Rank', 'Section'].includes(h) ? 'text-left' : 'text-right'}`}
                       >
                         {h}
                       </th>
@@ -297,7 +315,7 @@ const LeadersTab = ({ data }) => {
                   { l: 'Score', v: `${hl.performance_score}/100` }
                 ].map((x) => (
                   <div key={x.l} className="bg-system-fill rounded-lg p-2">
-                    <p className="text-caption-2 text-secondary-label uppercase">{x.l}</p>
+                    <p className="text-caption-2 text-secondary-label">{x.l}</p>
                     <p className="text-footnote font-semibold text-label">{x.v}</p>
                   </div>
                 ))}
@@ -315,9 +333,14 @@ const LeadersTab = ({ data }) => {
               layout="vertical"
               margin={{ top: 5, right: 20, left: 90, bottom: 5 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis type="number" tick={{ fontSize: 11 }} domain={[0, 100]} />
-              <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={90} />
+              <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
+              <XAxis type="number" tick={{ fontSize: 11, fill: CHART_TICK }} domain={[0, 100]} />
+              <YAxis
+                type="category"
+                dataKey="name"
+                tick={{ fontSize: 11, fill: CHART_TICK }}
+                width={90}
+              />
               <Tooltip formatter={(v) => [`${v}%`, 'Rate']} />
               <Bar dataKey="rate" radius={[0, 6, 6, 0]}>
                 {leaderChart.map((entry, i) => (
@@ -344,7 +367,7 @@ const LeadersTab = ({ data }) => {
                     (h) => (
                       <th
                         key={h}
-                        className={`py-2.5 px-3 text-caption-2 font-semibold uppercase text-tertiary-label ${['#', 'Leader', 'Section'].includes(h) ? 'text-left' : 'text-right'}`}
+                        className={`py-2.5 px-3 text-caption-2 font-semibold text-tertiary-label ${['#', 'Leader', 'Section'].includes(h) ? 'text-left' : 'text-right'}`}
                       >
                         {h}
                       </th>
@@ -405,7 +428,7 @@ const LeadersTab = ({ data }) => {
                     (h) => (
                       <th
                         key={h}
-                        className={`py-2.5 px-3 text-caption-2 font-semibold uppercase text-tertiary-label ${['Leader', 'Section'].includes(h) ? 'text-left' : 'text-right'}`}
+                        className={`py-2.5 px-3 text-caption-2 font-semibold text-tertiary-label ${['Leader', 'Section'].includes(h) ? 'text-left' : 'text-right'}`}
                       >
                         {h}
                       </th>
@@ -454,9 +477,9 @@ const DepartmentsTab = ({ data }) => {
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} domain={[0, 100]} />
+              <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: CHART_TICK }} />
+              <YAxis tick={{ fontSize: 11, fill: CHART_TICK }} domain={[0, 100]} />
               <Tooltip formatter={(v) => [`${v}%`, 'Rate']} />
               <Bar dataKey="rate" radius={[6, 6, 0, 0]}>
                 {chartData.map((entry, i) => (
@@ -483,7 +506,7 @@ const DepartmentsTab = ({ data }) => {
                     (h) => (
                       <th
                         key={h}
-                        className={`py-2.5 px-3 text-caption-2 font-semibold uppercase text-tertiary-label ${['#', 'Department'].includes(h) ? 'text-left' : 'text-right'}`}
+                        className={`py-2.5 px-3 text-caption-2 font-semibold text-tertiary-label ${['#', 'Department'].includes(h) ? 'text-left' : 'text-right'}`}
                       >
                         {h}
                       </th>
@@ -617,7 +640,7 @@ const MembersTab = ({ data }) => {
                   ].map((h) => (
                     <th
                       key={h}
-                      className={`py-2.5 px-3 text-caption-2 font-semibold uppercase text-tertiary-label ${['Member', 'Section', 'Registered'].includes(h) ? 'text-left' : 'text-right'}`}
+                      className={`py-2.5 px-3 text-caption-2 font-semibold text-tertiary-label ${['Member', 'Section', 'Registered'].includes(h) ? 'text-left' : 'text-right'}`}
                     >
                       {h}
                     </th>
@@ -681,9 +704,9 @@ const TrendsTab = ({ data }) => {
           </h3>
           <ResponsiveContainer width="100%" height={350}>
             <AreaChart data={trendChart} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-              <YAxis tick={{ fontSize: 11 }} domain={[0, 100]} />
+              <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
+              <XAxis dataKey="date" tick={{ fontSize: 10, fill: CHART_TICK }} />
+              <YAxis tick={{ fontSize: 11, fill: CHART_TICK }} domain={[0, 100]} />
               <Tooltip formatter={(v) => [`${v}%`, '']} />
               <Legend />
               <Area
@@ -721,9 +744,9 @@ const TrendsTab = ({ data }) => {
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={patternChart} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="day" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} domain={[0, 100]} />
+              <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
+              <XAxis dataKey="day" tick={{ fontSize: 11, fill: CHART_TICK }} />
+              <YAxis tick={{ fontSize: 11, fill: CHART_TICK }} domain={[0, 100]} />
               <Tooltip formatter={(v) => [`${v}%`, 'Rate']} />
               <Bar dataKey="rate" name="Avg Rate" radius={[6, 6, 0, 0]}>
                 {patternChart.map((entry, i) => (
@@ -746,7 +769,7 @@ const TrendsTab = ({ data }) => {
                   {['Date', 'Rate', '4-Week MA', '8-Week MA', 'Status'].map((h) => (
                     <th
                       key={h}
-                      className={`py-2.5 px-3 text-caption-2 font-semibold uppercase text-tertiary-label ${h === 'Date' ? 'text-left' : 'text-right'}`}
+                      className={`py-2.5 px-3 text-caption-2 font-semibold text-tertiary-label ${h === 'Date' ? 'text-left' : 'text-right'}`}
                     >
                       {h}
                     </th>
@@ -927,7 +950,7 @@ const HealthTab = ({ data }) => {
                 dataKey="value"
               >
                 <Cell fill={gi >= 75 ? '#10b981' : gi >= 50 ? '#f59e0b' : '#ef4444'} />
-                <Cell fill="#e2e8f0" />
+                <Cell fill={CHART_GRID} />
               </Pie>
               <Tooltip />
             </PieChart>
@@ -1003,7 +1026,7 @@ const RiskTab = ({ data }) => {
                   {['Member', 'Section', 'Leader', 'Absences'].map((h) => (
                     <th
                       key={h}
-                      className="py-2.5 px-3 text-caption-2 font-semibold uppercase text-tertiary-label text-left"
+                      className="py-2.5 px-3 text-caption-2 font-semibold text-tertiary-label text-left"
                     >
                       {h}
                     </th>
@@ -1058,39 +1081,6 @@ const RiskTab = ({ data }) => {
   );
 };
 
-const COLOR_THEMES = {
-  indigo: {
-    bg: 'bg-primary-500/15 dark:bg-primary-500/15',
-    text: 'text-primary-700 dark:text-primary-300',
-    fill: 'bg-primary-600'
-  },
-  violet: {
-    bg: 'bg-violet-100 dark:bg-violet-900/30',
-    text: 'text-violet-600 dark:text-violet-400',
-    fill: 'bg-violet-500'
-  },
-  emerald: {
-    bg: 'bg-emerald-100 dark:bg-emerald-900/30',
-    text: 'text-emerald-600 dark:text-emerald-400',
-    fill: 'bg-emerald-500'
-  },
-  sky: {
-    bg: 'bg-sky-100 dark:bg-sky-900/30',
-    text: 'text-sky-600 dark:text-sky-400',
-    fill: 'bg-sky-500'
-  },
-  rose: {
-    bg: 'bg-rose-100 dark:bg-rose-900/30',
-    text: 'text-rose-600 dark:text-rose-400',
-    fill: 'bg-rose-500'
-  },
-  amber: {
-    bg: 'bg-amber-100 dark:bg-amber-900/30',
-    text: 'text-amber-600 dark:text-amber-400',
-    fill: 'bg-amber-500'
-  }
-};
-
 const FinanceTab = ({ data }) => {
   const fd = data.finance || {};
   const summary = fd.summary || {};
@@ -1136,87 +1126,25 @@ const FinanceTab = ({ data }) => {
   const rawMission = Number(summary.mission_fund) || 0;
   const rawBishop = Number(summary.bishop_fund) || 0;
 
-  const isBaseline = !rawIncome && rawMonthly.length === 0;
+  const totalIncome = rawIncome;
+  const totalTithes = rawTithes;
+  const totalUsable = rawUsable;
+  const totalExpenses = rawExpensesTotal;
+  const totalMission = rawMission;
+  const totalBishop = rawBishop;
 
-  const totalIncome = !isBaseline ? rawIncome : 2120000;
-  const totalTithes = !isBaseline ? rawTithes : 1000000;
-  const totalUsable = !isBaseline ? rawUsable : 1717200;
-  const totalExpenses = !isBaseline ? rawExpensesTotal : 280000;
-  const totalMission = !isBaseline ? rawMission : 212000;
-  const totalBishop = !isBaseline ? rawBishop : 190800;
+  const monthly = rawMonthly;
+  const expenses = rawExpenses;
+  const statusBreakdown = rawStatusBreakdown;
 
-  const monthly = !isBaseline
-    ? rawMonthly
-    : [
-        {
-          name: 'Feb',
-          Income: 1950000,
-          Tithes: 920000,
-          Usable: 1579000,
-          Mission: 195000,
-          Bishop: 176000
-        },
-        {
-          name: 'Mar',
-          Income: 2150000,
-          Tithes: 1050000,
-          Usable: 1741000,
-          Mission: 215000,
-          Bishop: 194000
-        },
-        {
-          name: 'Apr',
-          Income: 1880000,
-          Tithes: 890000,
-          Usable: 1522000,
-          Mission: 188000,
-          Bishop: 170000
-        },
-        {
-          name: 'May',
-          Income: 2250000,
-          Tithes: 1120000,
-          Usable: 1822000,
-          Mission: 225000,
-          Bishop: 203000
-        },
-        {
-          name: 'Jun',
-          Income: 2050000,
-          Tithes: 980000,
-          Usable: 1660000,
-          Mission: 205000,
-          Bishop: 185000
-        },
-        {
-          name: 'Jul',
-          Income: 2120000,
-          Tithes: 1000000,
-          Usable: 1717200,
-          Mission: 212000,
-          Bishop: 190800
-        }
-      ];
-
-  const expenses = !isBaseline
-    ? rawExpenses
-    : [
-        { category: 'Transport', total: 85000 },
-        { category: 'Media & Tech', total: 65000 },
-        { category: 'Hospitality & Food', total: 55000 },
-        { category: 'Utilities & Water', total: 45000 },
-        { category: 'Visitors & Support', total: 30000 }
-      ];
+  const hasFinanceData =
+    rawIncome > 0 ||
+    rawTithes > 0 ||
+    rawExpensesTotal > 0 ||
+    rawMonthly.length > 0 ||
+    rawExpenses.length > 0;
 
   const expTotalSum = expenses.reduce((s, e) => s + (Number(e.total) || 0), 0);
-
-  const statusBreakdown = !isBaseline
-    ? rawStatusBreakdown
-    : [
-        { status: 'approved', count: 18 },
-        { status: 'submitted', count: 4 },
-        { status: 'draft', count: 2 }
-      ];
 
   const fmtK = (v) => {
     const n = Number(v) || 0;
@@ -1226,54 +1154,59 @@ const FinanceTab = ({ data }) => {
   };
   const fmt = (v) => `TZS ${(Number(v) || 0).toLocaleString()}`;
 
+  if (!hasFinanceData) {
+    return (
+      <div className="product-surface flex flex-col items-center justify-center px-6 py-16 text-center">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-system-fill text-secondary-label">
+          <DollarSign className="h-5 w-5" />
+        </div>
+        <h3 className="text-title-3 font-semibold text-label">
+          No financial records for this period
+        </h3>
+        <p className="mt-2 max-w-sm text-footnote leading-relaxed text-secondary-label">
+          Record income and expenses in Finance to see the monthly breakdown, fund allocation, and
+          record status here.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between bg-primary-500/10 dark:bg-primary-500/10 border border-primary-500/25 dark:border-primary-500/25 rounded-2xl px-4 py-3 text-caption-1">
-        <div className="flex items-center gap-2 text-primary-900 dark:text-primary-200 font-medium">
-          <DollarSign className="w-4 h-4 text-primary-700 dark:text-primary-300" />
-          <span>Executive Financial Intelligence Engine</span>
-        </div>
-        {isBaseline && (
-          <span className="px-2.5 py-1 rounded-full text-caption-1 font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-700/60">
-            📊 Realistic Financial Analytics
-          </span>
-        )}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-footnote text-secondary-label">
+        <span>All amounts in Tanzanian shillings</span>
+        <span className="tabular-nums">{fd.year || new Date().getFullYear()}</span>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
         {[
-          { label: 'Total Income', value: totalIncome, color: 'indigo', icon: DollarSign },
-          { label: 'Total Tithes', value: totalTithes, color: 'violet', icon: HandCoins },
-          { label: 'Mission Fund', value: totalMission, color: 'emerald', icon: TrendingUp },
-          { label: 'Bishop Fund', value: totalBishop, color: 'sky', icon: Wallet },
-          { label: 'Total Expenses', value: totalExpenses, color: 'rose', icon: TrendingDown },
-          { label: 'Usable Funds', value: totalUsable, color: 'amber', icon: BarChart3 }
-        ].map(({ label, value, color, icon: Icon }) => {
-          const theme = COLOR_THEMES[color] || COLOR_THEMES.indigo;
-          return (
-            <div
-              key={label}
-              className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card hover:shadow-card transition-all"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <div className={`w-7 h-7 rounded-lg ${theme.bg} flex items-center justify-center`}>
-                  <Icon className={`w-3.5 h-3.5 ${theme.text}`} />
-                </div>
-                <span className="text-caption-2 font-semibold uppercase text-tertiary-label">
-                  {label}
-                </span>
+          { label: 'Total income', value: totalIncome, icon: DollarSign },
+          { label: 'Total tithes', value: totalTithes, icon: HandCoins },
+          { label: 'Mission fund', value: totalMission, icon: TrendingUp },
+          { label: 'Bishop fund', value: totalBishop, icon: Wallet },
+          { label: 'Total expenses', value: totalExpenses, icon: TrendingDown },
+          { label: 'Usable funds', value: totalUsable, icon: BarChart3 }
+        ].map(({ label, value, icon: Icon }) => (
+          <div
+            key={label}
+            className="rounded-2xl border border-black/[0.06] bg-secondary-system-grouped-background p-4 shadow-card transition-shadow dark:border-white/[0.08]"
+          >
+            <div className="mb-2 flex items-center gap-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-system-fill text-secondary-label">
+                <Icon className="h-3.5 w-3.5" />
               </div>
-              <p className="text-headline font-semibold text-label">TZS {fmtK(value)}</p>
+              <span className="text-caption-2 font-medium text-tertiary-label">{label}</span>
             </div>
-          );
-        })}
+            <p className="text-headline font-semibold text-label tabular-nums">TZS {fmtK(value)}</p>
+          </div>
+        ))}
       </div>
 
       {monthly.length > 0 && (
         <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] shadow-card p-5">
           <h3 className="text-footnote font-semibold text-label mb-4 flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-primary-600" />
-            Monthly Income Breakdown ({fd.year || new Date().getFullYear()})
+            <TrendingUp className="w-4 h-4 text-secondary-label" />
+            Monthly income ({fd.year || new Date().getFullYear()})
           </h3>
           <ResponsiveContainer width="100%" height={280}>
             <AreaChart data={monthly} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
@@ -1283,17 +1216,21 @@ const FinanceTab = ({ data }) => {
                   <stop offset="95%" stopColor="#14a896" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="fTithes" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#94a3b8" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="fUsable" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
                   <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-              <YAxis tickFormatter={(v) => fmtK(v)} tick={{ fontSize: 10 }} width={55} />
+              <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: CHART_TICK }} />
+              <YAxis
+                tickFormatter={(v) => fmtK(v)}
+                tick={{ fontSize: 10, fill: CHART_TICK }}
+                width={55}
+              />
               <Tooltip formatter={(v, name) => [fmt(v), name]} />
               <Legend />
               <Area
@@ -1307,7 +1244,7 @@ const FinanceTab = ({ data }) => {
               <Area
                 type="monotone"
                 dataKey="Tithes"
-                stroke="#8b5cf6"
+                stroke="#94a3b8"
                 fill="url(#fTithes)"
                 strokeWidth={2}
                 dot={{ r: 3 }}
@@ -1330,7 +1267,7 @@ const FinanceTab = ({ data }) => {
           <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] shadow-card p-5 flex flex-col justify-between">
             <h3 className="text-footnote font-semibold text-label mb-3 flex items-center gap-2">
               <TrendingDown className="w-4 h-4 text-rose-500" />
-              Expense Category Breakdown
+              Expenses by category
             </h3>
             <div className="flex flex-col sm:flex-row items-center gap-4 py-2">
               <div className="relative w-44 h-44 shrink-0 flex items-center justify-center">
@@ -1348,16 +1285,18 @@ const FinanceTab = ({ data }) => {
                       label={false}
                     >
                       {expenses.map((_, i) => (
-                        <Cell key={i} fill={C[i % C.length]} strokeWidth={0} />
+                        <Cell
+                          key={i}
+                          fill={EXPENSE_COLORS[i % EXPENSE_COLORS.length]}
+                          strokeWidth={0}
+                        />
                       ))}
                     </Pie>
                     <Tooltip formatter={(v) => fmt(v)} />
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                  <span className="text-caption-2 uppercase font-semibold text-tertiary-label">
-                    Total
-                  </span>
+                  <span className="text-caption-2 font-semibold text-tertiary-label">Total</span>
                   <span className="text-caption-1 font-semibold text-label">
                     TZS {fmtK(expTotalSum)}
                   </span>
@@ -1374,7 +1313,7 @@ const FinanceTab = ({ data }) => {
                       <div className="flex items-center gap-2 min-w-0">
                         <span
                           className="w-2.5 h-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: C[i % C.length] }}
+                          style={{ backgroundColor: EXPENSE_COLORS[i % EXPENSE_COLORS.length] }}
                         />
                         <span className="font-medium text-secondary-label truncate">
                           {e.category}
@@ -1394,69 +1333,71 @@ const FinanceTab = ({ data }) => {
 
         <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] shadow-card p-5 space-y-4">
           <h3 className="text-footnote font-semibold text-label flex items-center gap-2">
-            <DollarSign className="w-4 h-4 text-primary-600" />
-            Fund Allocation Summary
+            <DollarSign className="w-4 h-4 text-secondary-label" />
+            Fund allocation summary
           </h3>
           {[
-            { label: 'Total Income', value: totalIncome, color: 'indigo', pct: 100 },
             {
-              label: 'Tithes Collected',
+              label: 'Total income',
+              value: totalIncome,
+              fill: 'bg-primary-600',
+              pct: 100
+            },
+            {
+              label: 'Tithes collected',
               value: totalTithes,
-              color: 'violet',
+              fill: 'bg-slate-400 dark:bg-slate-500',
               pct: totalIncome ? Math.round((totalTithes / totalIncome) * 100) : 0
             },
             {
-              label: 'Mission Fund (10%)',
+              label: 'Mission fund (10%)',
               value: totalMission,
-              color: 'emerald',
+              fill: 'bg-primary-600/70',
               pct: totalIncome ? Math.round((totalMission / totalIncome) * 100) : 0
             },
             {
-              label: 'Bishop Fund',
+              label: 'Bishop fund',
               value: totalBishop,
-              color: 'sky',
+              fill: 'bg-slate-500',
               pct: totalIncome ? Math.round((totalBishop / totalIncome) * 100) : 0
             },
             {
-              label: 'Church Expenses',
+              label: 'Church expenses',
               value: totalExpenses,
-              color: 'rose',
+              fill: 'bg-rose-500',
               pct: totalIncome ? Math.round((totalExpenses / totalIncome) * 100) : 0
             },
             {
-              label: 'Net Usable',
+              label: 'Net usable',
               value: totalUsable,
-              color: 'amber',
+              fill: 'bg-emerald-500',
               pct: totalIncome ? Math.round((totalUsable / totalIncome) * 100) : 0
             }
-          ].map(({ label, value, color, pct }) => {
-            const theme = COLOR_THEMES[color] || COLOR_THEMES.indigo;
-            return (
-              <div key={label}>
-                <div className="flex justify-between text-caption-1 mb-1">
-                  <span className="text-secondary-label font-medium">{label}</span>
-                  <span className="font-semibold text-label">
-                    TZS {fmtK(value)}{' '}
-                    <span className="text-tertiary-label font-normal">({pct}%)</span>
-                  </span>
-                </div>
-                <div className="h-1.5 rounded-full bg-system-fill overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${theme.fill}`}
-                    style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
-                  />
-                </div>
+          ].map(({ label, value, fill, pct }) => (
+            <div key={label}>
+              <div className="flex justify-between text-caption-1 mb-1">
+                <span className="text-secondary-label font-medium">{label}</span>
+                <span className="font-semibold text-label tabular-nums">
+                  TZS {fmtK(value)}{' '}
+                  <span className="text-tertiary-label font-normal">({pct}%)</span>
+                </span>
               </div>
-            );
-          })}
+              <div className="h-1.5 rounded-full bg-system-fill overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${fill}`}
+                  style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+                />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
       {monthly.length > 0 && (
         <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] shadow-card p-5">
           <h3 className="text-footnote font-semibold text-label mb-4 flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-violet-500" />
-            Mission & Bishop Fund Distribution
+            <BarChart3 className="w-4 h-4 text-secondary-label" />
+            Mission and bishop fund
           </h3>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart
@@ -1464,13 +1405,17 @@ const FinanceTab = ({ data }) => {
               margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
               barCategoryGap="30%"
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-              <YAxis tickFormatter={(v) => fmtK(v)} tick={{ fontSize: 10 }} width={55} />
+              <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: CHART_TICK }} />
+              <YAxis
+                tickFormatter={(v) => fmtK(v)}
+                tick={{ fontSize: 10, fill: CHART_TICK }}
+                width={55}
+              />
               <Tooltip formatter={(v, name) => [fmt(v), name]} />
               <Legend />
-              <Bar dataKey="Mission" fill="#10b981" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="Bishop" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="Mission" fill="#14a896" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="Bishop" fill="#64748b" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -1479,19 +1424,19 @@ const FinanceTab = ({ data }) => {
       {statusBreakdown.length > 0 && (
         <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] shadow-card p-5">
           <h3 className="text-footnote font-semibold text-label mb-4">
-            Record Status Breakdown ({fd.year || new Date().getFullYear()})
+            Record status ({fd.year || new Date().getFullYear()})
           </h3>
           <div className="flex flex-wrap gap-3">
             {statusBreakdown.map((s) => {
               const statusStyles = {
                 draft:
-                  'bg-system-grouped-background/20 border-black/[0.06] dark:border-white/[0.08] text-secondary-label text-secondary-label',
+                  'bg-system-grouped-background/20 border-black/[0.06] dark:border-white/[0.08] text-secondary-label',
                 submitted:
-                  'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-300 text-amber-500',
+                  'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-300',
                 approved:
-                  'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-emerald-500',
+                  'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300',
                 rejected:
-                  'bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-700 text-rose-700 dark:text-rose-300 text-rose-500'
+                  'bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-700 text-rose-700 dark:text-rose-300'
               };
               const style = statusStyles[s.status] || statusStyles.draft;
               return (
@@ -1580,16 +1525,11 @@ const AnalyticsView = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-primary-500/10">
-            <BarChart3 className="h-5 w-5 text-primary-700 dark:text-primary-300" />
-          </div>
-          <div>
-            <h2 className="text-title-2 font-semibold text-label">Executive Analytics</h2>
-            <p className="mt-0.5 text-footnote text-secondary-label">
-              Church intelligence dashboard with charts
-            </p>
-          </div>
+        <div>
+          <h2 className="text-title-2 font-semibold text-label">Analytics</h2>
+          <p className="mt-1 text-footnote text-secondary-label">
+            Attendance, giving, and ministry health across the church.
+          </p>
         </div>
         <select
           value={period}

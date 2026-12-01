@@ -45,7 +45,7 @@ const QuickActionsBar = ({
   return (
     <section className="grid gap-4 xl:grid-cols-2">
       <div className="product-surface flex min-w-0 max-w-full items-center gap-3 p-2 pl-4">
-        <div className="flex shrink-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-secondary-label">
+        <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold  text-secondary-label">
           <Clock className="h-3.5 w-3.5" />
           Service
         </div>

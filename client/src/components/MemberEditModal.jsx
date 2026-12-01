@@ -473,7 +473,7 @@ const MemberEditModal = ({
                         <Sparkles className="w-4 h-4 text-emerald-700 dark:text-system-green" />
                       </div>
                       <div>
-                        <p className="text-caption-1 font-semibold uppercase tracking-[0.06em] text-emerald-700 dark:text-system-green mb-1">
+                        <p className="text-caption-1 font-semibold text-emerald-700 dark:text-system-green mb-1">
                           Auto-Assigned
                         </p>
                         <div className="flex flex-wrap items-center gap-2">
@@ -556,7 +556,7 @@ const MemberEditModal = ({
                 {showOverride && (
                   <div className="card space-y-4 p-4">
                     <div className="flex items-center justify-between flex-wrap gap-2 mb-1">
-                      <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                      <p className="text-caption-2 font-semibold text-tertiary-label">
                         Manual Override
                       </p>
                       {autoSuggestion && (
@@ -914,7 +914,7 @@ const MemberEditModal = ({
                       key={service.id}
                       type="button"
                       onClick={() => handleToggleOptOut(service.id)}
-                      className={`px-2.5 py-1 rounded-full text-caption-2 font-semibold uppercase tracking-[0.06em] transition-colors ${
+                      className={`px-2.5 py-1 rounded-full text-caption-2 font-semibold transition-colors ${
                         isOptedOut
                           ? 'bg-system-red/15 text-rose-700 dark:text-system-red'
                           : 'bg-system-green/15 text-emerald-700 opacity-50 hover:opacity-100 dark:text-system-green'
@@ -953,7 +953,7 @@ const MemberEditModal = ({
                           className="rounded-lg bg-system-grouped-background/70 p-2 text-caption-1 dark:bg-white/[0.03]"
                         >
                           <div className="flex justify-between font-semibold mb-1">
-                            <span className="uppercase text-primary-700 dark:text-primary-300">
+                            <span className=" text-primary-700 dark:text-primary-300">
                               {entry.action}
                             </span>
                             <span className="text-tertiary-label">

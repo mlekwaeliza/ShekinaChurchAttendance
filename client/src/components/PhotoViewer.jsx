@@ -46,7 +46,7 @@ const PhotoViewer = ({ src, alt = 'Photo', onClose }) => {
             e.stopPropagation();
             handleDownload();
           }}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white text-xs font-semibold border border-white/20 transition-all"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white text-xs font-semibold border border-white/20 transition-colors"
           title="Download photo"
         >
           <Download className="w-4 h-4" />
@@ -54,7 +54,7 @@ const PhotoViewer = ({ src, alt = 'Photo', onClose }) => {
         </button>
         <button
           onClick={onClose}
-          className="h-10 w-10 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white border border-white/20 transition-all"
+          className="h-10 w-10 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white border border-white/20 transition-colors"
           title="Close (Esc)"
         >
           <X className="w-5 h-5" />

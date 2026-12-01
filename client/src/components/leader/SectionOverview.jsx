@@ -106,9 +106,7 @@ const SectionOverview = ({
           </div>
           <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2 rounded-xl border border-black/[0.06] bg-secondary-system-grouped-background p-1.5 shadow-card dark:border-white/[0.08]">
-              <span className="px-2 text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-                Date
-              </span>
+              <span className="px-2 text-caption-2 font-semibold text-tertiary-label">Date</span>
               <input
                 type="date"
                 value={selectedDate}

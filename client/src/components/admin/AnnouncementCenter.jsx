@@ -95,7 +95,7 @@ const AnnouncementCenter = ({ sections = [], leaders = [], showMessage }) => {
         <section className="rounded-2xl border border-black/[0.06] bg-secondary-system-grouped-background p-5 shadow-card dark:border-white/[0.08]">
           <div className="grid grid-cols-1 gap-4">
             <div>
-              <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                 Title
               </label>
               <input
@@ -107,7 +107,7 @@ const AnnouncementCenter = ({ sections = [], leaders = [], showMessage }) => {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                 Message
               </label>
               <textarea
@@ -120,7 +120,7 @@ const AnnouncementCenter = ({ sections = [], leaders = [], showMessage }) => {
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
-                <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                   Audience
                 </label>
                 <select
@@ -136,7 +136,7 @@ const AnnouncementCenter = ({ sections = [], leaders = [], showMessage }) => {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                   Priority
                 </label>
                 <select
@@ -150,7 +150,7 @@ const AnnouncementCenter = ({ sections = [], leaders = [], showMessage }) => {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                   Schedule
                 </label>
                 <input

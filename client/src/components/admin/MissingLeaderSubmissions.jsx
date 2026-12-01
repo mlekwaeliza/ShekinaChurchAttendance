@@ -165,7 +165,7 @@ const MissingLeaderSubmissions = ({ leaders = [], sections = [], onViewLeader })
       ) : filteredRows.length ? (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-footnote">
-            <thead className="bg-system-fill text-caption-1 uppercase tracking-[0.06em] text-secondary-label dark:bg-white/[0.03] dark:text-tertiary-label">
+            <thead className="bg-system-fill text-caption-1 text-secondary-label dark:bg-white/[0.03] dark:text-tertiary-label">
               <tr>
                 <th className="px-5 py-3">Leader</th>
                 <th className="px-5 py-3">Section</th>

@@ -126,14 +126,10 @@ const Login = () => {
     <main className="app-canvas min-h-screen p-3 sm:p-5 lg:p-6">
       <div className="mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-[88rem] overflow-hidden rounded-[1.5rem] border border-black/[0.06] bg-secondary-system-grouped-background shadow-[0_24px_70px_rgba(10,22,40,0.12)] sm:min-h-[calc(100vh-2.5rem)] lg:grid-cols-[1.05fr_0.95fr] dark:border-white/[0.08]">
         <section className="relative hidden overflow-hidden bg-[#0a1628] px-12 py-10 text-white lg:flex lg:flex-col xl:px-16 xl:py-12">
-          <div className="pointer-events-none absolute -right-32 -top-32 h-[30rem] w-[30rem] rounded-full bg-primary-500/[0.14] blur-3xl" />
-
           <BrandMark inverse className="relative z-10" />
 
           <div className="relative z-10 my-auto max-w-lg py-12">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-primary-300">
-              Church operations
-            </p>
+            <p className="text-[11px] font-semibold  text-primary-300">Church operations</p>
             <h1 className="mt-4 font-display text-[2.75rem] font-semibold leading-[1.06] tracking-[-0.03em]">
               Care for people.
               <span className="mt-1 block text-primary-300">See the whole church.</span>
@@ -169,12 +165,7 @@ const Login = () => {
             <BrandMark className="mb-10 lg:hidden" />
 
             <div className="mb-8">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary-label">
-                Secure staff portal
-              </p>
-              <h1 className="mt-2 text-large-title font-semibold text-label">
-                {t('auth.welcomeBack')}
-              </h1>
+              <h1 className="text-large-title font-semibold text-label">{t('auth.welcomeBack')}</h1>
               <p className="mt-2 text-subheadline leading-6 text-secondary-label">
                 {t('auth.enterCredentials')}
               </p>
@@ -223,14 +214,13 @@ const Login = () => {
               </div>
 
               <div>
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-2">
                   <label
                     className="text-footnote font-semibold text-secondary-label"
                     htmlFor="password"
                   >
                     {t('auth.password')}
                   </label>
-                  <span className="text-[11px] text-secondary-label">Case sensitive</span>
                 </div>
                 <div className="relative">
                   <input

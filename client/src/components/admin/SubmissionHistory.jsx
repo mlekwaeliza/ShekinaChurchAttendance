@@ -70,14 +70,14 @@ const SubmittedRow = ({ log }) => (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
         {/* Avatar */}
-        <div className="w-9 h-9 rounded-lg bg-primary-500/[0.12] flex items-center justify-center text-primary-700 dark:text-primary-300 text-sm font-bold shrink-0">
+        <div className="w-9 h-9 rounded-lg bg-primary-500/[0.12] flex items-center justify-center text-primary-700 dark:text-primary-300 text-sm font-semibold shrink-0">
           {log.leader_name?.charAt(0)}
         </div>
         <div>
           <div className="flex items-center gap-2">
             <p className="font-semibold text-sm text-label">{log.leader_name}</p>
             <span
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide ${serviceBadgeTint(
+              className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold  ${serviceBadgeTint(
                 log.service_name
               )}`}
             >
@@ -120,13 +120,13 @@ const PendingRow = ({ leader, reminder, onWhatsApp, onMarkAttendance }) => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           {/* Avatar */}
-          <div className="w-9 h-9 rounded-lg bg-system-orange/15 flex items-center justify-center text-amber-700 dark:text-system-orange text-sm font-bold shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-system-orange/15 flex items-center justify-center text-amber-700 dark:text-system-orange text-sm font-semibold shrink-0">
             {leader.full_name?.charAt(0)}
           </div>
           <div>
             <div className="flex items-center gap-2">
               <p className="font-semibold text-sm text-label">{leader.full_name}</p>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-system-orange/15 text-amber-700 dark:text-system-orange">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold  bg-system-orange/15 text-amber-700 dark:text-system-orange">
                 Pending
               </span>
             </div>
@@ -147,7 +147,7 @@ const PendingRow = ({ leader, reminder, onWhatsApp, onMarkAttendance }) => {
           {reminder && (
             <span
               title={remindedTitle}
-              className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-system-green/15 text-emerald-700 dark:text-system-green text-[10px] font-semibold uppercase tracking-wide"
+              className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-system-green/15 text-emerald-700 dark:text-system-green text-[11px] font-semibold "
             >
               <Check className="h-3 w-3" />
               Reminded
@@ -176,7 +176,7 @@ const PendingRow = ({ leader, reminder, onWhatsApp, onMarkAttendance }) => {
               )}
             </>
           ) : (
-            <span className="text-caption-1 text-tertiary-label italic">No phone on file</span>
+            <span className="text-caption-1 text-tertiary-label">No phone on file</span>
           )}
         </div>
       </div>
@@ -356,7 +356,7 @@ const DateSubmissionDetails = ({ logs, allLeaders, allSections, onMarkAttendance
           return (
             <section key={section.sectionName} className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-caption-1 font-semibold uppercase tracking-[0.06em] text-primary-700 dark:text-primary-300">
+                <h4 className="text-caption-1 font-semibold text-primary-700 dark:text-primary-300">
                   {section.sectionName}
                   {section.headLeaders.length > 0 && ` (${section.headLeaders.join(', ')})`}
                 </h4>
@@ -380,7 +380,7 @@ const DateSubmissionDetails = ({ logs, allLeaders, allSections, onMarkAttendance
                     .map((service) => (
                       <div key={service.serviceName} className="space-y-2">
                         {dayServices.length > 1 && (
-                          <h5 className="text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                          <h5 className="text-caption-1 font-semibold text-tertiary-label">
                             {service.serviceName}
                           </h5>
                         )}
@@ -390,19 +390,19 @@ const DateSubmissionDetails = ({ logs, allLeaders, allSections, onMarkAttendance
                       </div>
                     ))
                 ) : (
-                  <div className="text-caption-1 text-tertiary-label italic py-1">
+                  <div className="text-caption-1 text-tertiary-label py-1">
                     No submissions from this section
                   </div>
                 )
               ) : section.leaderCount === 0 ? (
-                <div className="text-caption-1 text-tertiary-label italic py-1">
+                <div className="text-caption-1 text-tertiary-label py-1">
                   No leaders assigned to this section
                 </div>
               ) : (
                 section.services.map((service) => (
                   <div key={service.serviceName} className="space-y-2">
                     {dayServices.length > 1 && (
-                      <h5 className="text-caption-1 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
+                      <h5 className="text-caption-1 font-semibold text-tertiary-label">
                         {service.serviceName}
                       </h5>
                     )}
@@ -424,7 +424,7 @@ const DateSubmissionDetails = ({ logs, allLeaders, allSections, onMarkAttendance
                         ))}
                       </div>
                     ) : (
-                      <div className="text-caption-1 text-tertiary-label italic py-2">
+                      <div className="text-caption-1 text-tertiary-label py-2">
                         All leaders in this section have submitted for this service!
                       </div>
                     )}

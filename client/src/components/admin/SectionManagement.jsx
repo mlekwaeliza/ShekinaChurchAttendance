@@ -216,7 +216,7 @@ const SectionManagement = ({
                     <div className={`rounded-xl ${tint.well} p-3`}>
                       <div className="flex items-center gap-2 mb-1">
                         <Users className={`h-3.5 w-3.5 ${tint.text}`} />
-                        <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                        <span className="text-caption-2 font-semibold text-secondary-label">
                           Members
                         </span>
                       </div>
@@ -225,7 +225,7 @@ const SectionManagement = ({
                     <div className={`rounded-xl ${tint.well} p-3`}>
                       <div className="flex items-center gap-2 mb-1">
                         <UserCog className={`h-3.5 w-3.5 ${tint.text}`} />
-                        <span className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+                        <span className="text-caption-2 font-semibold text-secondary-label">
                           Leaders
                         </span>
                       </div>

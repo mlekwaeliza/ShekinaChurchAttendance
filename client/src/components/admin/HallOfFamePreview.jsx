@@ -61,7 +61,7 @@ const HallOfFamePreview = ({ topMembers = [], onViewAll }) => {
                     className={`relative flex h-10 w-10 items-center justify-center rounded-[10px] ${badge.bg}`}
                   >
                     <badge.icon className="h-5 w-5" />
-                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-secondary-system-grouped-background text-[10px] font-semibold text-label ring-2 ring-system-grouped-background dark:bg-secondary-system-grouped-background">
+                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-secondary-system-grouped-background text-[11px] font-semibold text-label ring-2 ring-system-grouped-background dark:bg-secondary-system-grouped-background">
                       {idx + 1}
                     </span>
                   </div>

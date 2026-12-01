@@ -874,7 +874,7 @@ router.get('/attendance/leader-members/:leaderId', async (req, res) => {
     if (!leader) return res.status(404).json({ error: 'Leader not found' });
 
     const members = await all(
-      `SELECT m.id AS member_id, m.full_name, m.membership_id,
+      `SELECT m.id AS member_id, m.full_name, m.membership_id, m.phone, m.secondary_phone,
               a.id AS attendance_id, a.status, a.submitted_at
        FROM members m
        LEFT JOIN attendance a ON a.member_id = m.id AND a.date = ? AND a.service_type_id = ?

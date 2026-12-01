@@ -702,7 +702,7 @@ const useLeaderData = () => {
           records
         });
         setEditMode(false);
-        showMessage('Attendance edited successfully!');
+        showMessage('Attendance updated');
         return true;
       } catch (error) {
         setEditError(error.response?.data?.error || error.message);
@@ -764,7 +764,7 @@ const useLeaderData = () => {
         );
         setSubmitted(true);
         removeDraft(getDraftKey(attendanceLeaderId, selectedServiceId, selectedDate));
-        showMessage('Attendance submitted successfully!');
+        showMessage('Attendance submitted');
         return true;
       }
 
@@ -809,7 +809,7 @@ const useLeaderData = () => {
       removeDraft(draftKey);
       loadHistory();
       loadMissedSubmissions();
-      showMessage('Attendance submitted successfully!');
+      showMessage('Attendance submitted');
       return true;
     } catch (error) {
       const errorMessage = error.response?.data?.error || error.message;

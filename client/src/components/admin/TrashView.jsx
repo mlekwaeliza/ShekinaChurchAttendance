@@ -25,9 +25,7 @@ const StatCard = ({ label, value, icon: Icon, color }) => (
       <Icon className="w-3.5 h-3.5" />
     </div>
     <p className="text-lg font-semibold text-label">{value}</p>
-    <p className="text-caption-2 font-semibold uppercase tracking-[0.06em] text-tertiary-label">
-      {label}
-    </p>
+    <p className="text-caption-2 font-semibold text-tertiary-label">{label}</p>
   </div>
 );
 

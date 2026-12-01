@@ -98,7 +98,7 @@ const HCAddMemberModal = ({
           )}
 
           <div>
-            <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+            <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
               Home Cell <span className="text-rose-500">*</span>
             </label>
             <select
@@ -117,7 +117,7 @@ const HCAddMemberModal = ({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+            <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
               Church Member ID{' '}
               <span className="text-tertiary-label">(optional — auto-fills details)</span>
             </label>
@@ -142,7 +142,7 @@ const HCAddMemberModal = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="col-span-2">
-              <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                 Full Name <span className="text-rose-500">*</span>
               </label>
               <input
@@ -158,7 +158,7 @@ const HCAddMemberModal = ({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                 Phone
               </label>
               <input
@@ -169,7 +169,7 @@ const HCAddMemberModal = ({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                 Email
               </label>
               <input
@@ -181,7 +181,7 @@ const HCAddMemberModal = ({
               />
             </div>
             <div className="col-span-2">
-              <label className="mb-1.5 block text-caption-1 font-semibold uppercase tracking-[0.06em] text-secondary-label">
+              <label className="mb-1.5 block text-caption-1 font-semibold text-secondary-label">
                 Address
               </label>
               <input
