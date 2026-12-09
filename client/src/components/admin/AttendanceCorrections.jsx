@@ -929,9 +929,12 @@ const AttendanceCorrections = ({ showMessage }) => {
       ? requestedDate
       : formatLocalDate(new Date());
   });
+  const mlsServiceSelectionWasManualRef = useRef(false);
   const [mlsServiceId, setMlsServiceId] = useState(() => {
     const requestedServiceId = Number(searchParams.get('service_id'));
-    return Number.isInteger(requestedServiceId) && requestedServiceId > 0 ? requestedServiceId : 1;
+    return Number.isInteger(requestedServiceId) && requestedServiceId > 0
+      ? requestedServiceId
+      : null;
   });
   const [requestedLeaderId, setRequestedLeaderId] = useState(() => {
     const leaderId = Number(searchParams.get('leader_id'));
@@ -949,13 +952,49 @@ const AttendanceCorrections = ({ showMessage }) => {
     adminAPI
       .getServiceTypes()
       .then((res) => {
-        if (!cancelled && Array.isArray(res.data)) setMlsServices(res.data);
+        if (cancelled || !Array.isArray(res.data)) return;
+        setMlsServices(res.data);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!mlsServices.length || mlsServiceSelectionWasManualRef.current) return;
+    const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const dateWeekday = weekdays[new Date(`${mlsDate}T12:00:00`).getDay()];
+    const selectedService = mlsServices.find(
+      (service) => Number(service.id) === Number(mlsServiceId)
+    );
+    const mainService = mlsServices.find(
+      (service) =>
+        String(service.name || '')
+          .trim()
+          .toLowerCase() === 'main service'
+    );
+    const scheduledService = mlsServices.find(
+      (service) =>
+        String(service.default_day || '')
+          .trim()
+          .toLowerCase() === dateWeekday
+    );
+    const selectedServiceMatchesDate =
+      selectedService &&
+      (String(selectedService.name || '')
+        .trim()
+        .toLowerCase() === 'main service' ||
+        String(selectedService.default_day || '')
+          .trim()
+          .toLowerCase() === dateWeekday);
+    if (!selectedServiceMatchesDate) {
+      const defaultService = scheduledService || mainService || mlsServices[0];
+      if (defaultService && Number(defaultService.id) !== Number(mlsServiceId)) {
+        setMlsServiceId(Number(defaultService.id));
+      }
+    }
+  }, [mlsServices, mlsDate, mlsServiceId]);
 
   // ── Tab 1: Edit Attendance (server-driven pagination) ──
   const filtersRef = useRef(filters);
@@ -1762,7 +1801,10 @@ const AttendanceCorrections = ({ showMessage }) => {
                     <BarChart3 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary-label" />
                     <select
                       value={mlsServiceId}
-                      onChange={(e) => setMlsServiceId(Number(e.target.value))}
+                      onChange={(e) => {
+                        mlsServiceSelectionWasManualRef.current = true;
+                        setMlsServiceId(Number(e.target.value));
+                      }}
                       className="input h-10 w-full rounded-lg pl-9 text-footnote"
                     >
                       {(mlsServices.length > 0

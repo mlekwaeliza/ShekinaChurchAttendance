@@ -2934,6 +2934,77 @@ async function transaction(callback) {
   });
 }
 
+// Earlier versions defaulted Main Service attendance to service ID 1. On
+// databases whose service types were seeded in a different order, the admin
+// Missing Leader Submission form could save Sunday corrections under ID 1
+// even though Main Service has another ID. Reclassify only those completed,
+// admin-entered Sunday submissions whose legacy attendance label says main.
+async function migrateLegacyAdminMainServiceSubmissions() {
+  const mainService = await get(
+    `SELECT id FROM service_types WHERE LOWER(TRIM(name)) = 'main service' LIMIT 1`
+  );
+  const mainServiceId = Number(mainService?.id);
+  if (!mainServiceId || mainServiceId === 1) return 0;
+
+  const legacySubmissions = await all(
+    `SELECT DISTINCT sl.id AS submission_id, sl.leader_id, sl.date
+     FROM submission_log sl
+     JOIN members m ON m.leader_id = sl.leader_id
+     JOIN attendance a ON a.member_id = m.id AND a.date = sl.date
+       AND a.service_type_id = sl.service_id
+     JOIN users submitter ON submitter.id = a.submitted_by
+     WHERE sl.service_id = 1
+       AND LOWER(TRIM(a.service_type)) IN ('main', 'morning', 'evening')
+       AND LOWER(TRIM(submitter.role)) = 'admin'`
+  );
+  const sundaySubmissions = legacySubmissions.filter((submission) => {
+    const day = String(submission.date || '').slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(day) && new Date(`${day}T00:00:00Z`).getUTCDay() === 0;
+  });
+  if (!sundaySubmissions.length) return 0;
+
+  let migratedAttendance = 0;
+  await transaction(async (tx) => {
+    for (const submission of sundaySubmissions) {
+      const rows = await tx.all(
+        `SELECT a.id, a.member_id
+         FROM attendance a
+         JOIN members m ON m.id = a.member_id AND m.leader_id = ?
+         WHERE a.date = ? AND a.service_type_id = 1
+           AND LOWER(TRIM(a.service_type)) IN ('main', 'morning', 'evening')`,
+        [submission.leader_id, submission.date]
+      );
+
+      for (const row of rows) {
+        const canonicalRow = await tx.get(
+          'SELECT id FROM attendance WHERE member_id = ? AND date = ? AND service_type_id = ?',
+          [row.member_id, submission.date, mainServiceId]
+        );
+        if (!canonicalRow) {
+          await tx.run('UPDATE attendance SET service_type_id = ? WHERE id = ?', [
+            mainServiceId,
+            row.id
+          ]);
+          migratedAttendance += 1;
+        }
+      }
+
+      const canonicalSubmission = await tx.get(
+        'SELECT id FROM submission_log WHERE leader_id = ? AND date = ? AND service_id = ?',
+        [submission.leader_id, submission.date, mainServiceId]
+      );
+      if (!canonicalSubmission) {
+        await tx.run('UPDATE submission_log SET service_id = ? WHERE id = ?', [
+          mainServiceId,
+          submission.submission_id
+        ]);
+      }
+    }
+  });
+
+  return migratedAttendance;
+}
+
 module.exports = {
   db,
   queries,
@@ -3209,6 +3280,7 @@ module.exports = {
   ensureHomeCellSchema,
   ensureEvangelismSchema,
   ensureAttendanceRemindersSchema,
+  migrateLegacyAdminMainServiceSubmissions,
   createChildrensMinistryTables,
   migrateUsersRoleConstraint,
   linkUsersToMembers

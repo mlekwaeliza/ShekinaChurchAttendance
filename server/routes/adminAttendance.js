@@ -20,6 +20,19 @@ router.use(requireRole(['admin']));
 const VALID_STATUSES = new Set(['present', 'absent', 'excused']);
 const REASON_MAX_LENGTH = 500;
 
+async function resolveAttendanceServiceId(requestedServiceId) {
+  const parsedServiceId = Number(requestedServiceId);
+  if (Number.isInteger(parsedServiceId) && parsedServiceId > 0) return parsedServiceId;
+  const mainService = await get(
+    `SELECT id FROM service_types WHERE LOWER(TRIM(name)) = 'main service' LIMIT 1`
+  );
+  if (mainService?.id) return Number(mainService.id);
+  const sundayService = await get(
+    `SELECT id FROM service_types WHERE LOWER(TRIM(default_day)) = 'sunday' LIMIT 1`
+  );
+  return Number(sundayService?.id) || 1;
+}
+
 // GET all attendance with filters
 router.get('/attendance', async (req, res) => {
   try {
@@ -666,7 +679,8 @@ router.get('/leader-dashboard/:id', async (req, res) => {
 // POST bulk attendance (Admin bulk substitute)
 router.post('/attendance', async (req, res) => {
   try {
-    const { date, attendance, leader_id, section_id, service_id = 1 } = req.body;
+    const { date, attendance, leader_id, section_id, service_id: requestedServiceId } = req.body;
+    const serviceId = await resolveAttendanceServiceId(requestedServiceId);
 
     if (!date || !Array.isArray(attendance) || attendance.length === 0 || !leader_id || !section_id) {
       return res.status(400).json({ error: 'Date, leader_id, section_id, and attendance array required' });
@@ -689,7 +703,7 @@ router.post('/attendance', async (req, res) => {
       }
     }
 
-    const existingSubmission = await queries.checkSubmissionExists(leaderId, date, service_id);
+    const existingSubmission = await queries.checkSubmissionExists(leaderId, date, serviceId);
     if (existingSubmission) {
       return res.status(400).json({ error: 'Attendance already submitted for this leader on this date' });
     }
@@ -702,7 +716,7 @@ router.post('/attendance', async (req, res) => {
       }
     }
 
-    const serviceTypeRow = await get('SELECT points_config FROM service_types WHERE id = ?', [service_id]);
+    const serviceTypeRow = await get('SELECT points_config FROM service_types WHERE id = ?', [serviceId]);
     const pointsConfig = serviceTypeRow?.points_config
       ? (typeof serviceTypeRow.points_config === 'string' ? JSON.parse(serviceTypeRow.points_config) : serviceTypeRow.points_config)
       : { present: 1, excused: 1 };
@@ -711,7 +725,7 @@ router.post('/attendance', async (req, res) => {
       for (const record of attendance) {
         await tx.run(
           upsertAttendanceSql({ includeServiceType: true }),
-          [record.member_id, date, record.status, service_id, req.session.userId]
+          [record.member_id, date, record.status, serviceId, req.session.userId]
         );
         if (record.status === 'present' && pointsConfig.present > 0) {
           await tx.run('UPDATE members SET hall_of_fame_points = hall_of_fame_points + ? WHERE id = ?', [pointsConfig.present, record.member_id]);
@@ -721,7 +735,7 @@ router.post('/attendance', async (req, res) => {
       }
       await tx.run(
         'INSERT INTO submission_log (leader_id, section_id, date, service_id) VALUES (?, ?, ?, ?)',
-        [leaderId, sectionId, date, service_id]
+        [leaderId, sectionId, date, serviceId]
       );
     });
 
@@ -736,10 +750,11 @@ router.post('/attendance', async (req, res) => {
 // Returns each section leader with expected vs recorded member counts and a computed status.
 router.get('/attendance/missing-submissions', async (req, res) => {
   try {
-    const { date, service_id = 1 } = req.query;
+    const { date, service_id: requestedServiceId } = req.query;
     if (!date) return res.status(400).json({ error: 'Date query parameter required' });
+    const serviceId = await resolveAttendanceServiceId(requestedServiceId);
 
-    const serviceType = await get('SELECT id, name FROM service_types WHERE id = ?', [Number(service_id)]);
+    const serviceType = await get('SELECT id, name FROM service_types WHERE id = ?', [serviceId]);
     const serviceName = serviceType?.name || 'Main';
 
     // P1-fix: single GROUP BY query replaces 3N round-trips (was 3 queries per leader)
@@ -763,7 +778,7 @@ router.get('/attendance/missing-submissions', async (req, res) => {
       GROUP BY l.id, u.full_name, s.id, s.name, sl.created_at
       ORDER BY s.name, u.full_name
       `,
-      [date, Number(service_id), date, Number(service_id)]
+      [date, serviceId, date, serviceId]
     );
 
     const result = resultRows.map((row) => {
@@ -780,7 +795,7 @@ router.get('/attendance/missing-submissions', async (req, res) => {
         leader_name: row.leader_name,
         section_id: row.section_id,
         section_name: row.section_name,
-        service_id: Number(service_id),
+        service_id: serviceId,
         service_name: serviceName,
         expected_members: expected,
         recorded_members: recorded,
@@ -864,8 +879,9 @@ router.get('/attendance/leader-members/:leaderId', async (req, res) => {
     if (!Number.isInteger(leaderId) || leaderId <= 0) {
       return res.status(400).json({ error: 'Invalid leader id' });
     }
-    const { date, service_id = 1 } = req.query;
+    const { date, service_id: requestedServiceId } = req.query;
     if (!date) return res.status(400).json({ error: 'Date query parameter required' });
+    const serviceId = await resolveAttendanceServiceId(requestedServiceId);
 
     const leader = await get(
       'SELECT l.id, u.full_name AS leader_name, s.name AS section_name FROM leaders l JOIN users u ON l.user_id = u.id JOIN sections s ON l.section_id = s.id WHERE l.id = ?',
@@ -880,18 +896,18 @@ router.get('/attendance/leader-members/:leaderId', async (req, res) => {
        LEFT JOIN attendance a ON a.member_id = m.id AND a.date = ? AND a.service_type_id = ?
        WHERE m.leader_id = ? AND m.is_active = 1
        ORDER BY m.full_name`,
-      [date, Number(service_id), leaderId]
+      [date, serviceId, leaderId]
     );
 
     const submittedRow = await get(
       'SELECT created_at FROM submission_log WHERE leader_id = ? AND date = ? AND service_id = ?',
-      [leaderId, date, Number(service_id)]
+      [leaderId, date, serviceId]
     );
 
     res.json({
       leader: { id: leaderId, name: leader.leader_name, section_name: leader.section_name },
       date,
-      service_id: Number(service_id),
+      service_id: serviceId,
       members,
       previously_submitted: !!submittedRow,
       submitted_at: submittedRow?.created_at || null,
@@ -906,7 +922,8 @@ router.get('/attendance/leader-members/:leaderId', async (req, res) => {
 // Handles both create (upsert) and update, with full audit logging.
 router.post('/attendance/bulk-correct', async (req, res) => {
   try {
-    const { date, service_id = 1, leader_id, reason, records } = req.body;
+    const { date, service_id: requestedServiceId, leader_id, reason, records } = req.body;
+    const serviceId = await resolveAttendanceServiceId(requestedServiceId);
 
     if (!date || !leader_id || !Array.isArray(records) || records.length === 0) {
       return res.status(400).json({ error: 'date, leader_id, and records array required' });
@@ -929,7 +946,7 @@ router.post('/attendance/bulk-correct', async (req, res) => {
 
     const existingSubmission = await get(
       'SELECT id, created_at FROM submission_log WHERE leader_id = ? AND date = ? AND service_id = ?',
-      [Number(leader_id), date, Number(service_id)]
+      [Number(leader_id), date, serviceId]
     );
 
     const ipAddress = req.ip || req.connection?.remoteAddress || req.socket?.remoteAddress || null;
@@ -939,7 +956,7 @@ router.post('/attendance/bulk-correct', async (req, res) => {
       for (const record of records) {
         const existing = await tx.get(
           'SELECT id, status FROM attendance WHERE member_id = ? AND date = ? AND service_type_id = ?',
-          [record.member_id, date, Number(service_id)]
+          [record.member_id, date, serviceId]
         );
 
         if (existing) {
@@ -965,7 +982,7 @@ router.post('/attendance/bulk-correct', async (req, res) => {
         } else {
           const insertResult = await tx.run(
             'INSERT INTO attendance (member_id, date, status, submitted_by, service_type_id) VALUES (?, ?, ?, ?, ?)',
-            [record.member_id, date, record.status, req.session.userId, Number(service_id)]
+            [record.member_id, date, record.status, req.session.userId, serviceId]
           );
           queries.logAttendanceCorrection({
             userId: req.session.userId,
@@ -986,7 +1003,7 @@ router.post('/attendance/bulk-correct', async (req, res) => {
       if (!existingSubmission) {
         await tx.run(
           'INSERT INTO submission_log (leader_id, section_id, date, service_id) VALUES (?, ?, ?, ?)',
-          [Number(leader_id), leader.section_id, date, Number(service_id)]
+          [Number(leader_id), leader.section_id, date, serviceId]
         );
       }
     });

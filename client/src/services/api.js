@@ -175,11 +175,15 @@ export const adminAPI = {
   getSectionDashboard: (id) => api.get(`/admin/section-dashboard/${id}`),
   submitAttendance: (date, attendance, leader_id, section_id) =>
     api.post('/admin/attendance', { date, attendance, leader_id, section_id }),
-  getMissingSubmissions: (date, service_id = 1) =>
-    api.get('/admin/attendance/missing-submissions', { params: { date, service_id } }),
+  getMissingSubmissions: (date, service_id) =>
+    api.get('/admin/attendance/missing-submissions', {
+      params: { date, ...(service_id ? { service_id } : {}) }
+    }),
   getLeadersMissingSubmissions: () => api.get('/admin/leaders/missing-submissions'),
-  getLeaderMembers: (leaderId, date, service_id = 1) =>
-    api.get(`/admin/attendance/leader-members/${leaderId}`, { params: { date, service_id } }),
+  getLeaderMembers: (leaderId, date, service_id) =>
+    api.get(`/admin/attendance/leader-members/${leaderId}`, {
+      params: { date, ...(service_id ? { service_id } : {}) }
+    }),
   bulkCorrectAttendance: (data) => api.post('/admin/attendance/bulk-correct', data),
   getTopMembers: (year, week) => api.get('/admin/rewards/top-members', { params: { year, week } }),
   getTopLeaders: (year, week) => api.get('/admin/rewards/top-leaders', { params: { year, week } }),

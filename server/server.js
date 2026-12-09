@@ -83,6 +83,7 @@ const {
   ensureHomeCellSchema,
   ensureEvangelismSchema,
   ensureAttendanceRemindersSchema,
+  migrateLegacyAdminMainServiceSubmissions,
   createChildrensMinistryTables,
   migrateUsersRoleConstraint,
   linkUsersToMembers
@@ -1223,6 +1224,12 @@ async function startServer() {
     await createChildrensMinistryTables();
     await migrateUsersRoleConstraint();
     await linkUsersToMembers();
+    const repairedAdminMainRows = await migrateLegacyAdminMainServiceSubmissions();
+    if (repairedAdminMainRows > 0) {
+      console.log(
+        `Reclassified ${repairedAdminMainRows} legacy admin attendance record(s) to Main Service`
+      );
+    }
     await require('./performanceEngine').ensurePerformanceSchema();
     console.log('Performance & Recognition Center schema ready');
 
