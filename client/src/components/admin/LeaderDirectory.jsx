@@ -14,12 +14,14 @@ import {
   ChevronDown,
   ChevronUp,
   Layers,
-  MessageCircle
+  MessageCircle,
+  MessageSquare
 } from 'lucide-react';
-import { openWhatsAppChat, toWhatsAppNumber } from '../../utils/phone';
+import { openSmsMessage, openWhatsAppChat, toWhatsAppNumber } from '../../utils/phone';
 import MissingLeaderSubmissions from './MissingLeaderSubmissions';
 
-// Opens WhatsApp with a short greeting — the admin edits it before sending.
+// Opens WhatsApp or the SMS app with a short greeting — the admin edits it
+// before sending.
 const buildWhatsAppGreeting = (fullName) => {
   const firstName =
     String(fullName || '')
@@ -438,20 +440,36 @@ const LeaderDirectory = ({
                                     <span className="truncate">{leader.phone}</span>
                                   </div>
                                   {toWhatsAppNumber(leader.phone) && (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        openWhatsAppChat(
-                                          leader.phone,
-                                          buildWhatsAppGreeting(leader.full_name)
-                                        )
-                                      }
-                                      className="flex shrink-0 items-center gap-1 rounded-lg bg-system-green/15 px-2 py-1 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-system-green/25 dark:text-system-green"
-                                      title="Chat on WhatsApp"
-                                    >
-                                      <MessageCircle className="w-3 h-3" />
-                                      WhatsApp
-                                    </button>
+                                    <div className="flex shrink-0 items-center gap-1">
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          openWhatsAppChat(
+                                            leader.phone,
+                                            buildWhatsAppGreeting(leader.full_name)
+                                          )
+                                        }
+                                        className="flex items-center gap-1 rounded-lg bg-system-green/15 px-2 py-1 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-system-green/25 dark:text-system-green"
+                                        title="Chat on WhatsApp"
+                                      >
+                                        <MessageCircle className="w-3 h-3" />
+                                        WhatsApp
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          openSmsMessage(
+                                            leader.phone,
+                                            buildWhatsAppGreeting(leader.full_name)
+                                          )
+                                        }
+                                        className="flex items-center gap-1 rounded-lg bg-system-blue/15 px-2 py-1 text-[11px] font-semibold text-blue-700 transition-colors hover:bg-system-blue/25 dark:text-system-blue"
+                                        title="Send text message"
+                                      >
+                                        <MessageSquare className="w-3 h-3" />
+                                        Text
+                                      </button>
+                                    </div>
                                   )}
                                 </div>
                               )}

@@ -137,3 +137,29 @@ export function openWhatsAppChat(phone, message) {
   window.open(`https://wa.me/${number}${query}`, '_blank', 'noopener');
   return true;
 }
+
+/**
+ * Convert a stored phone number into an sms: link target: E.164 with a
+ * leading plus. Normalization matches toWhatsAppNumber, so a number that can
+ * open WhatsApp can also receive a text. Returns '' for unusable values.
+ */
+export function toSmsNumber(value) {
+  const digits = toWhatsAppNumber(value);
+  return digits ? `+${digits}` : '';
+}
+
+/**
+ * Open the phone's messaging app with the recipient and an optional
+ * prefilled body. The user still has to press send. Returns false when the
+ * number is missing or too short to be valid.
+ */
+export function openSmsMessage(phone, message) {
+  const number = toSmsNumber(phone);
+  if (!number) return false;
+  const body = message ? `?body=${encodeURIComponent(message)}` : '';
+  const link = document.createElement('a');
+  link.href = `sms:${number}${body}`;
+  link.rel = 'noopener';
+  link.click();
+  return true;
+}

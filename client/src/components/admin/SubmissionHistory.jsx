@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Phone,
   MessageCircle,
+  MessageSquare,
   Check,
   ClipboardList
 } from 'lucide-react';
@@ -17,7 +18,7 @@ import {
   parseLocalDate,
   fdatetime
 } from '../../utils/date';
-import { openWhatsAppChat, toWhatsAppNumber } from '../../utils/phone';
+import { openSmsMessage, openWhatsAppChat, toWhatsAppNumber } from '../../utils/phone';
 import { adminAPI } from '../../services/api';
 
 const reminderKey = (leaderId, serviceId) => `${leaderId}:${serviceId ?? 'all'}`;
@@ -42,15 +43,18 @@ const buildReminderMessage = ({ leaderName, sectionName, serviceName, date }) =>
   return `Habari${firstName ? ` ${firstName}` : ''}! Tunakukumbusha kuwasilisha attendance ya ${sectionName} kwa ${serviceName} ya ${swahiliDate}. Tafadhali wasilisha kwenye mfumo. Asante! — Shekina Church`;
 };
 
-const openWhatsAppReminder = ({ leader, sectionName, serviceName, date }) => {
-  const message = buildReminderMessage({
+const buildReminder = ({ leader, sectionName, serviceName, date }) =>
+  buildReminderMessage({
     leaderName: leader.full_name,
     sectionName,
     serviceName,
     date
   });
-  return openWhatsAppChat(leader.phone, message);
-};
+
+const openWhatsAppReminder = (options) =>
+  openWhatsAppChat(options.leader.phone, buildReminder(options));
+
+const openSmsReminder = (options) => openSmsMessage(options.leader.phone, buildReminder(options));
 
 const serviceBadgeTint = (serviceName) => {
   if (serviceName === 'Main Service') {
@@ -107,7 +111,7 @@ const SubmittedRow = ({ log }) => (
   </div>
 );
 
-const PendingRow = ({ leader, reminder, onWhatsApp, onMarkAttendance }) => {
+const PendingRow = ({ leader, reminder, onWhatsApp, onSms, onMarkAttendance }) => {
   const whatsappNumber = toWhatsAppNumber(leader.phone);
   const remindedTitle = reminder
     ? reminder.created_at
@@ -165,14 +169,24 @@ const PendingRow = ({ leader, reminder, onWhatsApp, onMarkAttendance }) => {
                 Call: {leader.phone}
               </a>
               {whatsappNumber && (
-                <button
-                  type="button"
-                  onClick={onWhatsApp}
-                  className="focus-ring flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-system-green/10 hover:bg-system-green/20 text-emerald-700 dark:text-system-green transition-colors font-semibold text-xs"
-                >
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  WhatsApp
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={onWhatsApp}
+                    className="focus-ring flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-system-green/10 hover:bg-system-green/20 text-emerald-700 dark:text-system-green transition-colors font-semibold text-xs"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    WhatsApp
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onSms}
+                    className="focus-ring flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-system-blue/10 hover:bg-system-blue/20 text-blue-700 dark:text-system-blue transition-colors font-semibold text-xs"
+                  >
+                    <MessageSquare className="h-3.5 w-3.5" />
+                    Text
+                  </button>
+                </>
               )}
             </>
           ) : (
@@ -219,10 +233,7 @@ const DateSubmissionDetails = ({ logs, allLeaders, allSections, onMarkAttendance
     };
   }, [date]);
 
-  const handleWhatsAppReminder = (sectionName, { leader, service }) => {
-    if (!openWhatsAppReminder({ leader, sectionName, serviceName: service.serviceName, date })) {
-      return;
-    }
+  const recordReminder = (leader, service) => {
     const key = reminderKey(leader.id, service.serviceId);
     setReminderMap((prev) => ({
       ...prev,
@@ -240,8 +251,22 @@ const DateSubmissionDetails = ({ logs, allLeaders, allSections, onMarkAttendance
         });
       })
       .catch(() => {
-        // Keep the optimistic badge; the WhatsApp message was already opened.
+        // Keep the optimistic badge; the message was already opened.
       });
+  };
+
+  const handleWhatsAppReminder = (sectionName, { leader, service }) => {
+    if (!openWhatsAppReminder({ leader, sectionName, serviceName: service.serviceName, date })) {
+      return;
+    }
+    recordReminder(leader, service);
+  };
+
+  const handleSmsReminder = (sectionName, { leader, service }) => {
+    if (!openSmsReminder({ leader, sectionName, serviceName: service.serviceName, date })) {
+      return;
+    }
+    recordReminder(leader, service);
   };
 
   // Every service that received at least one submission on this date.
@@ -419,6 +444,9 @@ const DateSubmissionDetails = ({ logs, allLeaders, allSections, onMarkAttendance
                             }
                             onWhatsApp={() =>
                               handleWhatsAppReminder(section.sectionName, { leader, service })
+                            }
+                            onSms={() =>
+                              handleSmsReminder(section.sectionName, { leader, service })
                             }
                           />
                         ))}
