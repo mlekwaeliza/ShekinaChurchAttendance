@@ -3,11 +3,13 @@ import { useSearchParams } from 'react-router-dom';
 import { adminAPI } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import Badge from '../components/ui/Badge';
+import AnnualReview from '../components/admin/reports/AnnualReview';
 import {
   Download,
   FileText,
   Users,
   Calendar,
+  CalendarRange,
   TrendingUp,
   Heart,
   Baby,
@@ -19,6 +21,7 @@ import {
 } from 'lucide-react';
 
 const REPORT_TYPES = [
+  { id: 'annual', label: 'Annual Review', icon: CalendarRange, color: 'slate' },
   { id: 'attendance', label: 'Attendance', icon: Calendar, color: 'blue' },
   { id: 'membership', label: 'Membership', icon: Users, color: 'green' },
   { id: 'leadership', label: 'Leadership', icon: TrendingUp, color: 'purple' },
@@ -39,6 +42,12 @@ export default function ExecutiveReportingCenter() {
     new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
   );
   const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
+  const [reportYear, setReportYear] = useState(() => {
+    const requested = Number(searchParams.get('year'));
+    return Number.isInteger(requested) && requested >= 2000 && requested <= 2100
+      ? requested
+      : new Date().getFullYear();
+  });
   const [exporting, setExporting] = useState(false);
   const { showToast } = useToast();
 
@@ -51,6 +60,9 @@ export default function ExecutiveReportingCenter() {
       let response;
 
       switch (activeReport) {
+        case 'annual':
+          response = await adminAPI.reports.getAnnual(reportYear);
+          break;
         case 'attendance':
           response = await adminAPI.reports.getAttendance(params);
           break;
@@ -88,7 +100,7 @@ export default function ExecutiveReportingCenter() {
     } finally {
       setLoading(false);
     }
-  }, [activeReport, endDate, showToast, startDate]);
+  }, [activeReport, endDate, reportYear, showToast, startDate]);
 
   useEffect(() => {
     loadReport();
@@ -118,6 +130,9 @@ export default function ExecutiveReportingCenter() {
       const generator = new PDFReportGenerator();
 
       switch (activeReport) {
+        case 'annual':
+          generator.generateAnnualReport(reportData);
+          break;
         case 'attendance':
           generator.generateAttendanceReport(reportData);
           break;
@@ -146,7 +161,11 @@ export default function ExecutiveReportingCenter() {
           generator.generateAttendanceReport(reportData);
       }
 
-      generator.save(`${activeReport}_report_${startDate}_to_${endDate}.pdf`);
+      generator.save(
+        activeReport === 'annual'
+          ? `annual_report_${reportYear}.pdf`
+          : `${activeReport}_report_${startDate}_to_${endDate}.pdf`
+      );
       showToast('PDF exported successfully', 'success');
     } catch (error) {
       console.error('PDF export error:', error);
@@ -220,6 +239,11 @@ export default function ExecutiveReportingCenter() {
       setExporting(false);
     }
   };
+
+  const currentYear = new Date().getFullYear();
+  const yearOptions = Array.from({ length: 10 }, (_, index) => currentYear - index);
+  if (!yearOptions.includes(reportYear)) yearOptions.push(reportYear);
+  yearOptions.sort((a, b) => b - a);
 
   const statColors = {
     slate: 'text-label',
@@ -309,14 +333,16 @@ export default function ExecutiveReportingCenter() {
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
-            <button
-              type="button"
-              onClick={handleExport}
-              className="btn-secondary inline-flex items-center gap-2"
-              disabled={exporting}
-            >
-              <Download className="h-4 w-4" /> CSV
-            </button>
+            {activeReport !== 'annual' && (
+              <button
+                type="button"
+                onClick={handleExport}
+                className="btn-secondary inline-flex items-center gap-2"
+                disabled={exporting}
+              >
+                <Download className="h-4 w-4" /> CSV
+              </button>
+            )}
             <button
               type="button"
               onClick={handlePDFExport}
@@ -324,14 +350,16 @@ export default function ExecutiveReportingCenter() {
             >
               <FileText className="h-4 w-4" /> PDF
             </button>
-            <button
-              type="button"
-              onClick={handlePresentation}
-              className="btn-secondary inline-flex items-center gap-2"
-              disabled={exporting}
-            >
-              <Presentation className="h-4 w-4" /> Slides
-            </button>
+            {activeReport !== 'annual' && (
+              <button
+                type="button"
+                onClick={handlePresentation}
+                className="btn-secondary inline-flex items-center gap-2"
+                disabled={exporting}
+              >
+                <Presentation className="h-4 w-4" /> Slides
+              </button>
+            )}
             <button
               type="button"
               onClick={handleFullPresentation}
@@ -352,7 +380,7 @@ export default function ExecutiveReportingCenter() {
             key={type.id}
             onClick={() => setSearchParams({ report: type.id })}
             aria-pressed={activeReport === type.id}
-            className={`tab-pill flex items-center gap-2 ${activeReport === type.id ? 'active' : ''}`}
+            className={`tab-pill flex shrink-0 items-center gap-2 ${activeReport === type.id ? 'active' : ''}`}
           >
             <type.icon className="w-4 h-4" />
             {type.label}
@@ -360,41 +388,72 @@ export default function ExecutiveReportingCenter() {
         ))}
       </div>
 
-      {/* Date Range Filter */}
-      <div className="product-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
-        <div className="flex items-center gap-2 pb-2 sm:mr-2">
-          <Filter className="h-4 w-4 text-primary-600 dark:text-primary-300" />
-          <span className="text-footnote font-semibold text-secondary-label">Reporting period</span>
+      {/* Date Range / Year Filter */}
+      {activeReport === 'annual' ? (
+        <div className="product-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
+          <div className="flex items-center gap-2 pb-2 sm:mr-2">
+            <CalendarRange className="h-4 w-4 text-primary-600 dark:text-primary-300" />
+            <span className="text-footnote font-semibold text-secondary-label">Report year</span>
+          </div>
+          <label className="flex flex-col gap-1.5 text-caption-1 font-semibold text-secondary-label sm:w-48">
+            Calendar year
+            <select
+              value={reportYear}
+              onChange={(event) => setReportYear(Number(event.target.value))}
+              className="input h-10 w-full text-footnote"
+            >
+              {yearOptions.map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span className="pb-2 text-caption-1 font-medium text-tertiary-label">
+            January 1 – December 31, {reportYear}
+          </span>
         </div>
-        <label className="flex flex-1 flex-col gap-1.5 text-caption-1 font-semibold text-secondary-label">
-          From
-          <input
-            type="date"
-            value={startDate}
-            max={endDate}
-            onChange={(event) => setStartDate(event.target.value)}
-            className="input h-10 w-full text-footnote"
-          />
-        </label>
-        <label className="flex flex-1 flex-col gap-1.5 text-caption-1 font-semibold text-secondary-label">
-          To
-          <input
-            type="date"
-            value={endDate}
-            min={startDate}
-            max={new Date().toISOString().split('T')[0]}
-            onChange={(event) => setEndDate(event.target.value)}
-            className="input h-10 w-full text-footnote"
-          />
-        </label>
-        <span className="pb-2 text-caption-1 font-medium text-tertiary-label">
-          Updates automatically
-        </span>
-      </div>
+      ) : (
+        <div className="product-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
+          <div className="flex items-center gap-2 pb-2 sm:mr-2">
+            <Filter className="h-4 w-4 text-primary-600 dark:text-primary-300" />
+            <span className="text-footnote font-semibold text-secondary-label">
+              Reporting period
+            </span>
+          </div>
+          <label className="flex flex-1 flex-col gap-1.5 text-caption-1 font-semibold text-secondary-label">
+            From
+            <input
+              type="date"
+              value={startDate}
+              max={endDate}
+              onChange={(event) => setStartDate(event.target.value)}
+              className="input h-10 w-full text-footnote"
+            />
+          </label>
+          <label className="flex flex-1 flex-col gap-1.5 text-caption-1 font-semibold text-secondary-label">
+            To
+            <input
+              type="date"
+              value={endDate}
+              min={startDate}
+              max={new Date().toISOString().split('T')[0]}
+              onChange={(event) => setEndDate(event.target.value)}
+              className="input h-10 w-full text-footnote"
+            />
+          </label>
+          <span className="pb-2 text-caption-1 font-medium text-tertiary-label">
+            Updates automatically
+          </span>
+        </div>
+      )}
 
       {/* Report Content */}
       {reportData && (
         <div className="space-y-6">
+          {/* Annual Review */}
+          {activeReport === 'annual' && <AnnualReview data={reportData} />}
+
           {/* Attendance Report */}
           {activeReport === 'attendance' && (
             <>
@@ -891,8 +950,10 @@ export default function ExecutiveReportingCenter() {
       {/* Report Footer */}
       {reportData && (
         <div className="text-caption-1 text-tertiary-label text-center">
-          Report generated at {new Date(reportData.generatedAt).toLocaleString()} | Period:{' '}
-          {startDate} to {endDate}
+          Report generated at {new Date(reportData.generatedAt).toLocaleString()} |{' '}
+          {activeReport === 'annual'
+            ? `Year: ${reportYear} (January 1 – December 31)`
+            : `Period: ${startDate} to ${endDate}`}
         </div>
       )}
     </div>

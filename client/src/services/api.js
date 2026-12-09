@@ -313,6 +313,7 @@ export const adminAPI = {
   // Executive Reporting Center
   reports: {
     getTypes: () => api.get('/admin/reports/types'),
+    getAnnual: (year) => api.get('/admin/reports/annual', { params: { year } }),
     getAttendance: (params = {}) => api.get('/admin/reports/attendance', { params }),
     getMembership: (params = {}) => api.get('/admin/reports/membership', { params }),
     getLeadership: (params = {}) => api.get('/admin/reports/leadership', { params }),

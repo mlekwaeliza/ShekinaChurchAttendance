@@ -61,13 +61,29 @@ export class PDFReportGenerator {
     this.doc.text(String(value), x + 5, y + 18);
   }
 
+  // Add wrapped note text (used for methodology lines in reports)
+  addNote(text) {
+    this.doc.setFontSize(9);
+    this.doc.setTextColor(100, 116, 139);
+    this.doc.setFont('helvetica', 'normal');
+    const lines = this.doc.splitTextToSize(String(text), this.pageWidth - this.margin * 2);
+    for (const line of lines) {
+      this.checkPageBreak(7);
+      this.doc.text(line, this.margin, this.currentY);
+      this.currentY += 4.5;
+    }
+    this.currentY += 2;
+  }
+
   // Add table
-  addTable(headers, data, startY) {
+  addTable(headers, data, startY, footRow) {
     if (startY) this.currentY = startY;
 
     autoTable(this.doc, {
       head: [headers],
       body: data,
+      foot: footRow ? [footRow] : undefined,
+      showFoot: footRow ? 'lastPage' : 'everyPage',
       startY: this.currentY,
       margin: { left: this.margin, right: this.margin },
       styles: {
@@ -79,6 +95,11 @@ export class PDFReportGenerator {
       headStyles: {
         fillColor: [99, 102, 241],
         textColor: 255,
+        fontStyle: 'bold'
+      },
+      footStyles: {
+        fillColor: [238, 242, 255],
+        textColor: [30, 41, 59],
         fontStyle: 'bold'
       },
       alternateRowStyles: {
@@ -471,6 +492,156 @@ export class PDFReportGenerator {
         c.leaders || 'N/A'
       ]);
       this.addTable(headers, tableData);
+    }
+
+    this.addFooter();
+    return this.doc;
+  }
+
+  // Generate Annual Review PDF
+  generateAnnualReport(data) {
+    const year = data.year;
+    const members = data.members || {};
+    const attendance = data.attendance || {};
+    const leaders = data.leaders || {};
+    const trend = attendance.trend || {};
+    const directionLabels = {
+      increasing: 'Increasing',
+      declining: 'Declining',
+      steady: 'Steady',
+      insufficient: 'Not enough data'
+    };
+    const direction = directionLabels[trend.direction] || directionLabels.insufficient;
+
+    this.addHeader(`Annual Church Report ${year}`, `January 1 - December 31, ${year}`);
+
+    this.addSectionTitle('Membership');
+    const memberY = this.currentY;
+    this.addStatCard('On Roll (Year End)', members.on_roll_year_end || 0, this.margin, memberY);
+    this.addStatCard('New Members', members.new_members || 0, this.margin + 42, memberY);
+    this.addStatCard('Removed', members.deleted_members || 0, this.margin + 84, memberY);
+    this.addStatCard('Net Growth', members.net_growth || 0, this.margin + 126, memberY);
+    this.currentY = memberY + 33;
+    this.addNote(
+      `Active now: ${members.active || 0}   |   In trash now: ${members.in_trash || 0}   |   Awaiting permanent deletion: ${members.pending_permanent_deletion || 0}`
+    );
+
+    this.addSectionTitle('Attendance');
+    const attendanceY = this.currentY;
+    this.addStatCard('Attendance Rate', `${attendance.rate || 0}%`, this.margin, attendanceY);
+    this.addStatCard('Services Held', attendance.services_held || 0, this.margin + 42, attendanceY);
+    this.addStatCard(
+      'Avg Present',
+      attendance.avg_present_per_service || 0,
+      this.margin + 84,
+      attendanceY
+    );
+    this.addStatCard('Trend', direction, this.margin + 126, attendanceY, 44);
+    this.currentY = attendanceY + 33;
+    const trendLine =
+      trend.direction === 'insufficient'
+        ? 'Attendance trend: not enough recorded services in both halves of the year.'
+        : `Attendance trend: ${direction.toLowerCase()} (${trend.first_half_rate}% in H1 to ${trend.second_half_rate}% in H2, ${trend.change >= 0 ? '+' : ''}${trend.change} pts).`;
+    this.addNote(trendLine);
+
+    this.checkPageBreak(80);
+    this.addSectionTitle('Membership by Month');
+    this.addTable(
+      ['Month', 'On Roll', 'Joined', 'Removed', 'Services', 'Attendance'],
+      (data.monthly || []).map((month) => [
+        month.label,
+        month.on_roll,
+        month.new_members,
+        month.deleted_members,
+        month.services,
+        month.total > 0 ? `${month.rate}%` : '-'
+      ]),
+      undefined,
+      [
+        'Year',
+        members.on_roll_year_end || 0,
+        members.new_members || 0,
+        members.deleted_members || 0,
+        attendance.services_held || 0,
+        `${attendance.rate || 0}%`
+      ]
+    );
+
+    this.checkPageBreak(80);
+    this.addSectionTitle('Leadership Submissions');
+    const expectedLeaders = Number(leaders.expected_leaders ?? leaders.active) || 0;
+    const hasSubmissions = Number(leaders.submitted) > 0;
+    const leaderY = this.currentY;
+    this.addStatCard(
+      'On-Time Rate',
+      hasSubmissions ? `${leaders.on_time_rate || 0}%` : '-',
+      this.margin,
+      leaderY
+    );
+    this.addStatCard('Fully On Time', leaders.timely_leaders || 0, this.margin + 42, leaderY);
+    this.addStatCard('With Pending', leaders.pending_leaders || 0, this.margin + 84, leaderY);
+    this.addStatCard('Pending Files', leaders.pending || 0, this.margin + 126, leaderY);
+    this.currentY = leaderY + 33;
+    const timelinessNote =
+      expectedLeaders > 0
+        ? `${leaders.timely_leaders || 0} of ${expectedLeaders} leaders with expected files have no late or missing files.`
+        : 'No leaders had expected main-service files this year.';
+    this.addNote(
+      `On time = submitted within 24 hours of the service date. Expected files follow the ${leaders.main_service || 'Main service'} calendar (${leaders.expected_submissions || 0} expected). ${timelinessNote}`
+    );
+
+    const leaderRows = (data.leaderBreakdown || []).filter((leader) => Number(leader.expected) > 0);
+    if (leaderRows.length > 0) {
+      this.addTable(
+        ['Leader', 'Section', 'Expected', 'Submitted', 'On Time', 'Late', 'Pending', 'Rate'],
+        leaderRows.map((leader) => [
+          leader.name,
+          leader.section_name,
+          leader.expected,
+          leader.submitted,
+          leader.on_time,
+          leader.late,
+          leader.pending,
+          leader.submitted > 0 ? `${leader.on_time_rate}%` : '-'
+        ])
+      );
+    } else {
+      this.doc.setFontSize(10);
+      this.doc.setTextColor(100, 116, 139);
+      this.doc.text(
+        'No leaders had expected main-service files this year.',
+        this.margin,
+        this.currentY
+      );
+      this.currentY += 10;
+    }
+
+    if (data.sections?.length > 0) {
+      this.checkPageBreak(60);
+      this.addSectionTitle('Sections');
+      this.addTable(
+        ['Section', 'On Roll', 'Attendance Rate', 'Records'],
+        data.sections.map((section) => [
+          section.section_name,
+          section.on_roll,
+          section.total > 0 ? `${section.rate}%` : '-',
+          section.total
+        ])
+      );
+    }
+
+    if (data.deletedMembers?.length > 0) {
+      this.checkPageBreak(60);
+      this.addSectionTitle('Members Removed from the Roll');
+      this.addTable(
+        ['Name', 'Section', 'Removed', 'Status'],
+        data.deletedMembers.map((member) => [
+          member.name,
+          member.section_name,
+          member.deleted_at,
+          member.archived ? 'Archived' : 'Deleted'
+        ])
+      );
     }
 
     this.addFooter();

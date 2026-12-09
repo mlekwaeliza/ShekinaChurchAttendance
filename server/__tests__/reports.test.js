@@ -4,27 +4,32 @@ const express = require('express');
 
 function request(port, urlPath) {
   return new Promise((resolve, reject) => {
-    const req = http.request({
-      host: '127.0.0.1',
-      port,
-      path: urlPath,
-      method: 'GET',
-    }, (res) => {
-      let chunks = '';
-      res.on('data', (chunk) => { chunks += chunk; });
-      res.on('end', () => {
-        let body = chunks;
-        try {
-          body = chunks ? JSON.parse(chunks) : null;
-        } catch (_error) {
-          // CSV exports are intentionally returned as plain text.
-        }
-        resolve({
-          status: res.statusCode,
-          body,
+    const req = http.request(
+      {
+        host: '127.0.0.1',
+        port,
+        path: urlPath,
+        method: 'GET'
+      },
+      (res) => {
+        let chunks = '';
+        res.on('data', (chunk) => {
+          chunks += chunk;
         });
-      });
-    });
+        res.on('end', () => {
+          let body = chunks;
+          try {
+            body = chunks ? JSON.parse(chunks) : null;
+          } catch (_error) {
+            // CSV exports are intentionally returned as plain text.
+          }
+          resolve({
+            status: res.statusCode,
+            body
+          });
+        });
+      }
+    );
     req.on('error', reject);
     req.end();
   });
@@ -47,12 +52,16 @@ async function startReportsApp() {
     }
 
     if (sql.includes('FROM leaders l') && sql.includes('GROUP BY l.id')) {
-      if (sql.includes('s.name as section_name')
-        && !sql.includes('GROUP BY l.id, u.username, u.full_name, s.name')) {
+      if (
+        sql.includes('s.name as section_name') &&
+        !sql.includes('GROUP BY l.id, u.username, u.full_name, s.name')
+      ) {
         throw new Error('PostgreSQL requires selected leader and section fields in GROUP BY');
       }
-      if (!sql.includes('s.name as section_name')
-        && !sql.includes('GROUP BY l.id, u.username, u.full_name')) {
+      if (
+        !sql.includes('s.name as section_name') &&
+        !sql.includes('GROUP BY l.id, u.username, u.full_name')
+      ) {
         throw new Error('PostgreSQL requires selected user fields in GROUP BY');
       }
     }
@@ -61,14 +70,16 @@ async function startReportsApp() {
       if (sql.includes('a.reason')) {
         throw new Error('Attendance records do not contain a reason column');
       }
-      return [{
-        date: '2026-07-20',
-        member_name: 'Example Member',
-        section_name: 'Section A',
-        service_name: 'Sunday Service',
-        status: 'present',
-        submitted_at: '2026-07-20T10:00:00Z',
-      }];
+      return [
+        {
+          date: '2026-07-20',
+          member_name: 'Example Member',
+          section_name: 'Section A',
+          service_name: 'Sunday Service',
+          status: 'present',
+          submitted_at: '2026-07-20T10:00:00Z'
+        }
+      ];
     }
 
     return [];
@@ -82,8 +93,8 @@ async function startReportsApp() {
       absent_count: 0,
       excused_count: 0,
       service_days: 0,
-      attendance_rate: 0,
-    }),
+      attendance_rate: 0
+    })
   }));
 
   jest.doMock(path.resolve(__dirname, '../middleware/auth'), () => ({
@@ -92,7 +103,7 @@ async function startReportsApp() {
       next();
     },
     requireRole: () => (_req, _res, next) => next(),
-    validateDateRange: () => (_req, _res, next) => next(),
+    validateDateRange: () => (_req, _res, next) => next()
   }));
 
   const router = require('../routes/reports');
@@ -104,7 +115,7 @@ async function startReportsApp() {
       resolve({
         server,
         port: server.address().port,
-        reportQueries,
+        reportQueries
       });
     });
   });
@@ -137,13 +148,13 @@ describe('GET /api/admin/reports/attendance', () => {
       expect(response.status).toBe(200);
       expect(response.body.reportType).toBe('attendance');
 
-      const memberQueries = reportQueries.filter((sql) => (
+      const memberQueries = reportQueries.filter((sql) =>
         sql.includes('FROM members m JOIN attendance a')
-      ));
+      );
       expect(memberQueries).toHaveLength(2);
-      expect(memberQueries.every((sql) => (
-        sql.includes('GROUP BY m.id, m.full_name, s.name')
-      ))).toBe(true);
+      expect(memberQueries.every((sql) => sql.includes('GROUP BY m.id, m.full_name, s.name'))).toBe(
+        true
+      );
       expect(memberQueries.some((sql) => sql.includes('HAVING rate'))).toBe(false);
     } finally {
       server.close();
@@ -162,9 +173,9 @@ describe('GET /api/admin/reports/attendance', () => {
       expect(response.status).toBe(200);
       expect(response.body.reportType).toBe('leadership');
 
-      const groupedLeaderQueries = reportQueries.filter((sql) => (
-        sql.includes('FROM leaders l') && sql.includes('GROUP BY l.id')
-      ));
+      const groupedLeaderQueries = reportQueries.filter(
+        (sql) => sql.includes('FROM leaders l') && sql.includes('GROUP BY l.id')
+      );
       expect(groupedLeaderQueries).toHaveLength(2);
     } finally {
       server.close();
@@ -183,11 +194,32 @@ describe('GET /api/admin/reports/attendance', () => {
       expect(response.status).toBe(200);
       expect(response.body).toContain('service_name');
 
-      const exportQuery = reportQueries.find((sql) => (
+      const exportQuery = reportQueries.find((sql) =>
         sql.includes('LEFT JOIN service_types st ON a.service_type_id = st.id')
-      ));
+      );
       expect(exportQuery).toBeDefined();
       expect(exportQuery).not.toContain('a.reason');
+    } finally {
+      server.close();
+    }
+  });
+
+  test('builds the annual review without dialect-specific SQL errors', async () => {
+    const { server, port, reportQueries } = await startReportsApp();
+
+    try {
+      const response = await request(port, '/api/admin/reports/annual?year=2026');
+
+      expect(response.status).toBe(200);
+      expect(response.body.reportType).toBe('annual');
+      expect(response.body.year).toBe(2026);
+      expect(response.body.period).toEqual({ start: '2026-01-01', end: '2026-12-31' });
+      expect(response.body.monthly).toHaveLength(12);
+      expect(response.body.attendance.trend.direction).toBe('insufficient');
+      expect(response.body.leaders.active).toBe(0);
+      expect(
+        reportQueries.some((sql) => sql.includes('FROM attendance') && sql.includes('GROUP BY'))
+      ).toBe(true);
     } finally {
       server.close();
     }
