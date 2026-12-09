@@ -648,6 +648,113 @@ export class PDFReportGenerator {
     return this.doc;
   }
 
+  generateRecognitionReport(data) {
+    const year = data.year;
+    const sections = [...(data.sections || [])].sort(
+      (a, b) =>
+        Number(b.rate || 0) - Number(a.rate || 0) || Number(b.total || 0) - Number(a.total || 0)
+    );
+    const leaders = (data.leaderBreakdown || [])
+      .filter((leader) => Number(leader.expected) > 0 && Number(leader.submitted) > 0)
+      .map((leader) => ({
+        ...leader,
+        recognition_rate:
+          Math.round((Number(leader.on_time || 0) / Number(leader.expected)) * 1000) / 10
+      }))
+      .sort(
+        (a, b) =>
+          b.recognition_rate - a.recognition_rate ||
+          Number(b.on_time || 0) - Number(a.on_time || 0) ||
+          a.name.localeCompare(b.name)
+      );
+    const winnerSection = sections[0];
+    const winnerLeader = leaders[0];
+    const generatedAt = new Date(data.generatedAt || Date.now()).toLocaleDateString();
+
+    this.addHeader(
+      'Recognition Report',
+      `Annual performance review ${year} | Generated ${generatedAt}`
+    );
+    this.addSectionTitle('Recognition Highlights');
+    if (winnerSection) {
+      this.addNote(
+        `Best overall section: ${winnerSection.section_name} — ${winnerSection.rate}% attendance across ${winnerSection.total} recorded attendance entries (${winnerSection.on_roll} members on roll).`
+      );
+    } else {
+      this.addNote('Best overall section: no section attendance data was recorded for this year.');
+    }
+    if (winnerLeader) {
+      this.addNote(
+        `Top timely submitting leader: ${winnerLeader.name} (${winnerLeader.section_name}) — ${winnerLeader.on_time}/${winnerLeader.expected} expected submissions on time (${winnerLeader.recognition_rate}%). Late: ${winnerLeader.late}; pending: ${winnerLeader.pending}.`
+      );
+    } else {
+      this.addNote(
+        'Top timely submitting leader: no eligible leader submissions were recorded this year.'
+      );
+    }
+
+    this.checkPageBreak(65);
+    this.addSectionTitle('Section Performance');
+    if (sections.length > 0) {
+      this.addTable(
+        ['Rank', 'Section', 'Attendance Rate', 'Present', 'Records', 'On Roll'],
+        sections.map((section, index) => [
+          index + 1,
+          section.section_name,
+          `${section.rate}%`,
+          section.present,
+          section.total,
+          section.on_roll
+        ])
+      );
+    } else {
+      this.addNote('No section attendance data is available for this year.');
+    }
+
+    this.checkPageBreak(65);
+    this.addSectionTitle('Leader Submission Timeliness');
+    this.addNote(
+      `Ranking rate = on-time submissions divided by expected main-service submissions. On time means within 24 hours after the service date. Ties are broken by the number of on-time submissions, then leader name. Main service: ${data.leaders?.main_service || 'Main service'}.`
+    );
+    if (leaders.length > 0) {
+      this.addTable(
+        ['Rank', 'Leader', 'Section', 'Expected', 'On Time', 'Late', 'Pending', 'Rate'],
+        leaders.map((leader, index) => [
+          index + 1,
+          leader.name,
+          leader.section_name,
+          leader.expected,
+          leader.on_time,
+          leader.late,
+          leader.pending,
+          `${leader.recognition_rate}%`
+        ])
+      );
+    } else {
+      this.addNote('No leaders with expected and submitted main-service attendance were recorded.');
+    }
+
+    this.checkPageBreak(45);
+    this.addSectionTitle('Annual Context');
+    this.addTable(
+      ['Measure', 'Annual Result'],
+      [
+        ['Services held', data.attendance?.services_held || 0],
+        ['Overall attendance rate', `${data.attendance?.rate || 0}%`],
+        ['Average present per service', data.attendance?.avg_present_per_service || 0],
+        ['Expected leader submissions', data.leaders?.expected_submissions || 0],
+        ['On-time leader submissions', data.leaders?.on_time || 0],
+        ['Late leader submissions', data.leaders?.late || 0],
+        ['Pending leader submissions', data.leaders?.pending || 0]
+      ]
+    );
+    this.addNote(
+      'Section ranking uses the annual attendance rate (present records divided by all recorded attendance records). Leaders are ranked using on-time submissions divided by expected submissions; leaders with no submissions are excluded from recognition ranking.'
+    );
+    this.addFooter();
+    return this.doc;
+  }
+
   // Save PDF
   save(filename) {
     this.doc.save(filename);

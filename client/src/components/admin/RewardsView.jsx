@@ -28,10 +28,12 @@ import {
   Home,
   UserPlus,
   Trash2,
-  Search
+  Search,
+  Download
 } from 'lucide-react';
 import { adminAPI } from '../../services/api';
 import { fdate } from '../../utils/date';
+import { PDFReportGenerator } from '../../utils/pdfReportGenerator';
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 const getRankMedal = (rank) => {
@@ -680,6 +682,7 @@ const RewardsView = () => {
   const [profileError, setProfileError] = useState(false);
   const [profileErrorMessage, setProfileErrorMessage] = useState('');
   const [awarding, setAwarding] = useState(false);
+  const [reportLoading, setReportLoading] = useState(false);
   const [memberFilter, setMemberFilter] = useState('all');
   const [familyFilter, setFamilyFilter] = useState('all');
 
@@ -777,6 +780,24 @@ const RewardsView = () => {
       setLoading(false);
     }
   }, [filter]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const downloadRecognitionReport = async () => {
+    setReportLoading(true);
+    setError(null);
+    try {
+      const year = new Date().getFullYear();
+      const response = await adminAPI.reports.getAnnual(year);
+      const generator = new PDFReportGenerator();
+      generator.generateRecognitionReport(response.data);
+      generator.save(`recognition-report-${year}.pdf`);
+    } catch (e) {
+      setError(
+        e?.response?.data?.error || 'Failed to prepare the recognition report. Please try again.'
+      );
+    } finally {
+      setReportLoading(false);
+    }
+  };
 
   useEffect(() => {
     load();
@@ -1079,6 +1100,31 @@ const RewardsView = () => {
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <button
+                onClick={downloadRecognitionReport}
+                disabled={reportLoading}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 7,
+                  padding: '8px 12px',
+                  borderRadius: 9,
+                  background: 'rgba(20,168,150,0.14)',
+                  border: '1px solid rgba(20,168,150,0.24)',
+                  cursor: reportLoading ? 'wait' : 'pointer',
+                  color: '#5ec7ba',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  opacity: reportLoading ? 0.7 : 1
+                }}
+              >
+                {reportLoading ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Download size={14} />
+                )}
+                {reportLoading ? 'Preparing PDF…' : 'Download recognition report'}
+              </button>
               <div style={s.filterBar}>
                 {filters.map((f) => (
                   <button
