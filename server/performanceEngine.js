@@ -208,6 +208,18 @@ const weighted = (components, weights) => {
   return wsum > 0 ? Math.round(total / wsum) : 0;
 };
 
+async function resolveRecognitionServiceId(serviceId) {
+  if (serviceId && serviceId !== 'all') return serviceId;
+  const mainService = await get(
+    `SELECT id FROM service_types WHERE LOWER(TRIM(name)) = 'main service' LIMIT 1`
+  );
+  if (mainService) return mainService.id;
+  const sundayService = await get(
+    `SELECT id FROM service_types WHERE LOWER(TRIM(default_day)) = 'sunday' LIMIT 1`
+  );
+  return sundayService?.id || 'all';
+}
+
 // ── Member scoring ──────────────────────────────────────────────────────────
 async function scoreMembers(start, end, serviceId) {
   const svc = serviceId && serviceId !== 'all' ? 'AND a.service_type_id = ?' : '';
@@ -248,13 +260,26 @@ async function scoreMembers(start, end, serviceId) {
 }
 
 // ── Leader scoring ──────────────────────────────────────────────────────────
-async function scoreLeaders(start, end, _serviceId) {
-  const serviceDaysRow = await get(`SELECT COUNT(DISTINCT date) AS d FROM attendance WHERE date BETWEEN ? AND ?`, [start, end]);
+async function scoreLeaders(start, end, serviceId) {
+  const hasServiceFilter = serviceId && serviceId !== 'all';
+  const attendanceFilter = hasServiceFilter ? ' AND service_type_id = ?' : '';
+  const submissionFilter = hasServiceFilter ? ' AND service_id = ?' : '';
+  const serviceDaysSql = hasServiceFilter
+    ? `SELECT COUNT(*) AS d FROM (
+         SELECT DISTINCT date FROM attendance WHERE date BETWEEN ? AND ? AND service_type_id = ?
+         UNION
+         SELECT DISTINCT date FROM submission_log WHERE date BETWEEN ? AND ? AND service_id = ?
+       ) service_dates`
+    : `SELECT COUNT(DISTINCT date) AS d FROM attendance WHERE date BETWEEN ? AND ?`;
+  const serviceDaysParams = hasServiceFilter
+    ? [start, end, serviceId, start, end, serviceId]
+    : [start, end];
+  const serviceDaysRow = await get(serviceDaysSql, serviceDaysParams);
   const serviceDays = Number(serviceDaysRow?.d) || 0;
 
   const [subs, memberAtt, ev, rows] = await withTimeout(Promise.all([
-    all(`SELECT leader_id, COUNT(DISTINCT date) AS submitted_days FROM submission_log WHERE date BETWEEN ? AND ? GROUP BY leader_id`, [start, end]),
-    all(`SELECT l.id AS leader_id, AVG(CASE WHEN LOWER(TRIM(a.status))='present' THEN 100.0 ELSE 0 END) AS avg_att FROM leaders l JOIN members m ON m.leader_id = l.id AND m.is_active = 1 JOIN attendance a ON a.member_id = m.id AND a.date BETWEEN ? AND ? WHERE l.is_active = 1 GROUP BY l.id`, [start, end]),
+    all(`SELECT leader_id, COUNT(DISTINCT date) AS submitted_days FROM submission_log WHERE date BETWEEN ? AND ?${submissionFilter} GROUP BY leader_id`, hasServiceFilter ? [start, end, serviceId] : [start, end]),
+    all(`SELECT l.id AS leader_id, AVG(CASE WHEN LOWER(TRIM(a.status))='present' THEN 100.0 ELSE 0 END) AS avg_att FROM leaders l JOIN members m ON m.leader_id = l.id AND m.is_active = 1 JOIN attendance a ON a.member_id = m.id AND a.date BETWEEN ? AND ?${attendanceFilter} WHERE l.is_active = 1 GROUP BY l.id`, hasServiceFilter ? [start, end, serviceId] : [start, end]),
     all(`SELECT l.id AS leader_id, COUNT(*) AS cnt FROM leaders l LEFT JOIN outreach_logs o ON o.leader_id = l.id AND o.created_at BETWEEN ? AND ? WHERE l.is_active = 1 GROUP BY l.id`, [start, end]),
     all(`SELECT l.id, u.full_name, s.name AS section_name FROM leaders l LEFT JOIN users u ON u.id = l.user_id LEFT JOIN sections s ON s.id = l.section_id WHERE COALESCE(l.is_active, 1) = 1`),
   ]), 20000, 'scoreLeaders queries timed out');
@@ -277,7 +302,9 @@ async function scoreLeaders(start, end, _serviceId) {
 }
 
 // ── Group scoring (sections / departments / cells) ──────────────────────────
-async function scoreSections(start, end, _serviceId) {
+async function scoreSections(start, end, serviceId) {
+  const serviceFilter = serviceId && serviceId !== 'all' ? ' AND a.service_type_id = ?' : '';
+  const serviceParams = serviceFilter ? [serviceId] : [];
   const rows = await all(`
     SELECT s.id, s.name,
       COALESCE(SUM(CASE WHEN LOWER(TRIM(a.status))='present' THEN 1 ELSE 0 END),0) AS present,
@@ -285,17 +312,19 @@ async function scoreSections(start, end, _serviceId) {
       COUNT(DISTINCT m.id) AS members_count
     FROM sections s
     LEFT JOIN members m ON m.section_id = s.id
-    LEFT JOIN attendance a ON a.member_id = m.id AND a.date BETWEEN ? AND ?
+      LEFT JOIN attendance a ON a.member_id = m.id AND a.date BETWEEN ? AND ?${serviceFilter}
     GROUP BY s.id, s.name
     ORDER BY s.name
-  `, [start, end]);
+  `, [start, end, ...serviceParams]);
   return rows.map(s => {
     const attendance = (Number(s.total) || 0) ? Math.round((Number(s.present) / Number(s.total)) * 100) : 0;
-    return { id: s.id, name: s.name, full_name: s.name, section_name: s.name, members_count: Number(s.members_count) || 0, components: { attendance }, overallScore: attendance };
+    return { id: s.id, name: s.name, full_name: s.name, section_name: s.name, members_count: Number(s.members_count) || 0, present: Number(s.present) || 0, total: Number(s.total) || 0, components: { attendance }, overallScore: attendance };
   });
 }
 
-async function scoreDepartments(start, end) {
+async function scoreDepartments(start, end, serviceId) {
+  const serviceFilter = serviceId && serviceId !== 'all' ? ' AND a.service_type_id = ?' : '';
+  const serviceParams = serviceFilter ? [serviceId] : [];
   const rows = await all(`
     SELECT d.id, d.name,
       COUNT(DISTINCT a.member_id) AS members_count,
@@ -303,18 +332,20 @@ async function scoreDepartments(start, end) {
       COUNT(a.id) AS total
     FROM departments d
     LEFT JOIN department_members dm ON dm.department_id = d.id
-    LEFT JOIN attendance a ON a.member_id = dm.member_id AND a.date BETWEEN ? AND ?
+      LEFT JOIN attendance a ON a.member_id = dm.member_id AND a.date BETWEEN ? AND ?${serviceFilter}
     WHERE d.is_active=1
     GROUP BY d.id, d.name
     ORDER BY d.name
-  `, [start, end]);
+  `, [start, end, ...serviceParams]);
   return rows.map(d => {
     const attendance = (Number(d.total) || 0) ? Math.round((Number(d.present) / Number(d.total)) * 100) : 0;
     return { id: d.id, name: d.name, full_name: d.name, section_name: d.name, members_count: Number(d.members_count) || 0, components: { attendance }, overallScore: attendance };
   });
 }
 
-async function scoreCells(start, end) {
+async function scoreCells(start, end, serviceId) {
+  const serviceFilter = serviceId && serviceId !== 'all' ? ' AND a.service_type_id = ?' : '';
+  const serviceParams = serviceFilter ? [serviceId] : [];
   const rows = await all(`
     SELECT hc.id, hc.name,
       COUNT(DISTINCT hcm.church_member_id) AS members_count
@@ -327,9 +358,9 @@ async function scoreCells(start, end) {
   const att = await all(`
     SELECT hcm.cell_id, AVG(CASE WHEN LOWER(TRIM(a.status))='present' THEN 100.0 ELSE 0 END) AS avg_att
     FROM home_cell_members hcm
-    JOIN attendance a ON a.member_id = hcm.church_member_id AND a.date BETWEEN ? AND ?
+      JOIN attendance a ON a.member_id = hcm.church_member_id AND a.date BETWEEN ? AND ?${serviceFilter}
     GROUP BY hcm.cell_id
-  `, [start, end]);
+  `, [start, end, ...serviceParams]);
   const attMap = Object.fromEntries(att.map(r => [r.cell_id, Math.round(Number(r.avg_att) || 0)]));
   return rows.map(c => {
     const attendance = attMap[c.id] || 0;
@@ -359,13 +390,13 @@ async function buildRanked(scored, weights, season, prevSeason, prevScoresMap) {
 
 // Previous-season scores (recompute for movement).
 async function scoreForSeason(season) {
-  const serviceId = 'all';
+  const serviceId = await resolveRecognitionServiceId('all');
   const [members, leaders, sections, departments, cells, weights] = await withTimeout(Promise.all([
     scoreMembers(season.start, season.end, serviceId),
     scoreLeaders(season.start, season.end, serviceId),
     scoreSections(season.start, season.end, serviceId),
-    scoreDepartments(season.start, season.end),
-    scoreCells(season.start, season.end),
+    scoreDepartments(season.start, season.end, serviceId),
+    scoreCells(season.start, season.end, serviceId),
     loadWeights(),
   ]), 45000, 'scoreForSeason timed out');
   members.forEach(m => { m.overallScore = weighted(m.components, weights.member); });
@@ -419,15 +450,16 @@ function prevSeasonOf(season) {
 // ── Public API ────────────────────────────────────────────────────────────
 async function getDashboard(filter, serviceId, _userId) {
   const season = getFilterRange(filter);
+  const recognitionServiceId = await resolveRecognitionServiceId(serviceId);
   const weights = await loadWeights();
 
   // Parallelize all scoring functions (independent of each other)
   const [members, leaders, sections, departments, cells] = await withTimeout(Promise.all([
-    scoreMembers(season.start, season.end, serviceId),
-    scoreLeaders(season.start, season.end, serviceId),
-    scoreSections(season.start, season.end, serviceId),
-    scoreDepartments(season.start, season.end),
-    scoreCells(season.start, season.end),
+    scoreMembers(season.start, season.end, recognitionServiceId),
+    scoreLeaders(season.start, season.end, recognitionServiceId),
+    scoreSections(season.start, season.end, recognitionServiceId),
+    scoreDepartments(season.start, season.end, recognitionServiceId),
+    scoreCells(season.start, season.end, recognitionServiceId),
   ]), 45000, 'getDashboard scoring timed out');
 
   // Compute previous season scores ONCE (not 5x)
@@ -587,7 +619,8 @@ async function computeAchievements(entities, season, entityType = 'member') {
   return earned.slice(0, 60);
 }
 
-async function getGroupProfile(entityType, entityId, season) {
+async function getGroupProfile(entityType, entityId, season, serviceId) {
+  const recognitionServiceId = await resolveRecognitionServiceId(serviceId);
   let group, members, memberScores;
 
   if (entityType === 'section') {
@@ -619,7 +652,7 @@ async function getGroupProfile(entityType, entityId, season) {
   // Score each member in the group
   const weights = await loadWeights();
   const w = weights.member;
-  memberScores = await scoreMembers(season.start, season.end, 'all');
+  memberScores = await scoreMembers(season.start, season.end, recognitionServiceId);
   const groupMemberScores = memberScores.filter(m => members.some(mem => String(mem.id) === String(m.id)));
   groupMemberScores.forEach(m => {
     m.overallScore = weighted(m.components, w);
@@ -636,8 +669,8 @@ async function getGroupProfile(entityType, entityId, season) {
     `SELECT a.date, a.status FROM attendance a
      JOIN members m ON m.id = a.member_id
      WHERE m.${entityType === 'section' ? 'section_id = ?' : entityType === 'department' ? 'id IN (SELECT member_id FROM department_members WHERE department_id = ?)' : 'id IN (SELECT church_member_id FROM home_cell_members WHERE cell_id = ?)'}
-     AND a.date BETWEEN ? AND ?`,
-    [entityId, season.start, season.end]
+     AND a.date BETWEEN ? AND ? AND a.service_type_id = ?`,
+    [entityId, season.start, season.end, recognitionServiceId]
   );
   const presentCount = attRows.filter(r => (r.status || '').toLowerCase() === 'present').length;
   const totalRecords = attRows.length;
@@ -657,9 +690,9 @@ async function getGroupProfile(entityType, entityId, season) {
        SUM(CASE WHEN LOWER(TRIM(a.status))='present' THEN 1 ELSE 0 END) AS present
      FROM attendance a
      JOIN members m ON m.id = a.member_id
-     WHERE ${memberCond} AND a.date BETWEEN ? AND ?
+      WHERE ${memberCond} AND a.date BETWEEN ? AND ? AND a.service_type_id = ?
      GROUP BY ym`,
-    [entityId, overallStart, overallEnd]
+    [entityId, overallStart, overallEnd, recognitionServiceId]
   );
   const rowsByYm = new Map(timelineRows.map((r) => [r.ym, r]));
   const timeline = [];
@@ -681,10 +714,10 @@ async function getGroupProfile(entityType, entityId, season) {
     FROM (
       SELECT member_id, COUNT(*) AS total,
         SUM(CASE WHEN LOWER(TRIM(status))='present' THEN 1 ELSE 0 END) AS present
-      FROM attendance WHERE date BETWEEN ? AND ?
+       FROM attendance WHERE date BETWEEN ? AND ? AND service_type_id = ?
       GROUP BY member_id
     ) sub
-  `, [season.start, season.end]);
+  `, [season.start, season.end, recognitionServiceId]);
   const churchAvg = Math.round(Number(churchAvgRow?.avg_att) || 0);
 
   const level = performanceLevel(avgScore);
@@ -744,11 +777,12 @@ async function getGroupProfile(entityType, entityId, season) {
 
 async function getProfile(entityType, entityId, filter, _userId) {
   const season = getFilterRange(filter);
+  const recognitionServiceId = await resolveRecognitionServiceId('all');
   console.error(`[profile-debug] START getProfile(${entityType}, ${entityId}, ${filter}) season=${season.start}..${season.end}`);
 
   // ── Group profile (section / department / cell) ──
   if (entityType === 'section' || entityType === 'department' || entityType === 'cell') {
-    return await getGroupProfile(entityType, entityId, season);
+    return await getGroupProfile(entityType, entityId, season, recognitionServiceId);
   }
 
   const weights = await loadWeights();
@@ -756,7 +790,7 @@ async function getProfile(entityType, entityId, filter, _userId) {
   let scored = [];
   if (entityType === 'leader') {
     try {
-      scored = await scoreLeaders(season.start, season.end, 'all');
+      scored = await scoreLeaders(season.start, season.end, recognitionServiceId);
       console.error(`[profile-debug] scoreLeaders returned ${scored.length} entities for season ${season.start}..${season.end}`);
     } catch (e) {
       console.error(`[profile-debug] scoreLeaders threw:`, e?.message, e?.stack);
@@ -766,7 +800,7 @@ async function getProfile(entityType, entityId, filter, _userId) {
       scored = [];
     }
   } else {
-    scored = await scoreMembers(season.start, season.end, 'all');
+    scored = await scoreMembers(season.start, season.end, recognitionServiceId);
   }
   const w = entityType === 'leader' ? weights.leader : weights.member;
   let entity = scored.find(e => String(e.id) === String(entityId));
@@ -855,12 +889,12 @@ async function getProfile(entityType, entityId, filter, _userId) {
   // Leader-specific query helpers: attendance by m.leader_id, outreach by o.leader_id
   const isLeader = entityType === 'leader';
   const attQuery = isLeader
-    ? `SELECT a.date, a.status FROM attendance a JOIN members m ON m.id = a.member_id WHERE m.leader_id = ? ORDER BY a.date DESC LIMIT 500`
-    : `SELECT a.date, a.status FROM attendance a WHERE a.member_id = ? ORDER BY a.date ASC`;
+    ? `SELECT a.date, a.status FROM attendance a JOIN members m ON m.id = a.member_id WHERE m.leader_id = ? AND a.service_type_id = ? ORDER BY a.date DESC LIMIT 500`
+    : `SELECT a.date, a.status FROM attendance a WHERE a.member_id = ? AND service_type_id = ? ORDER BY a.date ASC`;
   const attParamId = isLeader ? entityId : targetMemberId;
   const attByMonthQuery = isLeader
-    ? `SELECT ${ymFn} AS ym, COUNT(*) AS total, SUM(CASE WHEN LOWER(TRIM(status))='present' THEN 1 ELSE 0 END) AS present FROM attendance a JOIN members m ON m.id = a.member_id WHERE m.leader_id = ? AND a.date BETWEEN ? AND ? GROUP BY ${ymFn}`
-    : `SELECT ${ymFn} AS ym, COUNT(*) AS total, SUM(CASE WHEN LOWER(TRIM(status))='present' THEN 1 ELSE 0 END) AS present FROM attendance WHERE member_id = ? AND date BETWEEN ? AND ? GROUP BY ${ymFn}`;
+    ? `SELECT ${ymFn} AS ym, COUNT(*) AS total, SUM(CASE WHEN LOWER(TRIM(status))='present' THEN 1 ELSE 0 END) AS present FROM attendance a JOIN members m ON m.id = a.member_id WHERE m.leader_id = ? AND a.date BETWEEN ? AND ? AND a.service_type_id = ? GROUP BY ${ymFn}`
+    : `SELECT ${ymFn} AS ym, COUNT(*) AS total, SUM(CASE WHEN LOWER(TRIM(status))='present' THEN 1 ELSE 0 END) AS present FROM attendance WHERE member_id = ? AND date BETWEEN ? AND ? AND service_type_id = ? GROUP BY ${ymFn}`;
   const outQuery = isLeader
     ? `SELECT ${ymCreated} AS ym, COUNT(*) AS cnt FROM outreach_logs WHERE leader_id = ? AND created_at BETWEEN ? AND ? GROUP BY ${ymCreated}`
     : `SELECT ${ymCreated} AS ym, COUNT(*) AS cnt FROM outreach_logs WHERE member_id = ? AND created_at BETWEEN ? AND ? GROUP BY ${ymCreated}`;
@@ -877,18 +911,18 @@ async function getProfile(entityType, entityId, filter, _userId) {
     });
   try {
     [attRows, departments, churchAvgRow, attRowsByMonth, outRows, conRows, achievements] = await withTimeout(Promise.all([
-    optionalQuery((p) => all(attQuery, p), [attParamId], []),
+    optionalQuery((p) => all(attQuery, p), [attParamId, recognitionServiceId], []),
     optionalQuery((p) => all(`SELECT d.name FROM departments d JOIN department_members dm ON dm.department_id = d.id WHERE dm.member_id = ?`, p), [targetMemberId], []),
     optionalQuery((p) => get(`
       SELECT AVG(CASE WHEN total > 0 THEN CAST(present AS FLOAT) / total * 100 ELSE 0 END) AS avg_att
       FROM (
         SELECT member_id, COUNT(*) AS total,
           SUM(CASE WHEN LOWER(TRIM(status))='present' THEN 1 ELSE 0 END) AS present
-        FROM attendance WHERE date BETWEEN ? AND ?
+        FROM attendance WHERE date BETWEEN ? AND ? AND service_type_id = ?
         GROUP BY member_id
       ) sub
-    `, p), [season.start, season.end], null),
-    optionalQuery((p) => all(attByMonthQuery, p), [attParamId, yearStart, yearEnd], []),
+    `, p), [season.start, season.end, recognitionServiceId], null),
+    optionalQuery((p) => all(attByMonthQuery, p), [attParamId, yearStart, yearEnd, recognitionServiceId], []),
     optionalQuery((p) => all(outQuery, p), [outParamId, yearStart, yearEnd], []),
     optionalQuery((p) => all(
       `SELECT ${ymPayment} AS ym, COUNT(*) AS cnt
@@ -947,10 +981,10 @@ async function getProfile(entityType, entityId, filter, _userId) {
           FROM attendance a
           JOIN members m ON m.id = a.member_id
           JOIN sections s ON s.id = m.section_id
-          WHERE a.date BETWEEN ? AND ? AND s.name = ?
+          WHERE a.date BETWEEN ? AND ? AND a.service_type_id = ? AND s.name = ?
           GROUP BY a.member_id
         ) sub
-      `, [season.start, season.end, entity.section_name]);
+      `, [season.start, season.end, recognitionServiceId, entity.section_name]);
       sectionAvg = Math.round(Number(secRow?.avg_att) || 0);
     } catch (sectionErr) {
       console.error('[profile-debug] section average query failed:', sectionErr?.message || sectionErr);

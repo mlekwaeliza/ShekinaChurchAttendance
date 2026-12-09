@@ -672,7 +672,7 @@ export class PDFReportGenerator {
     const generatedAt = new Date(data.generatedAt || Date.now()).toLocaleDateString();
 
     this.addHeader(
-      'Recognition Report',
+      'Main Service Recognition Report',
       `Annual performance review ${year} | Generated ${generatedAt}`
     );
     this.addSectionTitle('Recognition Highlights');
@@ -735,13 +735,20 @@ export class PDFReportGenerator {
     }
 
     this.checkPageBreak(45);
-    this.addSectionTitle('Annual Context');
+    const sectionRecords = sections.reduce((sum, section) => sum + Number(section.total || 0), 0);
+    const sectionPresent = sections.reduce((sum, section) => sum + Number(section.present || 0), 0);
+    const sectionAttendanceRate = sectionRecords
+      ? `${Math.round((sectionPresent / sectionRecords) * 1000) / 10}%`
+      : '-';
+    this.addSectionTitle('Main Service Context');
     this.addTable(
       ['Measure', 'Annual Result'],
       [
-        ['Services held', data.attendance?.services_held || 0],
-        ['Overall attendance rate', `${data.attendance?.rate || 0}%`],
-        ['Average present per service', data.attendance?.avg_present_per_service || 0],
+        ['Service', data.leaders?.main_service || 'Main service'],
+        ['Main service dates recorded', data.leaders?.expected_service_dates || 0],
+        ['Section attendance records', sectionRecords],
+        ['Present records', sectionPresent],
+        ['Section attendance rate', sectionAttendanceRate],
         ['Expected leader submissions', data.leaders?.expected_submissions || 0],
         ['On-time leader submissions', data.leaders?.on_time || 0],
         ['Late leader submissions', data.leaders?.late || 0],
@@ -749,7 +756,7 @@ export class PDFReportGenerator {
       ]
     );
     this.addNote(
-      'Section ranking uses the annual attendance rate (present records divided by all recorded attendance records). Leaders are ranked using on-time submissions divided by expected submissions; leaders with no submissions are excluded from recognition ranking.'
+      'Section ranking uses the annual Main Service attendance rate (present records divided by all recorded Main Service attendance records). Leaders are ranked using on-time Main Service submissions divided by expected Main Service submissions; leaders with no submissions are excluded from recognition ranking.'
     );
     this.addFooter();
     return this.doc;

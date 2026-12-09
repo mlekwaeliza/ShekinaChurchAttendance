@@ -1140,6 +1140,7 @@ router.get('/annual', async (req, res) => {
         active: leaderBreakdown.length,
         expected_leaders: leadersWithExpected.length,
         main_service: mainService ? mainService.name : null,
+        expected_service_dates: expectedDays.length,
         expected_submissions: leaderTotals.expected,
         submitted: leaderTotals.submitted,
         on_time: leaderTotals.on_time,

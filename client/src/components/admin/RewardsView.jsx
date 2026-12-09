@@ -786,9 +786,23 @@ const RewardsView = () => {
     setError(null);
     try {
       const year = new Date().getFullYear();
-      const response = await adminAPI.reports.getAnnual(year);
+      const [annualResponse, performanceResponse] = await Promise.all([
+        adminAPI.reports.getAnnual(year),
+        adminAPI.getPerformanceDashboard({ filter: 'year' })
+      ]);
+      const sectionScores = performanceResponse.data?.sections || [];
       const generator = new PDFReportGenerator();
-      generator.generateRecognitionReport(response.data);
+      generator.generateRecognitionReport({
+        ...annualResponse.data,
+        sections: sectionScores.map((section) => ({
+          section_id: section.id,
+          section_name: section.name,
+          rate: section.overallScore,
+          present: section.present,
+          total: section.total,
+          on_roll: section.membersCount
+        }))
+      });
       generator.save(`recognition-report-${year}.pdf`);
     } catch (e) {
       setError(
@@ -1094,7 +1108,7 @@ const RewardsView = () => {
                     {t('recognition.title')} — {t('recognition.hallOfFame')}
                   </h2>
                   <p style={{ margin: 0, fontSize: 12, color: '#94A3B8' }}>
-                    {t('pastor.weeklySummary')}
+                    Performance attendance rankings use Main Service records.
                   </p>
                 </div>
               </div>
