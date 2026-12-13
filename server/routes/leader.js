@@ -931,7 +931,8 @@ router.get('/history', async (req, res) => {
       const safeLimit = Number.isInteger(limit) && limit > 0 && limit <= 1000 ? limit : 100;
 
       db.all(`
-        SELECT sl.date, sl.created_at as submitted_at, sl.service_id, st.name as service_name,
+        SELECT sl.date, sl.created_at as submitted_at, sl.service_id, sl.leader_id,
+               st.name as service_name,
                u.full_name as leader_name,
                submitter.full_name as submitted_by_name,
                COUNT(a.id) as records_count
@@ -955,6 +956,42 @@ router.get('/history', async (req, res) => {
     res.json(history);
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch history' });
+  }
+});
+
+// Get the recorded member statuses for a history date and service.
+router.get('/history/:date/attendance', validateDate('date'), async (req, res) => {
+  try {
+    const leaderRecord = await queries.getLeaderByUserId(req.session.userId);
+    if (!leaderRecord) return res.status(404).json({ error: 'Leader record not found' });
+
+    const { date } = req.params;
+    const serviceId = Number(req.query.service_id) || 1;
+    const requestedLeaderId = Number(req.query.leader_id);
+    const canViewSection = Boolean(leaderRecord.is_head);
+    const leaderId = canViewSection && requestedLeaderId ? requestedLeaderId : leaderRecord.id;
+
+    if (canViewSection && requestedLeaderId) {
+      const target = await queries.getLeaderById(leaderId);
+      if (!target || Number(target.section_id) !== Number(leaderRecord.section_id)) {
+        return res.status(403).json({ error: 'Access denied for this leader history' });
+      }
+    }
+
+    const records = await all(
+      `SELECT m.id as member_id, m.full_name, m.membership_id, a.status,
+              submitter.full_name as submitted_by_name
+       FROM attendance a
+       JOIN members m ON m.id = a.member_id
+       LEFT JOIN users submitter ON submitter.id = a.submitted_by
+       WHERE m.leader_id = ? AND a.date = ? AND a.service_type_id = ?
+       ORDER BY m.full_name`,
+      [leaderId, date, serviceId]
+    );
+
+    res.json(records);
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ error: error.message || 'Failed to fetch attendance history' });
   }
 });
 

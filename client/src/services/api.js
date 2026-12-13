@@ -393,6 +393,10 @@ export const leaderAPI = {
       ...(target_leader_id ? { target_leader_id } : {})
     }),
   getHistory: () => api.get('/leader/history'),
+  getHistoryAttendance: (date, serviceId, leaderId) =>
+    api.get(`/leader/history/${date}/attendance`, {
+      params: { service_id: serviceId, ...(leaderId ? { leader_id: leaderId } : {}) }
+    }),
   getMissedSubmissions: () => api.get('/leader/missed-submissions'),
   getSectionPendingSubmissions: () => api.get('/leader/section-pending-submissions'),
   getSectionOverview: (date, serviceId = 1) =>
