@@ -104,13 +104,19 @@ const TrashView = () => {
     }
   };
 
-  const filteredMembers = members.filter((m) => {
-    if (!search) return true;
-    const haystack = [m.full_name, m.membership_id, m.phone, m.email, m.section_name, m.leader_name]
-      .join(' ')
-      .toLowerCase();
-    return haystack.includes(search.toLowerCase());
-  });
+  const filteredMembers = members
+    .filter((m) => {
+      if (!search.trim()) return true;
+      const haystack = [m.full_name, m.membership_id, m.phone, m.email, m.section_name, m.leader_name]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(search.trim().toLowerCase());
+    })
+    .sort((a, b) =>
+      String(a.full_name || '').localeCompare(String(b.full_name || ''), undefined, {
+        sensitivity: 'base'
+      })
+    );
 
   const totalAttendance = members.reduce((sum, m) => sum + R(m.attendance_count), 0);
   const oldestDays = members.reduce((max, m) => Math.max(max, R(m.days_inactive) || 0), 0);
@@ -344,17 +350,17 @@ const TrashView = () => {
       )}
 
       {/* Search */}
-      {members.length > 0 && (
-        <div className="relative">
-          <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-tertiary-label" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search deleted members by name, ID, phone, section..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl text-caption-1 border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background text-label focus:outline-none focus:ring-2 focus:ring-primary-500/30"
-          />
-        </div>
-      )}
+      <div className="relative">
+        <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-tertiary-label" />
+        <input
+          type="search"
+          aria-label="Search deleted members"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search deleted members by name, ID, phone, section..."
+          className="w-full pl-9 pr-3 py-2 rounded-xl text-caption-1 border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background text-label focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+        />
+      </div>
 
       {/* List */}
       {loading ? (
