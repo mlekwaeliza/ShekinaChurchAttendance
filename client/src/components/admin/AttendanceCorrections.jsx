@@ -916,8 +916,17 @@ const AttendanceCorrections = ({ showMessage }) => {
   const [pageSize, setPageSize] = useState(50);
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [filters, setFilters] = useState({ q: '', start_date: '', end_date: '', status: '' });
+  const [filters, setFilters] = useState({
+    q: '',
+    start_date: '',
+    end_date: '',
+    status: '',
+    section_id: '',
+    leader_id: ''
+  });
   const [showFilters, setShowFilters] = useState(false);
+  const [sections, setSections] = useState([]);
+  const [leaders, setLeaders] = useState([]);
   const [memberSuggestions, setMemberSuggestions] = useState([]);
   const [showMemberDropdown, setShowMemberDropdown] = useState(false);
   const searchRef = useRef(null);
@@ -956,6 +965,22 @@ const AttendanceCorrections = ({ showMessage }) => {
         setMlsServices(res.data);
       })
       .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([adminAPI.getSections(), adminAPI.getLeaders()])
+      .then(([sectionsResponse, leadersResponse]) => {
+        if (cancelled) return;
+        setSections(Array.isArray(sectionsResponse.data) ? sectionsResponse.data : []);
+        setLeaders(Array.isArray(leadersResponse.data) ? leadersResponse.data : []);
+      })
+      .catch((error) => {
+        console.error('Failed to load section and leader filters:', error);
+      });
     return () => {
       cancelled = true;
     };
@@ -1014,7 +1039,9 @@ const AttendanceCorrections = ({ showMessage }) => {
         ...(activeFilters.q ? { q: activeFilters.q } : {}),
         ...(activeFilters.start_date ? { start_date: activeFilters.start_date } : {}),
         ...(activeFilters.end_date ? { end_date: activeFilters.end_date } : {}),
-        ...(activeFilters.status ? { status: activeFilters.status } : {})
+        ...(activeFilters.status ? { status: activeFilters.status } : {}),
+        ...(activeFilters.section_id ? { section_id: activeFilters.section_id } : {}),
+        ...(activeFilters.leader_id ? { leader_id: activeFilters.leader_id } : {})
       };
       const res = await adminAPI.searchAttendance(params);
       setRecords(res.data.rows || []);
@@ -1101,7 +1128,14 @@ const AttendanceCorrections = ({ showMessage }) => {
 
   const handleApplyFilters = () => loadFirstPage(filtersRef.current);
   const handleClearFilters = () => {
-    const empty = { q: '', start_date: '', end_date: '', status: '' };
+    const empty = {
+      q: '',
+      start_date: '',
+      end_date: '',
+      status: '',
+      section_id: '',
+      leader_id: ''
+    };
     setFilters(empty);
     filtersRef.current = empty;
     loadFirstPage(empty);
@@ -1150,6 +1184,12 @@ const AttendanceCorrections = ({ showMessage }) => {
   };
 
   const hasDateFilter = Boolean(filters.start_date || filters.end_date);
+  const hasAnyFilter = Boolean(
+    filters.q || hasDateFilter || filters.status || filters.section_id || filters.leader_id
+  );
+  const visibleLeaders = leaders.filter(
+    (leader) => !filters.section_id || Number(leader.section_id) === Number(filters.section_id)
+  );
   const activePreset = (() => {
     if (!hasDateFilter) return null;
     const todayStr = formatLocalDate(new Date());
@@ -1544,7 +1584,7 @@ const AttendanceCorrections = ({ showMessage }) => {
             </div>
 
             {showFilters && (
-              <div className="mt-3 grid grid-cols-1 gap-3 border-t border-black/[0.06] pt-3 sm:grid-cols-4 dark:border-white/[0.08]">
+              <div className="mt-3 grid grid-cols-1 gap-3 border-t border-black/[0.06] pt-3 sm:grid-cols-2 xl:grid-cols-6 dark:border-white/[0.08]">
                 <div>
                   <label className="mb-1 block text-caption-2 font-semibold text-secondary-label">
                     From
@@ -1582,6 +1622,48 @@ const AttendanceCorrections = ({ showMessage }) => {
                     <option value="excused">Excused</option>
                   </select>
                 </div>
+                <div>
+                  <label className="mb-1 block text-caption-2 font-semibold text-secondary-label">
+                    Section
+                  </label>
+                  <select
+                    value={filters.section_id}
+                    onChange={(e) => {
+                      const next = {
+                        ...filtersRef.current,
+                        section_id: e.target.value,
+                        leader_id: ''
+                      };
+                      setFilters(next);
+                      filtersRef.current = next;
+                    }}
+                    className="input h-9 w-full"
+                  >
+                    <option value="">All sections</option>
+                    {sections.map((section) => (
+                      <option key={section.id} value={section.id}>
+                        {section.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-caption-2 font-semibold text-secondary-label">
+                    Leader
+                  </label>
+                  <select
+                    value={filters.leader_id}
+                    onChange={(e) => handleFilterChange('leader_id', e.target.value)}
+                    className="input h-9 w-full"
+                  >
+                    <option value="">All leaders</option>
+                    {visibleLeaders.map((leader) => (
+                      <option key={leader.id} value={leader.id}>
+                        {leader.full_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div className="flex items-end gap-2">
                   <button
                     type="button"
@@ -1609,9 +1691,9 @@ const AttendanceCorrections = ({ showMessage }) => {
                   ? 'Loading…'
                   : total === 0
                     ? 'No records'
-                    : `Showing ${rangeStart}–${rangeEnd} of ${total} record${total === 1 ? '' : 's'}${filters.q || hasDateFilter || filters.status ? ' (filtered)' : ''}`}
+                    : `Showing ${rangeStart}–${rangeEnd} of ${total} record${total === 1 ? '' : 's'}${hasAnyFilter ? ' (filtered)' : ''}`}
               </p>
-              {(filters.q || hasDateFilter || filters.status) && (
+              {hasAnyFilter && (
                 <button
                   type="button"
                   onClick={handleClearFilters}
