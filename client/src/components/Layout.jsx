@@ -235,16 +235,6 @@ const Layout = ({ children, showNav = true }) => {
         ]
       },
       {
-        section: t('nav.sections.recovery', 'RECORDS'),
-        items: [
-          {
-            path: '/admin/trash',
-            label: t('nav.items.deletedMembers', 'Trash / Deleted Members'),
-            icon: Trash2
-          }
-        ]
-      },
-      {
         section: t('nav.sections.ministries'),
         items: [
           { path: '/admin/sections', label: t('nav.items.sections'), icon: Layers },
@@ -341,6 +331,16 @@ const Layout = ({ children, showNav = true }) => {
         items: [
           { path: '/admin/audit', label: t('nav.items.auditLog'), icon: ShieldCheck },
           { path: '/admin/settings', label: t('nav.items.settings'), icon: Settings }
+        ]
+      },
+      {
+        section: t('nav.sections.recovery', 'RECORDS'),
+        items: [
+          {
+            path: '/admin/trash',
+            label: t('nav.items.deletedMembers', 'Trash / Deleted Members'),
+            icon: Trash2
+          }
         ]
       }
     ],
