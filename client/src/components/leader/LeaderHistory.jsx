@@ -5,6 +5,9 @@ import Badge from '../ui/Badge';
 import { parseLocalDate } from '../../utils/date';
 import { leaderAPI } from '../../services/api';
 
+const historyDateKey = (value) =>
+  value instanceof Date ? value.toISOString().slice(0, 10) : String(value || '').slice(0, 10);
+
 const LeaderHistory = ({ history, historyLoading, isHead }) => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [attendance, setAttendance] = useState([]);
@@ -18,7 +21,7 @@ const LeaderHistory = ({ history, historyLoading, isHead }) => {
     setAttendanceLoading(true);
     try {
       const response = await leaderAPI.getHistoryAttendance(
-        row.date,
+        historyDateKey(row.date),
         row.service_id,
         isHead ? row.leader_id : undefined
       );
@@ -44,7 +47,7 @@ const LeaderHistory = ({ history, historyLoading, isHead }) => {
           }}
           className="font-medium text-primary-700 underline decoration-primary-500/40 underline-offset-2 hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
         >
-          {parseLocalDate(row.date).toLocaleDateString(undefined, {
+          {parseLocalDate(historyDateKey(row.date)).toLocaleDateString(undefined, {
             weekday: 'short',
             year: 'numeric',
             month: 'short',
@@ -150,7 +153,7 @@ const LeaderHistory = ({ history, historyLoading, isHead }) => {
                   className="text-headline font-semibold text-label"
                 >
                   Attendance for{' '}
-                  {parseLocalDate(selectedDate.date).toLocaleDateString(undefined, {
+                  {parseLocalDate(historyDateKey(selectedDate.date)).toLocaleDateString(undefined, {
                     year: 'numeric',
                     month: 'long',
                     day: 'numeric'
