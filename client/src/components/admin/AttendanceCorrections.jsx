@@ -1608,13 +1608,13 @@ const AttendanceCorrections = ({ showMessage }) => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-caption-2 font-semibold text-secondary-label">
+                  <label className="mb-1 block text-caption-2 font-semibold text-label">
                     Status
                   </label>
                   <select
                     value={filters.status}
                     onChange={(e) => handleFilterChange('status', e.target.value)}
-                    className="input h-9 w-full"
+                    className="input attendance-filter-select h-9 w-full font-medium text-label"
                   >
                     <option value="">All</option>
                     <option value="present">Present</option>
@@ -1623,7 +1623,7 @@ const AttendanceCorrections = ({ showMessage }) => {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-caption-2 font-semibold text-secondary-label">
+                  <label className="mb-1 block text-caption-2 font-semibold text-label">
                     Section
                   </label>
                   <select
@@ -1637,7 +1637,7 @@ const AttendanceCorrections = ({ showMessage }) => {
                       setFilters(next);
                       filtersRef.current = next;
                     }}
-                    className="input h-9 w-full"
+                    className="input attendance-filter-select h-9 w-full font-medium text-label"
                   >
                     <option value="">All sections</option>
                     {sections.map((section) => (
@@ -1648,13 +1648,13 @@ const AttendanceCorrections = ({ showMessage }) => {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-caption-2 font-semibold text-secondary-label">
+                  <label className="mb-1 block text-caption-2 font-semibold text-label">
                     Leader
                   </label>
                   <select
                     value={filters.leader_id}
                     onChange={(e) => handleFilterChange('leader_id', e.target.value)}
-                    className="input h-9 w-full"
+                    className="input attendance-filter-select h-9 w-full font-medium text-label"
                   >
                     <option value="">All leaders</option>
                     {visibleLeaders.map((leader) => (

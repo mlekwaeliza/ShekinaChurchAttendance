@@ -588,6 +588,24 @@
   box-shadow: 0 0 0 3px rgba(20, 168, 150, 0.2);
 }
 
+.attendance-filter-select {
+  color-scheme: light;
+}
+
+.attendance-filter-select option {
+  color: #111827;
+  background-color: #ffffff;
+}
+
+.dark .attendance-filter-select {
+  color-scheme: dark;
+}
+
+.dark .attendance-filter-select option {
+  color: #f9fafb;
+  background-color: #1f2937;
+}
+
 /* ===== Shekina product identity ===== */
 .brand-mark-symbol {
   @apply relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white;
