@@ -613,7 +613,7 @@ const MemberDirectory = ({
         const ag = String(m.age_group || '').toLowerCase();
         switch (ageGroupFilter) {
           case 'children':
-            return /(child|infant|toddler|pre-teen|kid)/.test(ag);
+            return /(child|infant|toddler|pre.?teen|kid|0\s*[-–]\s*12|under\s*18|minor)/.test(ag);
           case 'youth':
             return /(teen|youth)/.test(ag);
           case 'adult':

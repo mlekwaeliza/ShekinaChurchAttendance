@@ -691,7 +691,18 @@ function createQueries({ run, get, all, usePostgres }) {
       const isPg = String(process.env.DB_CLIENT || '').toLowerCase() === 'postgres';
       const likeClause = isPg ? 'ILIKE' : 'LIKE';
       const patterns = {
-        children: ['%child%', '%infant%', '%toddler%', '%pre-teen%', '%children%'],
+        children: [
+          '%child%',
+          '%infant%',
+          '%toddler%',
+          '%pre-teen%',
+          '%children%',
+          '%kid%',
+          '%0-12%',
+          '%0–12%',
+          '%under 18%',
+          '%minor%'
+        ],
         youth: ['%teen%', '%youth%'],
         adult: ['%adult%'],
         senior: ['%senior%', '%elder%', '%grand%']
