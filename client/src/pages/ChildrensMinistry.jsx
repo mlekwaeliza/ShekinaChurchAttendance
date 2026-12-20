@@ -42,6 +42,9 @@ export default function ChildrensMinistry() {
   });
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedClass, setSelectedClass] = useState('');
+  const [selectedAgeGroup, setSelectedAgeGroup] = useState('');
+  const [selectedSection, setSelectedSection] = useState('');
+  const [selectedLeader, setSelectedLeader] = useState('');
   const [showModal, setShowModal] = useState(null);
   const [formData, setFormData] = useState({});
   const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
@@ -217,15 +220,57 @@ export default function ChildrensMinistry() {
     })
     .map((member) => ({ ...member, id: `member-${member.id}`, is_member_directory_record: true }));
   const childrenDirectory = [...data.children, ...directoryChildren];
-  const filteredChildren = childrenDirectory.filter(
-    (c) =>
-      c.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.parent_guardian_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.membership_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.phone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.section_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.leader_name?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const memberSections = [
+    ...new Map(
+      data.memberChildren
+        .filter((member) => member.section_id && member.section_name)
+        .map((member) => [
+          String(member.section_id),
+          { id: member.section_id, name: member.section_name }
+        ])
+    ).values()
+  ].sort((a, b) => a.name.localeCompare(b.name));
+  const memberLeaders = [
+    ...new Map(
+      data.memberChildren
+        .filter(
+          (member) =>
+            member.leader_id &&
+            member.leader_name &&
+            (!selectedSection || Number(member.section_id) === Number(selectedSection))
+        )
+        .map((member) => [
+          String(member.leader_id),
+          { id: member.leader_id, name: member.leader_name }
+        ])
+    ).values()
+  ].sort((a, b) => a.name.localeCompare(b.name));
+  const filteredChildren = childrenDirectory.filter((child) => {
+    const term = searchTerm.trim().toLowerCase();
+    const searchMatches =
+      !term ||
+      [
+        child.full_name,
+        child.parent_guardian_name,
+        child.membership_id,
+        child.phone,
+        child.parent_guardian_phone,
+        child.section_name,
+        child.leader_name,
+        child.age_group
+      ].some((value) =>
+        String(value || '')
+          .toLowerCase()
+          .includes(term)
+      );
+    return (
+      searchMatches &&
+      (!selectedAgeGroup ||
+        String(child.age_group || '').toLowerCase() === selectedAgeGroup.toLowerCase()) &&
+      (!selectedSection || Number(child.section_id) === Number(selectedSection)) &&
+      (!selectedLeader || Number(child.leader_id) === Number(selectedLeader))
+    );
+  });
   const visibleChildren = filteredChildren.filter(
     (child) => !selectedClass || child.class_id == selectedClass
   );
@@ -480,12 +525,13 @@ export default function ChildrensMinistry() {
       {/* Children Tab */}
       {activeTab === 'children' && (
         <div className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <div className="relative sm:col-span-2 xl:col-span-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-tertiary-label" />
               <input
                 type="text"
-                placeholder="Search children or parents..."
+                placeholder="Search name, parent, ID, phone..."
+                aria-label="Search children and member records"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-black/[0.06] dark:border-white/[0.08] rounded-xl bg-secondary-system-grouped-background text-footnote"
@@ -494,12 +540,57 @@ export default function ChildrensMinistry() {
             <select
               value={selectedClass}
               onChange={(e) => setSelectedClass(e.target.value)}
-              className="w-full sm:w-auto px-4 py-2 border border-black/[0.06] dark:border-white/[0.08] rounded-xl bg-secondary-system-grouped-background text-footnote"
+              aria-label="Filter by class"
+              className="w-full px-4 py-2 border border-black/[0.06] dark:border-white/[0.08] rounded-xl bg-secondary-system-grouped-background text-footnote"
             >
               <option value="">All Classes</option>
               {data.classes.map((cls) => (
                 <option key={cls.id} value={cls.id}>
                   {cls.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={selectedAgeGroup}
+              onChange={(e) => setSelectedAgeGroup(e.target.value)}
+              aria-label="Filter by age group"
+              className="w-full px-4 py-2 border border-black/[0.06] dark:border-white/[0.08] rounded-xl bg-secondary-system-grouped-background text-footnote"
+            >
+              <option value="">All Age Groups</option>
+              {[...new Set(childrenDirectory.map((child) => child.age_group).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b))
+                .map((ageGroup) => (
+                  <option key={ageGroup} value={ageGroup}>
+                    {ageGroup}
+                  </option>
+                ))}
+            </select>
+            <select
+              value={selectedSection}
+              onChange={(e) => {
+                setSelectedSection(e.target.value);
+                setSelectedLeader('');
+              }}
+              aria-label="Filter by section"
+              className="w-full px-4 py-2 border border-black/[0.06] dark:border-white/[0.08] rounded-xl bg-secondary-system-grouped-background text-footnote"
+            >
+              <option value="">All Sections</option>
+              {memberSections.map((section) => (
+                <option key={section.id} value={section.id}>
+                  {section.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={selectedLeader}
+              onChange={(e) => setSelectedLeader(e.target.value)}
+              aria-label="Filter by leader"
+              className="w-full px-4 py-2 border border-black/[0.06] dark:border-white/[0.08] rounded-xl bg-secondary-system-grouped-background text-footnote"
+            >
+              <option value="">All Leaders</option>
+              {memberLeaders.map((leader) => (
+                <option key={leader.id} value={leader.id}>
+                  {leader.name}
                 </option>
               ))}
             </select>
