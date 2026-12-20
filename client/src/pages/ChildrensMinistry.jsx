@@ -63,16 +63,36 @@ export default function ChildrensMinistry() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [classes, teachers, children, promotions, dashboard] = await Promise.all([
+      const results = await Promise.allSettled([
         adminAPI.children.getClasses(),
         adminAPI.children.getTeachers(),
         adminAPI.children.getChildren(),
         adminAPI.children.getPromotions(),
         adminAPI.children.getDashboard()
       ]);
-      setData({ classes, teachers, children, promotions, dashboard });
+      const values = results.map((result, index) => {
+        if (result.status === 'fulfilled') return result.value.data;
+        console.error('Failed to load children ministry resource:', result.reason);
+        if (index === 4) return {};
+        return [];
+      });
+      const [classes, teachers, children, promotions, dashboard] = values;
+      setData({
+        classes: Array.isArray(classes) ? classes : [],
+        teachers: Array.isArray(teachers) ? teachers : [],
+        children: Array.isArray(children) ? children : [],
+        promotions: Array.isArray(promotions) ? promotions : [],
+        dashboard: dashboard && typeof dashboard === 'object' ? dashboard : {}
+      });
+      if (results[2].status === 'rejected') {
+        showToast(
+          'Could not load children from the database. Please refresh and try again.',
+          'error'
+        );
+      }
     } catch (error) {
       console.error('Failed to load children ministry data:', error);
+      showToast('Failed to load children ministry data.', 'error');
     } finally {
       setLoading(false);
     }
@@ -144,6 +164,9 @@ export default function ChildrensMinistry() {
     (c) =>
       c.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       c.parent_guardian_name?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+  const visibleChildren = filteredChildren.filter(
+    (child) => !selectedClass || child.class_id == selectedClass
   );
 
   const medicalAlerts = data.children.filter((c) => c.medical_notes || c.allergies);
@@ -422,9 +445,22 @@ export default function ChildrensMinistry() {
           </div>
 
           <div className="space-y-2">
-            {filteredChildren
-              .filter((c) => !selectedClass || c.class_id == selectedClass)
-              .map((child) => (
+            {visibleChildren.length === 0 ? (
+              <div className="card p-8 text-center">
+                <Baby className="mx-auto mb-3 h-8 w-8 text-tertiary-label" />
+                <h3 className="text-footnote font-semibold text-label">
+                  {searchTerm || selectedClass
+                    ? 'No children match these filters'
+                    : 'No children registered yet'}
+                </h3>
+                <p className="mt-1 text-caption-1 text-secondary-label">
+                  {searchTerm || selectedClass
+                    ? 'Try a different search or class.'
+                    : 'Register a child to add them to the children directory.'}
+                </p>
+              </div>
+            ) : (
+              visibleChildren.map((child) => (
                 <div key={child.id} className="card p-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3 min-w-0">
@@ -465,7 +501,8 @@ export default function ChildrensMinistry() {
                     </div>
                   </div>
                 </div>
-              ))}
+              ))
+            )}
           </div>
         </div>
       )}
