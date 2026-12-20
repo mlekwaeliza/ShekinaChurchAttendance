@@ -46,6 +46,9 @@ export default function ChildrensMinistry() {
   const [formData, setFormData] = useState({});
   const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
   const [attendanceRecords, setAttendanceRecords] = useState({});
+  const [memberAttendance, setMemberAttendance] = useState([]);
+  const [memberAttendanceLoading, setMemberAttendanceLoading] = useState(false);
+  const [memberAttendanceError, setMemberAttendanceError] = useState('');
   const { showToast } = useToast();
 
   const tabs = [
@@ -60,6 +63,28 @@ export default function ChildrensMinistry() {
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (activeTab !== 'attendance') return undefined;
+    let cancelled = false;
+    setMemberAttendanceLoading(true);
+    setMemberAttendanceError('');
+    adminAPI
+      .getAttendance({ date: attendanceDate })
+      .then((response) => {
+        if (!cancelled) setMemberAttendance(Array.isArray(response.data) ? response.data : []);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setMemberAttendanceError(error.message || 'Could not load member attendance.');
+      })
+      .finally(() => {
+        if (!cancelled) setMemberAttendanceLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, attendanceDate]);
 
   const loadData = async () => {
     try {
@@ -619,6 +644,57 @@ export default function ChildrensMinistry() {
               </div>
             </div>
           )}
+
+          <div className="card p-4">
+            <h3 className="mb-1 font-semibold text-label">Members Directory Children</h3>
+            <p className="mb-4 text-caption-1 text-secondary-label">
+              Attendance from the main member records for{' '}
+              {new Date(`${attendanceDate}T12:00:00`).toLocaleDateString()}.
+            </p>
+            {memberAttendanceLoading ? (
+              <p className="py-4 text-center text-footnote text-secondary-label">
+                Loading attendance…
+              </p>
+            ) : memberAttendanceError ? (
+              <p role="alert" className="py-4 text-center text-footnote text-rose-600">
+                {memberAttendanceError}
+              </p>
+            ) : data.memberChildren.length === 0 ? (
+              <p className="py-4 text-center text-footnote text-secondary-label">
+                No members are currently classified in the Children age group.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {data.memberChildren.map((child) => {
+                  const record = memberAttendance.find(
+                    (attendance) => Number(attendance.member_id) === Number(child.id)
+                  );
+                  const variant =
+                    record?.status === 'present'
+                      ? 'success'
+                      : record?.status === 'absent'
+                        ? 'danger'
+                        : record?.status === 'excused'
+                          ? 'warning'
+                          : 'neutral';
+                  return (
+                    <div
+                      key={child.id}
+                      className="flex items-center justify-between gap-3 rounded-xl bg-system-fill p-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-label">{child.full_name}</p>
+                        <p className="text-caption-2 text-secondary-label">
+                          {child.membership_id || 'No member ID'}
+                        </p>
+                      </div>
+                      <Badge variant={variant}>{record?.status || 'Not recorded'}</Badge>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
