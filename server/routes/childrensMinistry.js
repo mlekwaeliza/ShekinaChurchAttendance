@@ -3,6 +3,7 @@ const router = express.Router();
 const { run, get, all, queries } = require('../database');
 const { logAudit } = require('../utils');
 const { isAuthenticated, requireRole } = require('../middleware/auth');
+const { addDays, formatLocalDate } = require('../utils/date');
 
 // Security fix: this router was previously reachable without any
 // authentication, exposing children's personal and medical data and
@@ -581,15 +582,19 @@ router.get('/dashboard', async (req, res) => {
       ORDER BY cp.promotion_date DESC LIMIT 5
     `);
 
-    const attendanceByClass = await all(`
+    const thirtyDaysAgo = formatLocalDate(addDays(new Date(), -30));
+    const attendanceByClass = await all(
+      `
       SELECT cc.name, 
         COUNT(CASE WHEN ca.status = 'present' THEN 1 END) as present_count,
         COUNT(*) as total_records
       FROM children_attendance ca
       JOIN children_classes cc ON ca.class_id = cc.id
-      WHERE ca.date >= DATE('now', '-30 days')
+      WHERE ca.date >= ?
       GROUP BY cc.id, cc.name
-    `);
+    `,
+      [thirtyDaysAgo]
+    );
 
     const medicalAlerts = await all(`
       SELECT full_name, medical_notes, allergies 

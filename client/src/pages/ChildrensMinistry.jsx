@@ -96,6 +96,9 @@ export default function ChildrensMinistry() {
       if (results[5].status === 'rejected') {
         showToast('Could not load children from the Members Directory.', 'error');
       }
+      if (results[4].status === 'rejected') {
+        showToast('Could not load Children’s Ministry dashboard statistics.', 'error');
+      }
     } catch (error) {
       console.error('Failed to load children ministry data:', error);
       showToast('Failed to load children ministry data.', 'error');
