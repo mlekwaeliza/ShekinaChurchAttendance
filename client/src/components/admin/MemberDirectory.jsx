@@ -614,8 +614,10 @@ const MemberDirectory = ({
         switch (ageGroupFilter) {
           case 'children':
             return /(child|infant|toddler|pre.?teen|kid|0\s*[-–]\s*12|under\s*18|minor)/.test(ag);
+          case 'teenager':
+            return /teenager/.test(ag);
           case 'youth':
-            return /(teen|youth)/.test(ag);
+            return /(teen(?!ager)|youth)/.test(ag);
           case 'adult':
             return /adult/.test(ag);
           case 'senior':
@@ -946,6 +948,7 @@ const MemberDirectory = ({
         {[
           { id: 'all', label: 'All Ages' },
           { id: 'children', label: 'Children' },
+          { id: 'teenager', label: 'Teenager' },
           { id: 'youth', label: 'Youth' },
           { id: 'adult', label: 'Adult' },
           { id: 'senior', label: 'Senior' }
@@ -1087,6 +1090,7 @@ const MemberDirectory = ({
             >
               <option value="all">All Ages</option>
               <option value="children">Children</option>
+              <option value="teenager">Teenager</option>
               <option value="youth">Youth</option>
               <option value="adult">Adult</option>
               <option value="senior">Senior</option>

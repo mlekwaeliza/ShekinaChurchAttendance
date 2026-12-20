@@ -690,6 +690,7 @@ function createQueries({ run, get, all, usePostgres }) {
     getMembersByAgeGroup: (ageGroup) => {
       const isPg = String(process.env.DB_CLIENT || '').toLowerCase() === 'postgres';
       const likeClause = isPg ? 'ILIKE' : 'LIKE';
+      const normalizedAgeGroup = String(ageGroup || '').toLowerCase();
       const patterns = {
         children: [
           '%child%',
@@ -703,11 +704,14 @@ function createQueries({ run, get, all, usePostgres }) {
           '%under 18%',
           '%minor%'
         ],
-        youth: ['%teen%', '%youth%'],
+        youth: ['%youth%', '%teen%'],
+        teenager: ['%teenager%'],
         adult: ['%adult%'],
         senior: ['%senior%', '%elder%', '%grand%']
       };
-      const likePatterns = patterns[ageGroup] || [`%${ageGroup}%`];
+      const likePatterns = patterns[normalizedAgeGroup] || [`%${ageGroup}%`];
+      const excludeTeenager =
+        normalizedAgeGroup === 'youth' ? `AND m.age_group NOT ${likeClause} ?` : '';
       return all(
         `
       SELECT
@@ -725,9 +729,10 @@ function createQueries({ run, get, all, usePostgres }) {
       LEFT JOIN home_cells hc ON hc.id = hcm.cell_id
       WHERE m.is_active = 1
         AND (${likePatterns.map(() => `m.age_group ${likeClause} ?`).join(' OR ')})
+        ${excludeTeenager}
       ORDER BY s.name, m.full_name LIMIT 1000
     `,
-        likePatterns
+        normalizedAgeGroup === 'youth' ? [...likePatterns, '%teenager%'] : likePatterns
       );
     },
     createMember: (

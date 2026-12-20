@@ -76,9 +76,9 @@ const QuickActions = ({ sections = [], leaders = [], showMessage }) => {
   };
 
   const handleSaveMember = async (memberId, data) => {
-    await adminAPI.createMember(data);
+    const response = await adminAPI.createMember(data);
     showMessage?.('Member registered successfully');
-    setShowMemberModal(false);
+    return response;
   };
 
   const handleSaveVisitor = async () => {

@@ -121,6 +121,8 @@ export const adminAPI = {
   updateSection: (id, name) => api.put(`/admin/sections/${id}`, { name }),
   deleteSection: (id) => api.delete(`/admin/sections/${id}`),
   getMembers: (filters = {}) => api.get('/admin/members', { params: filters }),
+  getMemberRelationships: (id) => api.get(`/admin/members/${id}/relationships`),
+  updateMemberRelationships: (id, data) => api.put(`/admin/members/${id}/relationships`, data),
   getMemberAttendanceInsights: () => api.get('/admin/members/attendance-insights'),
   updateMember: (id, data) => api.put(`/admin/members/${id}`, data),
   deleteMember: (id, options = {}) =>

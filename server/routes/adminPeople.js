@@ -457,6 +457,116 @@ router.post('/members/:id/photo', uploadPhoto.single('photo'), async (req, res) 
 });
 
 // PUT update member
+router.get('/members/:id/relationships', async (req, res) => {
+  try {
+    const memberId = Number(req.params.id);
+    if (!Number.isInteger(memberId) || memberId <= 0) {
+      return res.status(400).json({ error: 'Valid member ID required' });
+    }
+
+    const member = await get('SELECT id FROM members WHERE id = ?', [memberId]);
+    if (!member) return res.status(404).json({ error: 'Member not found' });
+
+    const rows = await all(
+      'SELECT relationship_type, related_member_id FROM member_relationships WHERE member_id = ?',
+      [memberId]
+    );
+    const relationships = { mother_id: null, father_id: null, spouse_id: null };
+    rows.forEach((row) => {
+      relationships[`${row.relationship_type}_id`] = row.related_member_id;
+    });
+    res.json(relationships);
+  } catch (error) {
+    console.error('Fetch member relationships error:', error);
+    res.status(500).json({ error: 'Failed to fetch member relationships' });
+  }
+});
+
+router.put('/members/:id/relationships', async (req, res) => {
+  try {
+    const memberId = Number(req.params.id);
+    if (!Number.isInteger(memberId) || memberId <= 0) {
+      return res.status(400).json({ error: 'Valid member ID required' });
+    }
+
+    const member = await get('SELECT id FROM members WHERE id = ? AND is_active = 1', [memberId]);
+    if (!member) return res.status(404).json({ error: 'Active member not found' });
+
+    const parseRelatedId = (value, field) => {
+      if (value === null || value === undefined || value === '') return null;
+      const id = Number(value);
+      if (!Number.isInteger(id) || id <= 0 || id === memberId) {
+        const error = new Error(`Invalid ${field} selection`);
+        error.statusCode = 400;
+        throw error;
+      }
+      return id;
+    };
+    const motherId = parseRelatedId(req.body.mother_id, 'mother');
+    const fatherId = parseRelatedId(req.body.father_id, 'father');
+    const spouseId = parseRelatedId(req.body.spouse_id, 'spouse');
+    if (motherId && motherId === fatherId) {
+      return res.status(400).json({ error: 'Mother and father must be different members' });
+    }
+
+    const relatedIds = [...new Set([motherId, fatherId, spouseId].filter(Boolean))];
+    if (relatedIds.length) {
+      const placeholders = relatedIds.map(() => '?').join(', ');
+      const activeRelatedMembers = await all(
+        `SELECT id FROM members WHERE is_active = 1 AND id IN (${placeholders})`,
+        relatedIds
+      );
+      if (activeRelatedMembers.length !== relatedIds.length) {
+        return res
+          .status(400)
+          .json({ error: 'Selected family member must be active in the directory' });
+      }
+    }
+
+    await transaction(async ({ run }) => {
+      await run(
+        "DELETE FROM member_relationships WHERE member_id = ? AND relationship_type IN ('mother', 'father')",
+        [memberId]
+      );
+      for (const [relationshipType, relatedMemberId] of [
+        ['mother', motherId],
+        ['father', fatherId]
+      ]) {
+        if (relatedMemberId) {
+          await run(
+            'INSERT INTO member_relationships (member_id, related_member_id, relationship_type) VALUES (?, ?, ?)',
+            [memberId, relatedMemberId, relationshipType]
+          );
+        }
+      }
+
+      if (spouseId) {
+        await run(
+          "DELETE FROM member_relationships WHERE relationship_type = 'spouse' AND (member_id IN (?, ?) OR related_member_id IN (?, ?))",
+          [memberId, spouseId, memberId, spouseId]
+        );
+        await run(
+          "INSERT INTO member_relationships (member_id, related_member_id, relationship_type) VALUES (?, ?, 'spouse'), (?, ?, 'spouse')",
+          [memberId, spouseId, spouseId, memberId]
+        );
+      } else {
+        await run(
+          "DELETE FROM member_relationships WHERE relationship_type = 'spouse' AND (member_id = ? OR related_member_id = ?)",
+          [memberId, memberId]
+        );
+      }
+    });
+
+    invalidate('admin-');
+    res.json({ message: 'Member relationships updated' });
+  } catch (error) {
+    console.error('Update member relationships error:', error);
+    res
+      .status(error.statusCode || 500)
+      .json({ error: error.message || 'Failed to update relationships' });
+  }
+});
+
 router.put('/members/:id', async (req, res) => {
   try {
     const {
@@ -1981,7 +2091,7 @@ router.post('/members', async (req, res) => {
     await syncChurchMemberHomeCell(memberId, req.body.home_cell_id || null, req.session.userId);
 
     invalidate('admin-');
-    res.json({ message: 'Member created successfully' });
+    res.json({ message: 'Member created successfully', id: memberId });
   } catch (error) {
     console.error('Create member error:', error);
     res.status(error.statusCode || 500).json({ error: error.message || 'Failed to create member' });

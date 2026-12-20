@@ -83,6 +83,7 @@ const {
   ensureHomeCellSchema,
   ensureEvangelismSchema,
   ensureAttendanceRemindersSchema,
+  ensureMemberRelationshipsSchema,
   migrateLegacyAdminMainServiceSubmissions,
   createChildrensMinistryTables,
   migrateUsersRoleConstraint,
@@ -1221,6 +1222,7 @@ async function startServer() {
     await ensureHomeCellSchema();
     await ensureEvangelismSchema();
     await ensureAttendanceRemindersSchema();
+    await ensureMemberRelationshipsSchema();
     await createChildrensMinistryTables();
     await migrateUsersRoleConstraint();
     await linkUsersToMembers();

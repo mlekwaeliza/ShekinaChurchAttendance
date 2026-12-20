@@ -83,13 +83,16 @@ const AdminDashboard = () => {
   const handleSaveMember = async (memberId, updatedData) => {
     try {
       if (memberMode === 'edit') {
-        await adminAPI.updateMember(memberId, updatedData);
+        const response = await adminAPI.updateMember(memberId, updatedData);
         data.showMessage('Member updated successfully');
+        await data.loadCoreData();
+        return response;
       } else {
-        await adminAPI.createMember(updatedData);
+        const response = await adminAPI.createMember(updatedData);
         data.showMessage('Member added successfully');
+        await data.loadCoreData();
+        return response;
       }
-      await data.loadCoreData();
     } catch (error) {
       alert(`Failed to save: ${error.response?.data?.error || error.message}`);
       throw error;

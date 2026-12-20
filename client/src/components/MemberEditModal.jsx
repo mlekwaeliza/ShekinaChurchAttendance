@@ -16,6 +16,26 @@ import { useModalA11y } from '../hooks/useModalA11y';
 import { handlePhoneChange, capitalizeName, sanitizePhone } from '../utils/phone';
 import PhotoViewer from './PhotoViewer';
 
+const emptyRelationships = { mother_id: '', father_id: '', spouse_id: '' };
+
+function isPotentialFamilyAdult(member) {
+  const ageGroup = String(member.age_group || '').toLowerCase();
+  if (/(child|teen|youth|infant|toddler|kid|minor|under\s*18|0\s*[-–]\s*\d+)/.test(ageGroup)) {
+    return false;
+  }
+
+  if (!member.date_of_birth) return true;
+  const birthDate = new Date(member.date_of_birth);
+  if (Number.isNaN(birthDate.getTime())) return true;
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const hasHadBirthdayThisYear =
+    today.getMonth() > birthDate.getMonth() ||
+    (today.getMonth() === birthDate.getMonth() && today.getDate() >= birthDate.getDate());
+  if (!hasHadBirthdayThisYear) age -= 1;
+  return age >= 18;
+}
+
 const MemberEditModal = ({
   member,
   mode = 'edit',
@@ -58,6 +78,8 @@ const MemberEditModal = ({
   // ── Other state ───────────────────────────────────────────────────────────
   const [serviceTypes, setServiceTypes] = useState([]);
   const [homeCells, setHomeCells] = useState([]);
+  const [relationshipCandidates, setRelationshipCandidates] = useState([]);
+  const [relationships, setRelationships] = useState(emptyRelationships);
   const [saving, setSaving] = useState(false);
   const [auditHistory, setAuditHistory] = useState([]);
   const [auditLoading, setAuditLoading] = useState(false);
@@ -84,6 +106,13 @@ const MemberEditModal = ({
   // ── On open ───────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!isOpen) return;
+
+    setRelationships({ ...emptyRelationships });
+    setRelationshipCandidates([]);
+    adminAPI
+      .getMembers()
+      .then((res) => setRelationshipCandidates(Array.isArray(res.data) ? res.data : []))
+      .catch(() => setRelationshipCandidates([]));
 
     if (mode === 'edit' && member) {
       let parsedOptOut = [];
@@ -117,6 +146,10 @@ const MemberEditModal = ({
         hide_from_birthday_list: !!member.hide_from_birthday_list,
         opt_out_services: parsedOptOut
       });
+      adminAPI
+        .getMemberRelationships(member.id)
+        .then((res) => setRelationships({ ...emptyRelationships, ...(res.data || {}) }))
+        .catch(() => setRelationships({ ...emptyRelationships }));
       loadAuditHistory(member.id);
     } else if (mode === 'add') {
       setSaving(false);
@@ -274,10 +307,31 @@ const MemberEditModal = ({
         phone: sanitizePhone(formData.phone),
         secondary_phone: sanitizePhone(formData.secondary_phone)
       };
+      let savedMemberId = mode === 'edit' ? member.id : null;
       if (mode === 'edit') {
         await onSave(member.id, sanitized);
       } else {
-        await onSave(null, sanitized);
+        const response = await onSave(null, sanitized);
+        savedMemberId = response?.data?.id;
+      }
+
+      if (savedMemberId) {
+        const isChildOrTeenager = /child|teenager/i.test(formData.age_group || '');
+        try {
+          await adminAPI.updateMemberRelationships(savedMemberId, {
+            mother_id: isChildOrTeenager ? relationships.mother_id || null : null,
+            father_id: isChildOrTeenager ? relationships.father_id || null : null,
+            spouse_id:
+              String(formData.marital_status || '').toLowerCase() === 'married'
+                ? relationships.spouse_id || null
+                : null
+          });
+        } catch (error) {
+          alert(
+            `Member saved, but family relationships could not be saved: ${error.response?.data?.error || error.message}`
+          );
+          return;
+        }
       }
       onClose();
     } catch (error) {
@@ -299,6 +353,27 @@ const MemberEditModal = ({
   const currentLeaderInfo = rankedLeaders.find(
     (l) => String(l.leader_id) === String(formData.leader_id)
   );
+  const eligibleFamilyMembers = relationshipCandidates.filter(
+    (candidate) =>
+      String(candidate.id) !== String(member?.id || '') && isPotentialFamilyAdult(candidate)
+  );
+  const mothers = eligibleFamilyMembers.filter(
+    (candidate) => String(candidate.gender || '').toLowerCase() === 'female'
+  );
+  const fathers = eligibleFamilyMembers.filter(
+    (candidate) => String(candidate.gender || '').toLowerCase() === 'male'
+  );
+  const spouseLabel =
+    formData.gender === 'Male' ? 'Wife' : formData.gender === 'Female' ? 'Husband' : 'Spouse';
+  const spouseCandidates = eligibleFamilyMembers.filter((candidate) => {
+    if (formData.gender === 'Male')
+      return String(candidate.gender || '').toLowerCase() === 'female';
+    if (formData.gender === 'Female')
+      return String(candidate.gender || '').toLowerCase() === 'male';
+    return true;
+  });
+  const showParentFields = /child|teenager/i.test(formData.age_group || '');
+  const showSpouseField = String(formData.marital_status || '').toLowerCase() === 'married';
 
   if (!isOpen) return null;
   if (mode === 'edit' && !member) return null;
@@ -821,6 +896,7 @@ const MemberEditModal = ({
                 >
                   <option value="">Select...</option>
                   <option value="Children">Children</option>
+                  <option value="Teenager">Teenager</option>
                   <option value="Youth">Youth</option>
                   <option value="Adult">Adult</option>
                   <option value="Senior">Senior</option>
@@ -847,6 +923,86 @@ const MemberEditModal = ({
               </div>
             </div>
           </div>
+
+          {(showParentFields || showSpouseField) && (
+            <div className="card p-5">
+              <h3 className="section-eyebrow mb-2">Family Relationships</h3>
+              <p className="mb-4 text-sm text-secondary-label">
+                Choose family members who are already in the church directory.
+              </p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {showParentFields && (
+                  <>
+                    {[
+                      { key: 'mother_id', label: 'Mother', candidates: mothers },
+                      { key: 'father_id', label: 'Father', candidates: fathers }
+                    ].map(({ key, label, candidates }) => (
+                      <div key={key}>
+                        <label className="input-label" htmlFor={`relationship-${key}`}>
+                          {label}
+                        </label>
+                        <select
+                          id={`relationship-${key}`}
+                          value={relationships[key] || ''}
+                          onChange={(event) =>
+                            setRelationships((current) => ({
+                              ...current,
+                              [key]: event.target.value
+                            }))
+                          }
+                          className="input"
+                        >
+                          <option value="">Select {label.toLowerCase()}...</option>
+                          {candidates.length > 0 &&
+                            candidates.map((candidate) => (
+                              <option key={candidate.id} value={candidate.id}>
+                                {candidate.full_name} · {candidate.membership_id}
+                              </option>
+                            ))}
+                        </select>
+                        {candidates.length === 0 && (
+                          <p className="mt-1 text-xs text-secondary-label">
+                            No {label.toLowerCase()} records are available in the directory.
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </>
+                )}
+                {showSpouseField && (
+                  <div>
+                    <label className="input-label" htmlFor="relationship-spouse_id">
+                      {spouseLabel}
+                    </label>
+                    <select
+                      id="relationship-spouse_id"
+                      value={relationships.spouse_id || ''}
+                      onChange={(event) =>
+                        setRelationships((current) => ({
+                          ...current,
+                          spouse_id: event.target.value
+                        }))
+                      }
+                      className="input"
+                    >
+                      <option value="">Select {spouseLabel.toLowerCase()}...</option>
+                      {spouseCandidates.length > 0 &&
+                        spouseCandidates.map((candidate) => (
+                          <option key={candidate.id} value={candidate.id}>
+                            {candidate.full_name} · {candidate.membership_id}
+                          </option>
+                        ))}
+                    </select>
+                    {spouseCandidates.length === 0 && (
+                      <p className="mt-1 text-xs text-secondary-label">
+                        No eligible spouse records are available in the directory.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Section 3: Birthday & Privacy */}
