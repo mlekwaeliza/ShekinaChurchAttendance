@@ -36,6 +36,7 @@ export default function ChildrensMinistry() {
     classes: [],
     teachers: [],
     children: [],
+    memberChildren: [],
     promotions: [],
     dashboard: {}
   });
@@ -68,7 +69,8 @@ export default function ChildrensMinistry() {
         adminAPI.children.getTeachers(),
         adminAPI.children.getChildren(),
         adminAPI.children.getPromotions(),
-        adminAPI.children.getDashboard()
+        adminAPI.children.getDashboard(),
+        adminAPI.getMembers({ age_group: 'children' })
       ]);
       const values = results.map((result, index) => {
         if (result.status === 'fulfilled') return result.value.data;
@@ -76,11 +78,12 @@ export default function ChildrensMinistry() {
         if (index === 4) return {};
         return [];
       });
-      const [classes, teachers, children, promotions, dashboard] = values;
+      const [classes, teachers, children, promotions, dashboard, memberChildren] = values;
       setData({
         classes: Array.isArray(classes) ? classes : [],
         teachers: Array.isArray(teachers) ? teachers : [],
         children: Array.isArray(children) ? children : [],
+        memberChildren: Array.isArray(memberChildren) ? memberChildren : [],
         promotions: Array.isArray(promotions) ? promotions : [],
         dashboard: dashboard && typeof dashboard === 'object' ? dashboard : {}
       });
@@ -89,6 +92,9 @@ export default function ChildrensMinistry() {
           'Could not load children from the database. Please refresh and try again.',
           'error'
         );
+      }
+      if (results[5].status === 'rejected') {
+        showToast('Could not load children from the Members Directory.', 'error');
       }
     } catch (error) {
       console.error('Failed to load children ministry data:', error);
@@ -160,10 +166,37 @@ export default function ChildrensMinistry() {
     }
   };
 
-  const filteredChildren = data.children.filter(
+  const linkedMemberIds = new Set(
+    data.children.map((child) => Number(child.member_id)).filter(Number.isFinite)
+  );
+  const ministryChildKeys = new Set(
+    data.children
+      .filter((child) => child.date_of_birth)
+      .map(
+        (child) =>
+          `${String(child.full_name || '')
+            .trim()
+            .toLowerCase()}|${String(child.date_of_birth).slice(0, 10)}`
+      )
+  );
+  const directoryChildren = data.memberChildren
+    .filter((member) => {
+      const memberId = Number(member.id);
+      const personKey = `${String(member.full_name || '')
+        .trim()
+        .toLowerCase()}|${String(member.date_of_birth || '').slice(0, 10)}`;
+      return !linkedMemberIds.has(memberId) && !ministryChildKeys.has(personKey);
+    })
+    .map((member) => ({ ...member, id: `member-${member.id}`, is_member_directory_record: true }));
+  const childrenDirectory = [...data.children, ...directoryChildren];
+  const filteredChildren = childrenDirectory.filter(
     (c) =>
       c.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.parent_guardian_name?.toLowerCase().includes(searchTerm.toLowerCase())
+      c.parent_guardian_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      c.membership_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      c.phone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      c.section_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      c.leader_name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
   const visibleChildren = filteredChildren.filter(
     (child) => !selectedClass || child.class_id == selectedClass
@@ -470,34 +503,44 @@ export default function ChildrensMinistry() {
                       <div className="min-w-0">
                         <h3 className="font-semibold text-label truncate">{child.full_name}</h3>
                         <p className="text-footnote text-secondary-label truncate">
-                          {child.age_group} | Parent: {child.parent_guardian_name || 'N/A'}
-                          {child.parent_guardian_phone && ` | ${child.parent_guardian_phone}`}
+                          {child.is_member_directory_record
+                            ? `${child.age_group || 'Child'} · Member ID: ${child.membership_id || '—'}${child.section_name ? ` · ${child.section_name}` : ''}`
+                            : `${child.age_group || 'Child'} · Parent: ${child.parent_guardian_name || 'N/A'}${child.parent_guardian_phone ? ` · ${child.parent_guardian_phone}` : ''}`}
                         </p>
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      {child.class_name && <Badge variant="info">{child.class_name}</Badge>}
-                      {(child.medical_notes || child.allergies) && (
-                        <Badge variant="warning">
-                          <Heart className="w-3 h-3 mr-1 inline" />
-                          Medical
-                        </Badge>
+                      {child.is_member_directory_record ? (
+                        <Badge variant="neutral">Members Directory</Badge>
+                      ) : (
+                        child.class_name && <Badge variant="info">{child.class_name}</Badge>
                       )}
-                      <button
-                        onClick={() => {
-                          setFormData(child);
-                          setShowModal('child');
-                        }}
-                        className="btn-secondary text-caption-1 px-3 py-1.5"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDelete('child', child.id)}
-                        className="btn-danger text-caption-1 px-3 py-1.5"
-                      >
-                        Delete
-                      </button>
+                      {!child.is_member_directory_record &&
+                        (child.medical_notes || child.allergies) && (
+                          <Badge variant="warning">
+                            <Heart className="w-3 h-3 mr-1 inline" />
+                            Medical
+                          </Badge>
+                        )}
+                      {!child.is_member_directory_record && (
+                        <>
+                          <button
+                            onClick={() => {
+                              setFormData(child);
+                              setShowModal('child');
+                            }}
+                            className="btn-secondary text-caption-1 px-3 py-1.5"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => handleDelete('child', child.id)}
+                            className="btn-danger text-caption-1 px-3 py-1.5"
+                          >
+                            Delete
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
