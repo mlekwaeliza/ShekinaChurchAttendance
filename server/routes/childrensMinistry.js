@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { run, get, all } = require('../database');
+const { run, get, all, queries } = require('../database');
 const { logAudit } = require('../utils');
 const { isAuthenticated, requireRole } = require('../middleware/auth');
 
@@ -513,7 +513,36 @@ router.post('/promotions', async (req, res) => {
 
 router.get('/dashboard', async (req, res) => {
   try {
-    const totalChildren = await get('SELECT COUNT(*) as count FROM children WHERE is_active = 1');
+    const [children, memberChildren] = await Promise.all([
+      all('SELECT member_id, full_name, date_of_birth FROM children WHERE is_active = 1'),
+      queries.getMembersByAgeGroup('children')
+    ]);
+    const linkedMemberIds = new Set(
+      children.map((child) => Number(child.member_id)).filter(Number.isFinite)
+    );
+    const ministryChildKeys = new Set(
+      children
+        .filter((child) => child.date_of_birth)
+        .map((child) => {
+          const dateOfBirth =
+            child.date_of_birth instanceof Date
+              ? child.date_of_birth.toISOString().slice(0, 10)
+              : String(child.date_of_birth).slice(0, 10);
+          return `${String(child.full_name || '')
+            .trim()
+            .toLowerCase()}|${dateOfBirth}`;
+        })
+    );
+    const directoryOnlyChildren = memberChildren.filter((member) => {
+      const dateOfBirth =
+        member.date_of_birth instanceof Date
+          ? member.date_of_birth.toISOString().slice(0, 10)
+          : String(member.date_of_birth || '').slice(0, 10);
+      const personKey = `${String(member.full_name || '')
+        .trim()
+        .toLowerCase()}|${dateOfBirth}`;
+      return !linkedMemberIds.has(Number(member.id)) && !ministryChildKeys.has(personKey);
+    });
     const totalClasses = await get(
       'SELECT COUNT(*) as count FROM children_classes WHERE is_active = 1'
     );
@@ -522,10 +551,27 @@ router.get('/dashboard', async (req, res) => {
     );
 
     const today = new Date().toISOString().split('T')[0];
-    const todayAttendance = await get(
-      'SELECT COUNT(*) as count FROM children_attendance WHERE date = ? AND status = ?',
+    const todayChildAttendance = await all(
+      `SELECT ca.child_id, ch.member_id
+       FROM children_attendance ca
+       JOIN children ch ON ch.id = ca.child_id
+       WHERE ca.date = ? AND ca.status = ?`,
       [today, 'present']
     );
+    const memberAttendance = memberChildren.length
+      ? await all(
+          `SELECT DISTINCT member_id FROM attendance
+           WHERE date = ? AND status = ? AND member_id IN (${memberChildren.map(() => '?').join(',')})`,
+          [today, 'present', ...memberChildren.map((member) => member.id)]
+        )
+      : [];
+    const presentChildKeys = new Set(
+      todayChildAttendance.map((row) =>
+        row.member_id ? `member:${row.member_id}` : `child:${row.child_id}`
+      )
+    );
+    memberAttendance.forEach((row) => presentChildKeys.add(`member:${row.member_id}`));
+    const todayAttendanceCount = presentChildKeys.size;
 
     const recentPromotions = await all(`
       SELECT cp.*, ch.full_name as child_name, tc.name as new_class
@@ -552,10 +598,10 @@ router.get('/dashboard', async (req, res) => {
     `);
 
     res.json({
-      totalChildren: totalChildren?.count || 0,
+      totalChildren: children.length + directoryOnlyChildren.length,
       totalClasses: totalClasses?.count || 0,
       totalTeachers: totalTeachers?.count || 0,
-      todayAttendance: todayAttendance?.count || 0,
+      todayAttendance: todayAttendanceCount,
       recentPromotions,
       attendanceByClass,
       medicalAlerts
