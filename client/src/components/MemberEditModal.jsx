@@ -322,6 +322,7 @@ const MemberEditModal = ({
             mother_id: isChildOrTeenager ? relationships.mother_id || null : null,
             father_id: isChildOrTeenager ? relationships.father_id || null : null,
             spouse_id:
+              !isChildOrTeenager &&
               String(formData.marital_status || '').toLowerCase() === 'married'
                 ? relationships.spouse_id || null
                 : null
@@ -373,7 +374,8 @@ const MemberEditModal = ({
     return true;
   });
   const showParentFields = /child|teenager/i.test(formData.age_group || '');
-  const showSpouseField = String(formData.marital_status || '').toLowerCase() === 'married';
+  const showSpouseField =
+    !showParentFields && String(formData.marital_status || '').toLowerCase() === 'married';
 
   if (!isOpen) return null;
   if (mode === 'edit' && !member) return null;
@@ -928,7 +930,9 @@ const MemberEditModal = ({
             <div className="card p-5">
               <h3 className="section-eyebrow mb-2">Family Relationships</h3>
               <p className="mb-4 text-sm text-secondary-label">
-                Choose family members who are already in the church directory.
+                {showParentFields
+                  ? 'Link this child or teenager to their mother and/or father in the church directory.'
+                  : 'Link this married member to their spouse in the church directory.'}
               </p>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {showParentFields && (
