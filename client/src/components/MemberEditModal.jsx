@@ -36,6 +36,125 @@ function isPotentialFamilyAdult(member) {
   return age >= 18;
 }
 
+const FamilyMemberPicker = ({ id, label, candidates, value, onChange }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const pickerRef = useRef(null);
+  const selectedCandidate = candidates.find((candidate) => String(candidate.id) === String(value));
+  const sortedCandidates = [...candidates].sort((first, second) =>
+    String(first.full_name || '').localeCompare(String(second.full_name || ''), undefined, {
+      sensitivity: 'base'
+    })
+  );
+  const normalizedSearch = searchText.trim().toLocaleLowerCase();
+  const filteredCandidates = normalizedSearch
+    ? sortedCandidates.filter((candidate) =>
+        `${candidate.full_name || ''} ${candidate.membership_id || ''}`
+          .toLocaleLowerCase()
+          .includes(normalizedSearch)
+      )
+    : sortedCandidates;
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event) => {
+      if (pickerRef.current && !pickerRef.current.contains(event.target)) setIsOpen(false);
+    };
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    return () => document.removeEventListener('mousedown', closeOnOutsideClick);
+  }, []);
+
+  const selectCandidate = (candidate) => {
+    onChange(String(candidate.id));
+    setSearchText('');
+    setIsOpen(false);
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      setSearchText('');
+      setIsOpen(false);
+    } else if (event.key === 'Enter' && isOpen && filteredCandidates.length > 0) {
+      event.preventDefault();
+      selectCandidate(filteredCandidates[0]);
+    }
+  };
+
+  return (
+    <div ref={pickerRef} className="relative">
+      <label className="input-label" htmlFor={id}>
+        {label}
+      </label>
+      <input
+        id={id}
+        type="text"
+        role="combobox"
+        aria-expanded={isOpen}
+        aria-controls={`${id}-options`}
+        aria-autocomplete="list"
+        autoComplete="off"
+        value={
+          isOpen
+            ? searchText
+            : selectedCandidate
+              ? `${selectedCandidate.full_name} · ${selectedCandidate.membership_id}`
+              : ''
+        }
+        onFocus={() => {
+          setSearchText('');
+          setIsOpen(true);
+        }}
+        onChange={(event) => {
+          setSearchText(event.target.value);
+          setIsOpen(true);
+        }}
+        onKeyDown={handleKeyDown}
+        placeholder={`Search ${label.toLowerCase()} by name or ID...`}
+        className="input"
+      />
+      {isOpen && (
+        <div
+          id={`${id}-options`}
+          role="listbox"
+          aria-label={`${label} member options`}
+          className="absolute z-30 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-separator bg-system-grouped-background p-1 shadow-lg"
+        >
+          {value && (
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                onChange('');
+                setSearchText('');
+                setIsOpen(false);
+              }}
+              className="block w-full rounded-lg px-3 py-2 text-left text-sm text-secondary-label hover:bg-system-fill"
+            >
+              Clear {label.toLowerCase()} selection
+            </button>
+          )}
+          {filteredCandidates.length > 0 ? (
+            filteredCandidates.map((candidate) => (
+              <button
+                key={candidate.id}
+                type="button"
+                role="option"
+                aria-selected={String(candidate.id) === String(value)}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => selectCandidate(candidate)}
+                className="block w-full rounded-lg px-3 py-2 text-left text-sm text-label hover:bg-system-fill"
+              >
+                {candidate.full_name} · {candidate.membership_id}
+              </button>
+            ))
+          ) : (
+            <p className="px-3 py-2 text-sm text-secondary-label">No matching members.</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const MemberEditModal = ({
   member,
   mode = 'edit',
@@ -359,18 +478,32 @@ const MemberEditModal = ({
       String(candidate.id) !== String(member?.id || '') && isPotentialFamilyAdult(candidate)
   );
   const mothers = eligibleFamilyMembers.filter(
-    (candidate) => String(candidate.gender || '').toLowerCase() === 'female'
+    (candidate) =>
+      String(candidate.gender || '')
+        .trim()
+        .toLowerCase() === 'female'
   );
   const fathers = eligibleFamilyMembers.filter(
-    (candidate) => String(candidate.gender || '').toLowerCase() === 'male'
+    (candidate) =>
+      String(candidate.gender || '')
+        .trim()
+        .toLowerCase() === 'male'
   );
   const spouseLabel =
     formData.gender === 'Male' ? 'Wife' : formData.gender === 'Female' ? 'Husband' : 'Spouse';
   const spouseCandidates = eligibleFamilyMembers.filter((candidate) => {
     if (formData.gender === 'Male')
-      return String(candidate.gender || '').toLowerCase() === 'female';
+      return (
+        String(candidate.gender || '')
+          .trim()
+          .toLowerCase() === 'female'
+      );
     if (formData.gender === 'Female')
-      return String(candidate.gender || '').toLowerCase() === 'male';
+      return (
+        String(candidate.gender || '')
+          .trim()
+          .toLowerCase() === 'male'
+      );
     return true;
   });
   const showParentFields = /child|teenager/i.test(formData.age_group || '');
@@ -942,28 +1075,15 @@ const MemberEditModal = ({
                       { key: 'father_id', label: 'Father', candidates: fathers }
                     ].map(({ key, label, candidates }) => (
                       <div key={key}>
-                        <label className="input-label" htmlFor={`relationship-${key}`}>
-                          {label}
-                        </label>
-                        <select
+                        <FamilyMemberPicker
                           id={`relationship-${key}`}
+                          label={label}
+                          candidates={candidates}
                           value={relationships[key] || ''}
-                          onChange={(event) =>
-                            setRelationships((current) => ({
-                              ...current,
-                              [key]: event.target.value
-                            }))
+                          onChange={(value) =>
+                            setRelationships((current) => ({ ...current, [key]: value }))
                           }
-                          className="input"
-                        >
-                          <option value="">Select {label.toLowerCase()}...</option>
-                          {candidates.length > 0 &&
-                            candidates.map((candidate) => (
-                              <option key={candidate.id} value={candidate.id}>
-                                {candidate.full_name} · {candidate.membership_id}
-                              </option>
-                            ))}
-                        </select>
+                        />
                         {candidates.length === 0 && (
                           <p className="mt-1 text-xs text-secondary-label">
                             No {label.toLowerCase()} records are available in the directory.
@@ -975,28 +1095,15 @@ const MemberEditModal = ({
                 )}
                 {showSpouseField && (
                   <div>
-                    <label className="input-label" htmlFor="relationship-spouse_id">
-                      {spouseLabel}
-                    </label>
-                    <select
+                    <FamilyMemberPicker
                       id="relationship-spouse_id"
+                      label={spouseLabel}
+                      candidates={spouseCandidates}
                       value={relationships.spouse_id || ''}
-                      onChange={(event) =>
-                        setRelationships((current) => ({
-                          ...current,
-                          spouse_id: event.target.value
-                        }))
+                      onChange={(value) =>
+                        setRelationships((current) => ({ ...current, spouse_id: value }))
                       }
-                      className="input"
-                    >
-                      <option value="">Select {spouseLabel.toLowerCase()}...</option>
-                      {spouseCandidates.length > 0 &&
-                        spouseCandidates.map((candidate) => (
-                          <option key={candidate.id} value={candidate.id}>
-                            {candidate.full_name} · {candidate.membership_id}
-                          </option>
-                        ))}
-                    </select>
+                    />
                     {spouseCandidates.length === 0 && (
                       <p className="mt-1 text-xs text-secondary-label">
                         No eligible spouse records are available in the directory.
