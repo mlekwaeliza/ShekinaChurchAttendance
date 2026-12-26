@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { adminAPI } from '../services/api';
 import { useToast } from '../context/ToastContext';
@@ -63,33 +63,7 @@ export default function ChildrensMinistry() {
     { id: 'promotions', label: 'Promotions', icon: TrendingUp }
   ];
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  useEffect(() => {
-    if (activeTab !== 'attendance') return undefined;
-    let cancelled = false;
-    setMemberAttendanceLoading(true);
-    setMemberAttendanceError('');
-    adminAPI
-      .getAttendance({ date: attendanceDate })
-      .then((response) => {
-        if (!cancelled) setMemberAttendance(Array.isArray(response.data) ? response.data : []);
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        setMemberAttendanceError(error.message || 'Could not load member attendance.');
-      })
-      .finally(() => {
-        if (!cancelled) setMemberAttendanceLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab, attendanceDate]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const results = await Promise.allSettled([
@@ -133,7 +107,33 @@ export default function ChildrensMinistry() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  useEffect(() => {
+    if (activeTab !== 'attendance') return undefined;
+    let cancelled = false;
+    setMemberAttendanceLoading(true);
+    setMemberAttendanceError('');
+    adminAPI
+      .getAttendance({ date: attendanceDate })
+      .then((response) => {
+        if (!cancelled) setMemberAttendance(Array.isArray(response.data) ? response.data : []);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setMemberAttendanceError(error.message || 'Could not load member attendance.');
+      })
+      .finally(() => {
+        if (!cancelled) setMemberAttendanceLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, attendanceDate]);
 
   const handleSave = async () => {
     try {
@@ -829,6 +829,7 @@ export default function ChildrensMinistry() {
       {/* Modals */}
       {showModal && (
         <Modal
+          isOpen
           onClose={() => setShowModal(null)}
           title={
             showModal === 'class'
