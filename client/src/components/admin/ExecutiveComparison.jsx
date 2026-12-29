@@ -30,7 +30,6 @@ import {
   RefreshCw,
   HelpCircle
 } from 'lucide-react';
-import { AIExecutiveSummary } from './ReportShared';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pct = (v) => `${Math.round(Number(v || 0) * 10) / 10}%`;
@@ -151,7 +150,7 @@ const VIEWS = [
   { key: 'summary', label: 'Summary' },
   { key: 'matrix', label: 'Matrix' },
   { key: 'rankings', label: 'Rankings' },
-  { key: 'intelligence', label: 'Intelligence' },
+  { key: 'intelligence', label: 'Trend detail' },
   { key: 'actions', label: 'Actions' }
 ];
 
@@ -280,56 +279,6 @@ const ExecutiveComparison = () => {
   const rootCauses = data?.rootCauses || {};
   const actions = asArray(data?.actions);
 
-  // Build trend insights array from the trends object for AIExecutiveSummary
-  const trendInsights = useMemo(() => {
-    const list = [];
-    if (!trends || typeof trends !== 'object') return list;
-    if (trends.classification) {
-      const cls = trends.classification;
-      const type =
-        cls === 'growing' || cls === 'recovering'
-          ? 'success'
-          : cls === 'declining' || cls === 'volatile'
-            ? 'danger'
-            : 'info';
-      const label =
-        cls === 'growing'
-          ? 'Attendance is growing'
-          : cls === 'declining'
-            ? 'Attendance is declining'
-            : cls === 'stable'
-              ? 'Attendance is stable'
-              : cls === 'recovering'
-                ? 'Attendance is recovering'
-                : cls === 'volatile'
-                  ? 'Attendance is volatile'
-                  : `Trend: ${cls}`;
-      list.push({
-        type,
-        text: `${label}. Direction: ${trends.direction != null ? (trends.direction >= 0 ? '+' : '') + trends.direction + '%' : 'N/A'} (${trends.first_period_rate || 0}% → ${trends.last_period_rate || 0}%).`
-      });
-    }
-    if (trends.recent_momentum != null) {
-      list.push({
-        type: trends.recent_momentum >= 0 ? 'success' : 'warning',
-        text: `Recent momentum: ${trends.recent_momentum >= 0 ? '+' : ''}${trends.recent_momentum}% over last 3 periods.`
-      });
-    }
-    asArray(trends.anomalies).forEach((a) => {
-      list.push({
-        type: a.type === 'positive' ? 'success' : 'danger',
-        text: `Anomaly in ${a.period}: ${a.rate}% (${a.deviation > 0 ? '+' : ''}${a.deviation}% deviation).`
-      });
-    });
-    if (trends.average_rate != null) {
-      list.push({
-        type: 'info',
-        text: `Average attendance rate across periods: ${trends.average_rate}%.`
-      });
-    }
-    return list;
-  }, [trends]);
-
   const latestOverall = latestPeriod?.overall || {};
   const prevOverall = prevPeriod?.overall || {};
 
@@ -432,9 +381,6 @@ const ExecutiveComparison = () => {
           {/* ── SUMMARY VIEW ────────────────────────────────────────────── */}
           {view === 'summary' && (
             <div className="space-y-4">
-              {/* AI Executive Summary */}
-              <AIExecutiveSummary insights={trendInsights} actions={actions} />
-
               {/* Executive KPI Cards — 6 meaningful metrics */}
               <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
                 <KpiCard
@@ -1252,7 +1198,7 @@ const ExecutiveComparison = () => {
               <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-5 shadow-card">
                 <h3 className="font-semibold text-label mb-4 flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-primary-600" />
-                  Attendance Trend Intelligence
+                  Attendance trends
                 </h3>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                   <div className="bg-system-fill rounded-xl p-3">
@@ -1545,7 +1491,7 @@ const ExecutiveComparison = () => {
               <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-5 shadow-card">
                 <h3 className="font-semibold text-label mb-4 flex items-center gap-2">
                   <Target className="w-4 h-4 text-rose-500" />
-                  Priority Action Center
+                  Follow-up actions
                 </h3>
                 {actions?.length === 0 ? (
                   <div className="text-center py-8">

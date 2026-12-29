@@ -84,8 +84,8 @@ const LeaderOverview = ({
   ];
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      <section className="card p-6 sm:p-8">
+    <div className="space-y-5">
+      <section className="card p-5 sm:p-6">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-footnote text-secondary-label">
@@ -100,9 +100,7 @@ const LeaderOverview = ({
               </span>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <h2 className="text-title-1 font-semibold text-label">
-                {sectionName || 'Your section'}
-              </h2>
+              <h2 className="workspace-heading">{sectionName || 'Your section'}</h2>
               {isHead && (
                 <span className="inline-flex items-center gap-1 text-footnote font-medium text-amber-700 dark:text-system-yellow">
                   <Crown className="h-3.5 w-3.5" />

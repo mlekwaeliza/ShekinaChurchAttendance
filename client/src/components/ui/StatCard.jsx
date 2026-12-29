@@ -41,7 +41,7 @@ const StatCard = ({
   return (
     <Wrapper
       {...(onClick ? { type: 'button', onClick } : {})}
-      className={`product-surface focus-ring group w-full p-5 text-left transition-shadow duration-200 hover:shadow-card-hover sm:p-6 ${className}`}
+      className={`product-surface stat-card focus-ring group w-full p-5 text-left transition-shadow duration-200 hover:shadow-card-hover sm:p-5 ${className}`}
     >
       <div className="flex items-start justify-between gap-4">
         <p className="min-w-0 break-words text-footnote font-medium leading-5 text-secondary-label">
@@ -49,14 +49,14 @@ const StatCard = ({
         </p>
         {Icon && (
           <div
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${colors.icon}`}
+            className={`stat-card-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${colors.icon}`}
           >
             <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
           </div>
         )}
       </div>
 
-      <p className="mt-2.5 font-display text-[2.25rem] font-semibold leading-none tracking-[-0.025em] text-label tabular-nums">
+      <p className="mt-2.5 font-display stat-card-value font-bold leading-none text-label tabular-nums">
         {value}
       </p>
 

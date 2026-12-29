@@ -1,5 +1,11 @@
 const express = require('express');
-const { queries, run, get, all } = require('../database');
+const { queries, run, get, all, transaction } = require('../database');
+const {
+  saveFinanceRecord,
+  calcFinance,
+  EXPENSE_CATEGORIES
+} = require('../services/financeRecordService');
+const usePostgres = String(process.env.DB_CLIENT || '').toLowerCase() === 'postgres';
 const { isAuthenticated, requireRole } = require('../middleware/auth');
 const multer = require('multer');
 const path = require('path');
@@ -57,154 +63,26 @@ const storage = multer.diskStorage({
   }
 });
 const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
-const EXPENSE_CATEGORIES = new Set([
-  'Food',
-  'Water',
-  'Fruits',
-  'Sugar',
-  'Media',
-  'Visitors',
-  'Transport',
-  'Other'
-]);
-
-function validateExpenses(expenses) {
-  if (!Array.isArray(expenses)) return;
-  for (const expense of expenses) {
-    if (!EXPENSE_CATEGORIES.has(expense.category)) {
-      throw new Error(`Invalid expense category: ${expense.category || 'missing category'}`);
-    }
-    if (!Number.isFinite(Number(expense.amount)) || Number(expense.amount) <= 0) {
-      throw new Error('Every expense must have an amount greater than zero');
-    }
-  }
-}
-
-function calcFinance(morning, afternoon, tithes) {
-  const m = Number(morning) || 0;
-  const a = Number(afternoon) || 0;
-  const t = Number(tithes) || 0;
-  const total = m + a + t;
-  const mission = Math.round(total * 0.1 * 100) / 100;
-  const remaining = Math.round((total - mission) * 100) / 100;
-  const bishop = Math.round(remaining * 0.1 * 100) / 100;
-  const usable = Math.round((remaining - bishop) * 100) / 100;
-  return { total, mission, remaining, bishop, usable };
-}
-
 router.post('/finance/records', async (req, res) => {
   try {
-    const {
-      record_date,
-      morning_offering,
-      afternoon_offering,
-      evangelism_offering,
-      tithe_entries,
-      expenses,
-      notes
-    } = req.body;
-    if (!record_date) return res.status(400).json({ error: 'Record date is required' });
-    validateExpenses(expenses);
-
-    // Create-or-update by date: re-saving the same day updates the existing
-    // record (resetting it to draft so it can be corrected and re-submitted).
-    const existing = await get('SELECT * FROM finance_daily_records WHERE record_date = ?', [
-      record_date
-    ]);
-    if (existing && existing.status === 'approved') {
-      return res.status(409).json({ error: 'Approved records must be sent back before editing' });
-    }
-
-    // ── Save individual tithe entries as Contributions ────────────────────
-    const titheType = await get(`SELECT id FROM contribution_types WHERE name = 'Tithes'`);
-    if (Array.isArray(tithe_entries) && titheType) {
-      // Remove any finance-entered tithes for this date before re-inserting
-      await run(
-        `DELETE FROM contributions WHERE contribution_type_id = ? AND payment_date = ? AND reference_number LIKE 'finance-%'`,
-        [titheType.id, record_date]
-      );
-      for (const entry of tithe_entries) {
-        if (entry.member_id && Number(entry.amount) > 0) {
-          await run(
-            `INSERT INTO contributions (member_id, contribution_type_id, amount, payment_date, payment_method, reference_number, recorded_by) VALUES (?, ?, ?, ?, 'Cash', ?, ?)`,
-            [
-              entry.member_id,
-              titheType.id,
-              Number(entry.amount),
-              record_date,
-              `finance-${record_date}`,
-              req.session.userId
-            ]
-          );
-        }
-      }
-    }
-
-    const tithesResult = await get(
-      `SELECT COALESCE(SUM(amount), 0) as total FROM contributions c JOIN contribution_types ct ON c.contribution_type_id = ct.id WHERE ct.name = 'Tithes' AND c.payment_date = ? AND c.reference_number LIKE 'finance-%'`,
-      [record_date]
-    );
-    const auto_tithes = tithesResult?.total || 0;
-    const c = calcFinance(morning_offering, afternoon_offering, auto_tithes);
-    const recordData = {
-      record_date,
-      morning_offering: Number(morning_offering) || 0,
-      afternoon_offering: Number(afternoon_offering) || 0,
-      evangelism_offering: Number(evangelism_offering) || 0,
-      total_tithes: auto_tithes,
-      total_income: c.total,
-      mission_fund: c.mission,
-      remaining_after_mission: c.remaining,
-      bishop_fund: c.bishop,
-      usable_church_funds: c.usable,
-      notes,
-      created_by: req.session.userId
-    };
-
-    let createdRecord;
-    if (existing) {
-      // Re-saving a submitted/approved/rejected record reverts it to draft
-      // so the corrected figures can be re-submitted and re-approved.
-      recordData.status = 'draft';
-      await queries.updateFinanceRecord(existing.id, recordData);
-      createdRecord = await get('SELECT * FROM finance_daily_records WHERE record_date = ?', [
-        record_date
-      ]);
-    } else {
-      await queries.createFinanceRecord(recordData);
-      createdRecord = await get('SELECT * FROM finance_daily_records WHERE record_date = ?', [
-        record_date
-      ]);
-    }
-    if (!createdRecord) {
-      console.error('Created record not found after write for date:', record_date);
-      return res.status(500).json({ error: 'Failed to create record - database error' });
-    }
-
-    // ── Save expenses (replace existing on update) ─────────────────────────
-    if (existing) {
-      await run(`DELETE FROM finance_expenses WHERE record_id = ?`, [existing.id]);
-    }
-    if (Array.isArray(expenses)) {
-      for (const exp of expenses) {
-        await queries.createFinanceExpense({
-          record_id: createdRecord.id,
-          category: exp.category,
-          amount: Number(exp.amount),
-          description: exp.description || ''
-        });
-      }
-    }
-
-    res.status(existing ? 200 : 201).json({
-      message: existing ? 'Record updated' : 'Record created',
-      record: createdRecord
+    const result = await saveFinanceRecord({
+      transaction,
+      usePostgres,
+      userId: req.session.userId,
+      body: req.body
+    });
+    res.status(result.existing ? 200 : 201).json({
+      message: result.existing ? 'Record updated' : 'Record created',
+      record: result.record
     });
   } catch (err) {
-    const isUnique = /unique|duplicate key/i.test(err.message || '');
-    if (isUnique) return res.status(409).json({ error: 'A record for this date already exists' });
+    if (err.statusCode) return res.status(err.statusCode).json({ error: err.message });
+    if (/unique|duplicate key/i.test(err.message || ''))
+      return res
+        .status(409)
+        .json({ error: 'A record for this date already exists. Reload and retry.' });
     console.error('Error creating finance record:', err);
-    res.status(500).json({ error: 'Failed to create record', details: err.message });
+    res.status(500).json({ error: 'Failed to save record; changes were rolled back' });
   }
 });
 
@@ -255,98 +133,18 @@ router.get('/finance/records/:id', async (req, res) => {
 
 router.put('/finance/records/:id', async (req, res) => {
   try {
-    const existing = await queries.getFinanceRecordById(req.params.id);
-    if (!existing) return res.status(404).json({ error: 'Record not found' });
-    // Approved records must be sent back by an admin before they can be edited.
-    if (existing.status === 'approved')
-      return res.status(409).json({ error: 'Approved records must be sent back before editing' });
-    // Records can be edited at any stage (draft/submitted/approved/rejected);
-    // editing resets the record to draft so corrections re-enter the workflow.
-    const {
-      morning_offering,
-      afternoon_offering,
-      evangelism_offering,
-      notes,
-      tithe_entries,
-      expenses
-    } = req.body;
-    validateExpenses(expenses);
-
-    // ── Save individual tithe entries as Contributions ────────────────────
-    if (Array.isArray(tithe_entries)) {
-      const titheType = await get(`SELECT id FROM contribution_types WHERE name = 'Tithes'`);
-      if (titheType) {
-        // Remove any previously finance-entered tithes for this record date
-        await run(
-          `DELETE FROM contributions WHERE contribution_type_id = ? AND payment_date = ? AND reference_number LIKE 'finance-%'`,
-          [titheType.id, existing.record_date]
-        );
-        for (const entry of tithe_entries) {
-          if (entry.member_id && Number(entry.amount) > 0) {
-            await run(
-              `INSERT INTO contributions (member_id, contribution_type_id, amount, payment_date, payment_method, reference_number, recorded_by) VALUES (?, ?, ?, ?, 'Cash', ?, ?)`,
-              [
-                entry.member_id,
-                titheType.id,
-                Number(entry.amount),
-                existing.record_date,
-                `finance-${req.params.id}`,
-                req.session.userId
-              ]
-            );
-          }
-        }
-      }
-    }
-
-    // ── Save expenses ─────────────────────────────────────────────────────
-    if (Array.isArray(expenses)) {
-      await run(`DELETE FROM finance_expenses WHERE record_id = ?`, [req.params.id]);
-      for (const exp of expenses) {
-        await queries.createFinanceExpense({
-          record_id: req.params.id,
-          category: exp.category,
-          amount: Number(exp.amount),
-          description: exp.description || ''
-        });
-      }
-    }
-
-    // ── Build update payload (recalculate tithes AFTER saving entries) ────
-    const data = {};
-    // Editing any record reverts it to draft so the corrected figures go
-    // back through submission/approval.
-    data.status = 'draft';
-    data.rejection_reason = null;
-    if (morning_offering !== undefined) data.morning_offering = Number(morning_offering);
-    if (afternoon_offering !== undefined) data.afternoon_offering = Number(afternoon_offering);
-    if (evangelism_offering !== undefined) data.evangelism_offering = Number(evangelism_offering);
-    if (notes !== undefined) data.notes = notes;
-
-    // Recalculate tithes total (includes entries just saved above)
-    const tithesResult = await get(
-      `SELECT COALESCE(SUM(amount), 0) as total FROM contributions c JOIN contribution_types ct ON c.contribution_type_id = ct.id WHERE ct.name = 'Tithes' AND c.payment_date = ? AND c.reference_number LIKE 'finance-%'`,
-      [existing.record_date]
-    );
-    const auto_tithes = tithesResult?.total || 0;
-    data.total_tithes = auto_tithes;
-    const c = calcFinance(
-      data.morning_offering ?? existing.morning_offering,
-      data.afternoon_offering ?? existing.afternoon_offering,
-      auto_tithes
-    );
-    Object.assign(data, {
-      total_income: c.total,
-      mission_fund: c.mission,
-      remaining_after_mission: c.remaining,
-      bishop_fund: c.bishop,
-      usable_church_funds: c.usable
+    const result = await saveFinanceRecord({
+      transaction,
+      usePostgres,
+      userId: req.session.userId,
+      recordId: req.params.id,
+      body: req.body
     });
-    await queries.updateFinanceRecord(req.params.id, data);
-    res.json({ message: 'Record updated' });
+    res.json({ message: 'Record updated', record: result.record });
   } catch (err) {
+    if (err.statusCode) return res.status(err.statusCode).json({ error: err.message });
     console.error('Error updating finance record:', err);
-    res.status(500).json({ error: 'Failed to update record', details: err.message });
+    res.status(500).json({ error: 'Failed to save record; changes were rolled back' });
   }
 });
 
@@ -356,7 +154,19 @@ router.delete('/finance/records/:id', async (req, res) => {
     if (!existing) return res.status(404).json({ error: 'Record not found' });
     if (!['draft', 'rejected'].includes(existing.status))
       return res.status(400).json({ error: 'Only draft or rejected records can be deleted' });
-    await queries.deleteFinanceRecord(req.params.id);
+    // A separate finance contribution may still reference this date. Do not
+    // silently leave a daily record's tithe entries orphaned or erase giving history.
+    const removed = await run(
+      "DELETE FROM finance_daily_records WHERE id=? AND status IN ('draft','rejected') AND NOT EXISTS (SELECT 1 FROM contributions c JOIN contribution_types ct ON ct.id=c.contribution_type_id WHERE ct.name='Tithes' AND c.payment_date=finance_daily_records.record_date AND c.reference_number LIKE 'finance-%')",
+      [req.params.id]
+    );
+    if (!removed.changes)
+      return res
+        .status(409)
+        .json({
+          error:
+            'Record changed or has linked tithes. Review and reconcile the tithes before deleting.'
+        });
     res.json({ message: 'Record deleted' });
   } catch (err) {
     console.error('Error deleting finance record:', err);
@@ -370,7 +180,12 @@ router.post('/finance/records/:id/submit', async (req, res) => {
     if (!existing) return res.status(404).json({ error: 'Record not found' });
     if (!['draft', 'rejected'].includes(existing.status))
       return res.status(400).json({ error: 'Only draft or rejected records can be submitted' });
-    await queries.submitFinanceRecord(req.params.id, req.session.userId);
+    const changed = await run(
+      "UPDATE finance_daily_records SET status='submitted', submitted_at=CURRENT_TIMESTAMP, submitted_by=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('draft','rejected')",
+      [req.session.userId, req.params.id]
+    );
+    if (!changed.changes)
+      return res.status(409).json({ error: 'Record changed. Refresh and try again.' });
     res.json({ message: 'Record submitted for approval' });
   } catch (err) {
     console.error('Error submitting finance record:', err);
@@ -381,8 +196,14 @@ router.post('/finance/records/:id/submit', async (req, res) => {
 router.post('/finance/records/:id/expenses', async (req, res) => {
   try {
     const { category, amount, description } = req.body;
-    if (!category || !amount)
-      return res.status(400).json({ error: 'Category and amount are required' });
+    if (
+      !EXPENSE_CATEGORIES.has(category) ||
+      !Number.isFinite(Number(amount)) ||
+      Number(amount) <= 0
+    )
+      return res
+        .status(400)
+        .json({ error: 'A valid expense category and positive amount are required' });
     const existing = await queries.getFinanceRecordById(req.params.id);
     if (!existing) return res.status(404).json({ error: 'Record not found' });
     if (!['draft', 'rejected'].includes(existing.status))
@@ -398,14 +219,20 @@ router.post('/finance/records/:id/expenses', async (req, res) => {
 router.put('/finance/expenses/:id', async (req, res) => {
   try {
     const { category, amount, description } = req.body;
-    if (!category || !amount)
-      return res.status(400).json({ error: 'Category and amount are required' });
-    await queries.updateFinanceExpense(req.params.id, {
-      category,
-      amount,
-      description,
-      receipt_path: undefined
-    });
+    if (
+      !EXPENSE_CATEGORIES.has(category) ||
+      !Number.isFinite(Number(amount)) ||
+      Number(amount) <= 0
+    )
+      return res
+        .status(400)
+        .json({ error: 'A valid expense category and positive amount are required' });
+    const updated = await run(
+      "UPDATE finance_expenses SET category=?, amount=?, description=? WHERE id=? AND EXISTS (SELECT 1 FROM finance_daily_records f WHERE f.id=finance_expenses.record_id AND f.status IN ('draft','rejected'))",
+      [category, Number(amount), description || '', req.params.id]
+    );
+    if (!updated.changes)
+      return res.status(409).json({ error: 'Expense not found or record is not editable' });
     res.json({ message: 'Expense updated' });
   } catch (err) {
     console.error('Error updating expense:', err);
@@ -415,7 +242,12 @@ router.put('/finance/expenses/:id', async (req, res) => {
 
 router.delete('/finance/expenses/:id', async (req, res) => {
   try {
-    await queries.deleteFinanceExpense(req.params.id);
+    const removed = await run(
+      "DELETE FROM finance_expenses WHERE id=? AND EXISTS (SELECT 1 FROM finance_daily_records f WHERE f.id=finance_expenses.record_id AND f.status IN ('draft','rejected'))",
+      [req.params.id]
+    );
+    if (!removed.changes)
+      return res.status(409).json({ error: 'Expense not found or record is not editable' });
     res.json({ message: 'Expense deleted' });
   } catch (err) {
     console.error('Error deleting expense:', err);
@@ -503,7 +335,12 @@ router.put('/finance/records/:id/approve', requireRole(['admin']), async (req, r
     if (!existing) return res.status(404).json({ error: 'Record not found' });
     if (existing.status !== 'submitted')
       return res.status(400).json({ error: 'Only submitted records can be approved' });
-    await queries.approveFinanceRecord(req.params.id, req.session.userId);
+    const changed = await run(
+      "UPDATE finance_daily_records SET status='approved', approved_at=CURRENT_TIMESTAMP, approved_by=?, rejection_reason=NULL, updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='submitted'",
+      [req.session.userId, req.params.id]
+    );
+    if (!changed.changes)
+      return res.status(409).json({ error: 'Record changed. Refresh and try again.' });
     res.json({ message: 'Record approved' });
   } catch (err) {
     console.error('Error approving record:', err);
@@ -519,7 +356,12 @@ router.put('/finance/records/:id/reject', requireRole(['admin']), async (req, re
     if (!existing) return res.status(404).json({ error: 'Record not found' });
     if (existing.status !== 'submitted')
       return res.status(400).json({ error: 'Only submitted records can be rejected' });
-    await queries.rejectFinanceRecord(req.params.id, req.session.userId, reason);
+    const changed = await run(
+      "UPDATE finance_daily_records SET status='rejected', approved_at=CURRENT_TIMESTAMP, approved_by=?, rejection_reason=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='submitted'",
+      [req.session.userId, reason, req.params.id]
+    );
+    if (!changed.changes)
+      return res.status(409).json({ error: 'Record changed. Refresh and try again.' });
     res.json({ message: 'Record rejected' });
   } catch (err) {
     console.error('Error rejecting record:', err);
@@ -556,14 +398,12 @@ router.put('/finance/records/:id/recalculate', async (req, res) => {
     );
     const auto_tithes = tithesResult?.total || 0;
     const c = calcFinance(existing.morning_offering, existing.afternoon_offering, auto_tithes);
-    await queries.updateFinanceRecord(req.params.id, {
-      total_tithes: auto_tithes,
-      total_income: c.total,
-      mission_fund: c.mission,
-      remaining_after_mission: c.remaining,
-      bishop_fund: c.bishop,
-      usable_church_funds: c.usable
-    });
+    const updated = await run(
+      "UPDATE finance_daily_records SET total_tithes=?,total_income=?,mission_fund=?,remaining_after_mission=?,bishop_fund=?,usable_church_funds=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('draft','rejected')",
+      [auto_tithes, c.total, c.mission, c.remaining, c.bishop, c.usable, req.params.id]
+    );
+    if (!updated.changes)
+      return res.status(409).json({ error: 'Send the record back to draft before recalculating.' });
     res.json({ message: 'Tithes recalculated', total_tithes: auto_tithes, ...c });
   } catch (err) {
     console.error('Error recalculating tithes:', err);

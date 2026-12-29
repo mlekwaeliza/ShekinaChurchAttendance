@@ -566,7 +566,7 @@ export class PresentationGenerator {
       [
         {
           label: 'Total Contributions',
-          value: `₦${(overview.total_contributions || 0).toLocaleString()}`,
+          value: `TZS ${(overview.total_contributions || 0).toLocaleString()}`,
           subtitle: 'All types'
         },
         {
@@ -576,7 +576,7 @@ export class PresentationGenerator {
         },
         {
           label: 'Avg/Day',
-          value: `₦${(overview.avg_per_day || 0).toLocaleString()}`,
+          value: `TZS ${(overview.avg_per_day || 0).toLocaleString()}`,
           subtitle: 'Daily average'
         }
       ],
@@ -587,7 +587,7 @@ export class PresentationGenerator {
       this.addTableSlide(
         'Contributions by Type',
         ['Type', 'Total', 'Count'],
-        data.byType.map((t) => [t.type_name, `₦${t.total.toLocaleString()}`, t.count]),
+        data.byType.map((t) => [t.type_name, `TZS ${t.total.toLocaleString()}`, t.count]),
         dateRange
       );
     }
@@ -612,7 +612,7 @@ export class PresentationGenerator {
           .map((c, i) => [
             i + 1,
             c.name,
-            `₦${c.total_contributed.toLocaleString()}`,
+            `TZS ${c.total_contributed.toLocaleString()}`,
             c.contribution_count
           ]),
         dateRange
@@ -848,7 +848,7 @@ export class PresentationGenerator {
       const f = allData.finance.data.overview;
       overviewStats.push({
         label: 'Total Contributions',
-        value: `₦${(f.total_contributions || 0).toLocaleString()}`,
+        value: `TZS ${(f.total_contributions || 0).toLocaleString()}`,
         subtitle: `${f.unique_contributors || 0} contributors`
       });
     }

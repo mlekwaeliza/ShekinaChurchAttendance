@@ -1,11 +1,11 @@
 {
-  "name": "Church Attendance System",
-  "short_name": "Church Attendance",
+  "name": "Shekina Church Management",
+  "short_name": "Shekina",
   "description": "Track and manage church member attendance",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#4f46e5",
+  "background_color": "#f2f5f0",
+  "theme_color": "#172f28",
   "orientation": "portrait-primary",
   "icons": [
     {

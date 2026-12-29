@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { formatLocalDate } from '../utils/date';
 import { useSearchParams } from 'react-router-dom';
 import { adminAPI } from '../services/api';
 import { useToast } from '../context/ToastContext';
@@ -47,7 +48,7 @@ export default function ChildrensMinistry() {
   const [selectedLeader, setSelectedLeader] = useState('');
   const [showModal, setShowModal] = useState(null);
   const [formData, setFormData] = useState({});
-  const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
+  const [attendanceDate, setAttendanceDate] = useState(() => formatLocalDate());
   const [attendanceRecords, setAttendanceRecords] = useState({});
   const [memberAttendance, setMemberAttendance] = useState([]);
   const [memberAttendanceLoading, setMemberAttendanceLoading] = useState(false);

@@ -1,35 +1,16 @@
 import React, { Suspense, lazy, useEffect, useState, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  TrendingUp,
-  TrendingDown,
-  AlertTriangle,
-  Download,
-  Printer,
-  Shield,
-  Award,
-  Clock,
-  Eye,
-  CheckCircle2,
-  Heart,
-  Brain,
-  UserX,
-  Star,
-  Info,
-  ChevronDown,
-  RefreshCw,
-  Sparkles
-} from 'lucide-react';
+import { Download, Printer, RefreshCw } from 'lucide-react';
 import { adminAPI, analyticsAPI } from '../../services/api';
-import { R, asArray, TABS } from './reports/reportShared';
+import { asArray, TABS } from './reports/reportShared';
+import { ReportMetrics, ReportTable, reportNumber, reportPercent } from './reports/ReportOverview';
+import { formatLocalDate } from '../../utils/date';
 
 // Tab modules split into separate chunks — each tab's code (and its
 // data, fetched lazily in batch-4 work) loads only when first visited.
 const ExecutiveComparison = lazy(() => import('./ExecutiveComparison'));
-const ExecutiveSummary = lazy(() => import('./ExecutiveSummary'));
 const DepartmentsTab = lazy(() => import('./reports/DepartmentsTab'));
 const HistoryTab = lazy(() => import('./reports/HistoryTab'));
-const InsightsTab = lazy(() => import('./reports/InsightsTab'));
 const MembersTab = lazy(() => import('./reports/MembersTab'));
 const SectionsTab = lazy(() => import('./reports/SectionsTab'));
 
@@ -51,6 +32,7 @@ const AttendanceReports = ({
   overviewLoading,
   serviceTypes = [],
   selectedServiceId,
+  onServiceChange,
   loadOverview
 }) => {
   const { t } = useTranslation();
@@ -62,8 +44,6 @@ const AttendanceReports = ({
   const [historicalData, setHistoricalData] = useState({});
   const [comparisonMode] = useState('week');
   const [historicalPeriod, setHistoricalPeriod] = useState('monthly');
-  const [customDate1, setCustomDate1] = useState('');
-  const [customDate2, setCustomDate2] = useState('');
   const [secPeriod, setSecPeriod] = useState('month');
   const [secP1Start, setSecP1Start] = useState('');
   const [secP1End, setSecP1End] = useState('');
@@ -97,7 +77,6 @@ const AttendanceReports = ({
   const [memberWeeklyLoading, setMemberWeeklyLoading] = useState(false);
   const [memberWeeksCount, setMemberWeeksCount] = useState(12);
   const [memberView, setMemberView] = useState('matrix');
-  const [quickActionsOpen, setQuickActionsOpen] = useState(false);
 
   useEffect(() => {
     if (filterValue) loadOverview();
@@ -320,26 +299,15 @@ const AttendanceReports = ({
       // head-leader analytics, risk, prev-period leader metrics/retention).
       // memberIntelligence + yearOverYear load lazily per tab below.
       const results = await Promise.allSettled([
-        adminAPI.getAttendancePrediction(),
-        adminAPI.getMemberStreaks(20),
         adminAPI.getLeaderPerformance(startDate90, endDate),
-        analyticsAPI.getRetention(90),
-        analyticsAPI.getSectionComparison(90),
         analyticsAPI.getSectionRankings(90),
-        analyticsAPI.getAIInsights(),
         analyticsAPI.getLeaderRankings(90)
       ]);
-
       const ok = (i) => (results[i].status === 'fulfilled' ? results[i].value?.data : null);
       const core = {
-        prediction: ok(0),
-        streaks: asArray(ok(1)),
-        leaderMetrics: asArray(ok(2)),
-        retention: ok(3) || {},
-        sectionComparison: asArray(ok(4)),
-        sectionRankings: asArray(ok(5)),
-        aiInsights: asArray(ok(6)),
-        leaderRankings: asArray(ok(7))
+        leaderMetrics: asArray(ok(0)),
+        sectionRankings: asArray(ok(1)),
+        leaderRankings: asArray(ok(2))
       };
       const sigChanged = lazySigRef.current !== lazySignature;
       setAnalytics((prev) => ({
@@ -416,12 +384,11 @@ const AttendanceReports = ({
   const currentService = serviceTypes.find((s) => s.id === selectedServiceId);
   const serviceLabel =
     selectedServiceId === 'all' ? 'All Services' : currentService?.name || 'Service';
-  const totalPresent = stats.present || 0;
-  const totalAbsent = stats.absent || 0;
-  const totalExcused = stats.excused || 0;
+  const totalPresent = Number(stats.present || 0);
+  const totalAbsent = Number(stats.absent || 0);
+  const totalExcused = Number(stats.excused || 0);
   const totalMembers = totalPresent + totalAbsent + totalExcused;
   const attendanceRate = totalMembers > 0 ? Math.round((totalPresent / totalMembers) * 100) : 0;
-  const unsubmitted = (stats.total_leaders || 0) - (stats.total_submitted_leaders || 0);
   const openMemberAttendanceDetails = async (member) => {
     setSelectedMemberDetails({ member, records: [], stats: null, date_range: null });
     setMemberDetailsLoading(true);
@@ -439,17 +406,10 @@ const AttendanceReports = ({
     }
   };
 
-  const sectionComparison = useMemo(
-    () => analytics.sectionComparison || [],
-    [analytics.sectionComparison]
-  );
   const sectionRankings = useMemo(
     () => analytics.sectionRankings || [],
     [analytics.sectionRankings]
   );
-  const retention = useMemo(() => analytics.retention || {}, [analytics.retention]);
-  const aiInsights = useMemo(() => analytics.aiInsights || [], [analytics.aiInsights]);
-
   const leaderRankData = useMemo(() => {
     const source = analytics.leaderRankings?.length
       ? analytics.leaderRankings
@@ -465,114 +425,6 @@ const AttendanceReports = ({
       .slice(0, 20);
   }, [analytics.leaderRankings, analytics.leaderMetrics]);
 
-  const insights = useMemo(() => {
-    const list = [];
-    if (attendanceRate >= 80)
-      list.push({
-        type: 'success',
-        text: `Attendance rate is ${attendanceRate}% — strong congregation engagement this period.`,
-        icon: CheckCircle2
-      });
-    else if (attendanceRate < 60)
-      list.push({
-        type: 'danger',
-        text: `Attendance rate dropped to ${attendanceRate}%. Consider outreach to inactive members.`,
-        icon: AlertTriangle
-      });
-
-    if (analytics.prediction?.trend === 'increasing')
-      list.push({
-        type: 'success',
-        text: `Attendance trending upward over ${analytics.prediction.weeks_analyzed || 0} weeks.`,
-        icon: TrendingUp
-      });
-    else if (analytics.prediction?.trend === 'decreasing')
-      list.push({
-        type: 'warning',
-        text: 'Attendance trend is declining. Review recent changes in scheduling or engagement.',
-        icon: TrendingDown
-      });
-
-    if (unsubmitted > 0)
-      list.push({
-        type: 'info',
-        text: `${unsubmitted} leader(s) have not submitted attendance this period.`,
-        icon: Clock
-      });
-    if (leaderRankData.length > 0 && leaderRankData[0].attendance_rate >= 90)
-      list.push({
-        type: 'success',
-        text: `${leaderRankData[0].leader_name} leads with ${R(leaderRankData[0].attendance_rate)}% section attendance.`,
-        icon: Award
-      });
-
-    if (sectionComparison.length > 0) {
-      const best = sectionComparison[0];
-      const worst = sectionComparison[sectionComparison.length - 1];
-      if (best?.attendance_rate >= 80)
-        list.push({
-          type: 'success',
-          text: `${best.name} is top-performing section at ${R(best.attendance_rate)}% attendance.`,
-          icon: Star
-        });
-      if (worst?.attendance_rate < 60)
-        list.push({
-          type: 'danger',
-          text: `${worst.name} needs attention at ${R(worst.attendance_rate)}% attendance.`,
-          icon: AlertTriangle
-        });
-      const lowSections = sectionComparison.filter((s) => s.attendance_rate < 60);
-      if (lowSections.length > 1)
-        list.push({
-          type: 'warning',
-          text: `${lowSections.length} sections below 60% attendance. Targeted outreach recommended.`,
-          icon: Heart
-        });
-    }
-
-    if (analytics.streaks?.length > 0) {
-      const atRisk = analytics.streaks.filter((s) => s.consecutive_absences >= 3);
-      if (atRisk.length > 0)
-        list.push({
-          type: 'danger',
-          text: `${atRisk.length} member(s) missed 3+ consecutive services — follow-up required.`,
-          icon: UserX
-        });
-    }
-
-    if (retention.retention_rate != null) {
-      const rr = R(retention.retention_rate);
-      if (rr >= 80)
-        list.push({ type: 'success', text: `Member retention at ${rr}% — strong.`, icon: Shield });
-      else if (rr < 60)
-        list.push({
-          type: 'warning',
-          text: `Member retention at ${rr}% — re-engagement strategies needed.`,
-          icon: AlertTriangle
-        });
-    }
-
-    if (aiInsights.length > 0)
-      aiInsights.slice(0, 3).forEach((ins) =>
-        list.push({
-          type: ins.type || 'info',
-          text: ins.text || ins.message,
-          icon: ins.icon || Info
-        })
-      );
-
-    return list.slice(0, 12);
-  }, [
-    attendanceRate,
-    analytics.prediction,
-    unsubmitted,
-    leaderRankData,
-    sectionComparison,
-    analytics.streaks,
-    retention,
-    aiInsights
-  ]);
-
   const renderTabContent = () => {
     switch (activeTab) {
       case 'overview':
@@ -585,15 +437,63 @@ const AttendanceReports = ({
         return renderMembersTab();
       case 'history':
         return renderHistoricalTab();
-      case 'ai':
-        return renderInsightsTab();
       default:
         return renderOverviewTab();
     }
   };
 
   const renderOverviewTab = () => {
-    return <ExecutiveSummary days={90} />;
+    if (!overviewData)
+      return (
+        <div className="product-surface p-5 text-sm text-secondary-label">
+          Choose a period to load attendance records.
+        </div>
+      );
+    const leaders = (overviewData.subleaders || []).map((row) => ({
+      ...row,
+      present: row.stats?.present,
+      absent: row.stats?.absent,
+      excused: row.stats?.excused
+    }));
+    const numberColumn = (label, key) => ({ label, key, format: reportNumber, align: 'right' });
+    return (
+      <div className="space-y-4">
+        {overviewData.usedFallback && (
+          <p
+            role="status"
+            className="rounded-lg border border-separator bg-system-background p-3 text-sm text-secondary-label"
+          >
+            No marks in {overviewData.requestedFilterValue}. Showing latest recorded week:{' '}
+            {overviewData.filterValue}.
+          </p>
+        )}
+        <ReportMetrics
+          metrics={[
+            { label: 'Present marks', value: reportNumber(totalPresent) },
+            { label: 'Absent marks', value: reportNumber(totalAbsent) },
+            { label: 'Excused marks', value: reportNumber(totalExcused) },
+            { label: 'Attendance rate', value: totalMembers ? reportPercent(attendanceRate) : '—' },
+            {
+              label: 'Leaders who submitted',
+              value: `${reportNumber(stats.total_submitted_leaders)} / ${reportNumber(stats.total_leaders)}`
+            }
+          ]}
+        />
+        <ReportTable
+          title="Attendance by leader"
+          note="Recorded marks and submission dates in the selected period."
+          rows={leaders}
+          columns={[
+            { label: 'Leader', key: 'leader_name', format: (v) => v || '—' },
+            { label: 'Section', key: 'section_name', format: (v) => v || '—' },
+            numberColumn('Present', 'present'),
+            numberColumn('Absent', 'absent'),
+            numberColumn('Excused', 'excused'),
+            numberColumn('Submission days', 'submissions_count')
+          ]}
+        />
+      </div>
+    );
   };
 
   const renderComparisonTab = () => {
@@ -699,12 +599,7 @@ const AttendanceReports = ({
     />
   );
 
-  const renderInsightsTab = () => (
-    <InsightsTab insights={insights} prediction={analytics.prediction} />
-  );
-
   const downloadCurrentReport = () => {
-    setQuickActionsOpen(false);
     if (activeTab === 'members') {
       window.dispatchEvent(new Event('member-intelligence-download-pdf'));
       return;
@@ -712,124 +607,106 @@ const AttendanceReports = ({
     window.print();
   };
 
+  const changePeriod = (type) => {
+    const now = new Date();
+    const today = formatLocalDate(now);
+    let value = today;
+    if (type === 'monthly') value = today.slice(0, 7);
+    if (type === 'yearly') value = today.slice(0, 4);
+    if (type === 'weekly') {
+      const thursday = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
+      const start = new Date(Date.UTC(thursday.getUTCFullYear(), 0, 1));
+      value = `${thursday.getUTCFullYear()}-W${String(Math.ceil(((thursday - start) / 86400000 + 1) / 7)).padStart(2, '0')}`;
+    }
+    setFilterType(type);
+    setFilterValue(value);
+  };
   return (
-    <div className="space-y-3 animate-fade-in">
-      {/* ── Single Compact Header ── */}
-      <div className="flex items-center justify-between flex-wrap gap-3 px-1">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-system-fill flex items-center justify-center">
-            <Eye className="w-4.5 h-4.5 text-secondary-label" />
-          </div>
-          <div>
-            <h2 className="text-subheadline font-semibold text-label">
-              Executive Attendance Intelligence
-            </h2>
-            <p className="text-caption-1 text-tertiary-label">
-              Numbers-first business intelligence for strategic decisions
-            </p>
-          </div>
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="workspace-kicker mb-1">Attendance</p>
+          <h1 className="workspace-heading">Attendance reports</h1>
+          <p className="mt-1.5 text-sm text-secondary-label">
+            Recorded attendance, submissions and detailed history.
+          </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="relative">
-            <button
-              onClick={() => setQuickActionsOpen((o) => !o)}
-              onBlur={() => setTimeout(() => setQuickActionsOpen(false), 150)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-caption-1 font-medium text-secondary-label hover:text-secondary-label dark:hover:text-tertiary-label border border-black/[0.06] dark:border-white/[0.08] hover:bg-system-fill/50 transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5" /> Actions <ChevronDown className="w-3 h-3" />
-            </button>
-            {quickActionsOpen && (
-              <div className="absolute right-0 top-full mt-1 w-52 rounded-xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] shadow-lg z-50 py-1">
-                {[
-                  {
-                    label: 'Download PDF',
-                    icon: Download,
-                    onClick: downloadCurrentReport,
-                    color: 'text-blue-600'
-                  },
-                  {
-                    label: 'Print Report',
-                    icon: Printer,
-                    onClick: () => window.print(),
-                    color: 'text-secondary-label'
-                  },
-                  {
-                    label: 'Generate AI Report',
-                    icon: Brain,
-                    onClick: () => setActiveTab('ai'),
-                    color: 'text-violet-600'
-                  }
-                ].map(({ label, icon: I, onClick, color }) => (
-                  <button
-                    key={label}
-                    onClick={onClick}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-caption-1 font-medium text-secondary-label hover:bg-system-fill/50 transition-colors"
-                  >
-                    <I className={`w-3.5 h-3.5 ${color}`} /> {label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <button
-            onClick={() => window.print()}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-caption-1 font-medium text-secondary-label hover:text-secondary-label dark:hover:text-tertiary-label border border-black/[0.06] dark:border-white/[0.08] hover:bg-system-fill/50 transition-colors"
-          >
-            <Printer className="w-3.5 h-3.5" /> Print
+        <div className="workspace-toolbar">
+          <button type="button" onClick={downloadCurrentReport} className="btn-secondary">
+            <Download className="h-4 w-4" /> PDF
+          </button>
+          <button type="button" onClick={() => window.print()} className="btn-secondary">
+            <Printer className="h-4 w-4" /> Print
           </button>
           <button
-            onClick={loadAnalytics}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-caption-1 font-medium text-secondary-label hover:text-secondary-label dark:hover:text-tertiary-label border border-black/[0.06] dark:border-white/[0.08] hover:bg-system-fill/50 transition-colors"
+            type="button"
+            onClick={() => {
+              loadOverview();
+              loadAnalytics();
+            }}
+            className="btn-secondary"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Refresh
+            <RefreshCw className="h-4 w-4" /> Refresh
           </button>
         </div>
-      </div>
-
-      {/* ── Single Filter Toolbar ── */}
-      <div className="flex items-center gap-2 flex-wrap px-1">
-        <select
-          value={filterType}
-          onChange={(e) => {
-            setFilterType(e.target.value);
-            setFilterValue('');
-          }}
-          className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background px-3 py-1.5 text-caption-1 font-medium text-secondary-label focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+      </header>
+      {activeTab === 'overview' ? (
+        <section
+          aria-label="Attendance filters"
+          className="product-surface grid grid-cols-1 gap-3 p-4 sm:grid-cols-3"
         >
-          <option value="weekly">This Week</option>
-          <option value="monthly">This Month</option>
-          <option value="yearly">This Year</option>
-          <option value="last7">Last 7 Days</option>
-          <option value="last30">Last 30 Days</option>
-          <option value="last90">Last 90 Days</option>
-          <option value="custom">Custom Date</option>
-        </select>
-        {filterType !== 'custom' ? (
-          <input
-            type="date"
-            value={filterValue || ''}
-            onChange={(e) => setFilterValue(e.target.value)}
-            className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background px-3 py-1.5 text-caption-1 text-secondary-label focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-          />
-        ) : (
-          <div className="flex items-center gap-1">
+          <label className="text-footnote font-semibold text-label">
+            Service
+            <select
+              className="select mt-1.5"
+              value={selectedServiceId}
+              onChange={(e) =>
+                onServiceChange(e.target.value === 'all' ? 'all' : Number(e.target.value))
+              }
+            >
+              <option value="all">All services</option>
+              {serviceTypes.map((service) => (
+                <option key={service.id} value={service.id}>
+                  {service.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-footnote font-semibold text-label">
+            Period
+            <select
+              className="select mt-1.5"
+              value={filterType}
+              onChange={(e) => changePeriod(e.target.value)}
+            >
+              <option value="daily">Day</option>
+              <option value="weekly">Week</option>
+              <option value="monthly">Month</option>
+              <option value="yearly">Year</option>
+            </select>
+          </label>
+          <label className="text-footnote font-semibold text-label">
+            Select period
             <input
-              type="date"
-              value={customDate1}
-              onChange={(e) => setCustomDate1(e.target.value)}
-              className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background px-3 py-1.5 text-caption-1 text-secondary-label focus:outline-none w-32"
+              className="input mt-1.5"
+              type={
+                filterType === 'weekly'
+                  ? 'week'
+                  : filterType === 'monthly'
+                    ? 'month'
+                    : filterType === 'yearly'
+                      ? 'number'
+                      : 'date'
+              }
+              min={filterType === 'yearly' ? 2000 : undefined}
+              max={filterType === 'yearly' ? 2100 : undefined}
+              value={filterValue || ''}
+              onChange={(e) => setFilterValue(e.target.value)}
             />
-            <span className="text-tertiary-label text-caption-1">to</span>
-            <input
-              type="date"
-              value={customDate2}
-              onChange={(e) => setCustomDate2(e.target.value)}
-              className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background px-3 py-1.5 text-caption-1 text-secondary-label focus:outline-none w-32"
-            />
-          </div>
-        )}
-        <div className="flex-1" />
-      </div>
+          </label>
+        </section>
+      ) : null}
 
       {/* ── Primary Navigation (6 tabs) ── */}
       <div className="tab-pills overflow-x-auto">
@@ -837,6 +714,8 @@ const AttendanceReports = ({
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
+            type="button"
+            aria-pressed={activeTab === tab.id}
             className={`tab-pill whitespace-nowrap ${activeTab === tab.id ? 'active' : ''}`}
           >
             <tab.icon className="h-3 w-3" />
@@ -845,7 +724,7 @@ const AttendanceReports = ({
         ))}
       </div>
 
-      {analyticsLoading || overviewLoading ? (
+      {(activeTab === 'overview' ? overviewLoading : analyticsLoading) ? (
         <TabFallback />
       ) : (
         <div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
@@ -77,6 +77,11 @@ const Layout = ({ children, showNav = true }) => {
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [navGroups, setNavGroups] = useState({});
+  const mobileMenuTrigger = useRef(null);
+  const mobileMenuClose = useRef(null);
+  const mobileDrawer = useRef(null);
+  const shellRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [profileDropdown, setProfileDropdown] = useState(false);
@@ -165,7 +170,48 @@ const Layout = ({ children, showNav = true }) => {
   // Close mobile nav on route change
   useEffect(() => {
     setMobileOpen(false);
+    setNavGroups({});
   }, [location.pathname]);
+
+  // A mobile menu is a temporary navigation layer; restore the opener on dismissal.
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const previous = mobileMenuTrigger.current;
+    const timer = setTimeout(() => mobileMenuClose.current?.focus(), 0);
+    const shell = shellRef.current;
+    if (shell) shell.inert = true;
+    const handleKeys = (event) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+      if (event.key !== 'Tab') return;
+      const controls = [
+        ...(mobileDrawer.current?.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled])'
+        ) || [])
+      ].filter((element) => element.getClientRects().length > 0);
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const closeOnResize = (event) => {
+      if (event.matches) setMobileOpen(false);
+    };
+    document.addEventListener('keydown', handleKeys);
+    desktop.addEventListener('change', closeOnResize);
+    return () => {
+      clearTimeout(timer);
+      if (shell) shell.inert = false;
+      document.removeEventListener('keydown', handleKeys);
+      desktop.removeEventListener('change', closeOnResize);
+      previous?.focus();
+    };
+  }, [mobileOpen]);
 
   // Close dropdowns on click outside
   useEffect(() => {
@@ -323,11 +369,11 @@ const Layout = ({ children, showNav = true }) => {
         ]
       },
       {
-        section: t('nav.sections.system', 'INSIGHTS'),
+        section: t('nav.sections.insights', 'Insights'),
         items: [{ path: '/admin/reporting', label: t('nav.items.reports'), icon: FileText }]
       },
       {
-        section: t('nav.sections.system', 'ADMINISTRATION'),
+        section: t('nav.sections.administration', 'Administration'),
         items: [
           { path: '/admin/audit', label: t('nav.items.auditLog'), icon: ShieldCheck },
           { path: '/admin/settings', label: t('nav.items.settings'), icon: Settings }
@@ -478,14 +524,13 @@ const Layout = ({ children, showNav = true }) => {
     accountant: [
       {
         section: 'Dashboard',
-        items: [{ path: '/accountant', label: 'Dashboard', icon: LayoutDashboard, exact: true }]
+        items: [
+          { path: '/accountant', label: 'Finance workspace', icon: LayoutDashboard, exact: true }
+        ]
       },
       {
         section: 'Finance',
-        items: [
-          { path: '/accountant/finance', label: 'Finance Module', icon: Banknote },
-          { path: '/accountant/analytics', label: 'Analytics', icon: BarChart3 }
-        ]
+        items: [{ path: '/accountant/analytics', label: 'Analytics', icon: BarChart3 }]
       },
       {
         section: 'Account',
@@ -558,53 +603,79 @@ const Layout = ({ children, showNav = true }) => {
     children_leader: "Children's Ministry Leader"
   };
 
-  const roleBadgeColor = {
-    admin: 'bg-primary-500/20 text-primary-300',
-    leader: 'bg-emerald-500/20 text-emerald-300',
-    pastor: 'bg-accent-500/20 text-accent-300',
-    evangelist: 'bg-amber-500/20 text-amber-300',
-    accountant: 'bg-cyan-500/20 text-cyan-300',
-    children_leader: 'bg-pink-500/20 text-pink-300'
-  };
-
   // Keep the mobile drawer expanded even when the desktop sidebar is collapsed.
   const navCollapsed = collapsed && !mobileOpen;
 
   // --- Sidebar Content ---
-  const sidebarContent = (
+  const sidebarContent = (isMobile = false) => (
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div
         className={`flex h-[4.5rem] shrink-0 items-center border-b border-white/[0.06] px-4 ${navCollapsed ? 'justify-center' : ''}`}
       >
         <BrandMark compact={navCollapsed} inverse />
+        {isMobile && (
+          <button
+            ref={mobileMenuClose}
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            className="ml-auto rounded-lg p-2 text-white/80 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/70"
+            aria-label="Close navigation"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto scrollbar-hide px-3 py-3 space-y-0.5">
-        {currentNav.map((group, gi) => (
-          <div key={gi}>
-            {!navCollapsed && <div className="sidebar-section-label">{group.section}</div>}
-            {navCollapsed && gi > 0 && <div className="h-px bg-white/[0.07] mx-2 my-2.5" />}
-            {group.items.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item);
-              return (
-                <Link
-                  key={item.path + (item.search || '')}
-                  to={item.path + (item.search || '')}
-                  onClick={() => setMobileOpen(false)}
-                  title={navCollapsed ? item.label : undefined}
-                  aria-current={active ? 'page' : undefined}
-                  className={`sidebar-nav-item ${active ? 'active' : ''} ${navCollapsed ? 'justify-center px-0' : ''}`}
+      <nav
+        aria-label="Primary navigation"
+        className="flex-1 overflow-y-auto scrollbar-thin px-3 py-3 space-y-0.5"
+      >
+        {currentNav.map((group, gi) => {
+          const groupKey = `${user?.role}:${gi}`;
+          const hasActiveItem = group.items.some(isActive);
+          const expanded = navCollapsed || (navGroups[groupKey] ?? (hasActiveItem || gi < 3));
+          return (
+            <div key={groupKey}>
+              {!navCollapsed && (
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={`${isMobile ? 'mobile' : 'desktop'}-nav-group-${gi}`}
+                  onClick={() => setNavGroups((prev) => ({ ...prev, [groupKey]: !expanded }))}
+                  className="sidebar-section-label sidebar-group-toggle mt-2"
                 >
-                  <Icon className="nav-icon" />
-                  {!navCollapsed && <span className="truncate">{item.label}</span>}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+                  <span>{group.section}</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`h-3.5 w-3.5 shrink-0 transition-transform ${expanded ? '' : '-rotate-90'}`}
+                  />
+                </button>
+              )}
+              {navCollapsed && gi > 0 && <div className="h-px bg-white/[0.07] mx-2 my-2.5" />}
+              <div id={`${isMobile ? 'mobile' : 'desktop'}-nav-group-${gi}`} hidden={!expanded}>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(item);
+                  return (
+                    <Link
+                      key={item.path + (item.search || '')}
+                      to={item.path + (item.search || '')}
+                      onClick={() => setMobileOpen(false)}
+                      title={navCollapsed ? item.label : undefined}
+                      aria-current={active ? 'page' : undefined}
+                      className={`sidebar-nav-item ${active ? 'active' : ''} ${navCollapsed ? 'justify-center px-0' : ''}`}
+                    >
+                      <Icon className="nav-icon" />
+                      {!navCollapsed && <span className="min-w-0 leading-snug">{item.label}</span>}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </nav>
 
       {/* Collapse Toggle (desktop only) */}
@@ -623,8 +694,12 @@ const Layout = ({ children, showNav = true }) => {
       <div
         className={`px-3 py-2.5 border-t border-white/[0.06] ${navCollapsed ? 'flex justify-center' : ''}`}
       >
-        <div
-          className={`flex items-center gap-3 ${navCollapsed ? '' : 'p-2 rounded-xl hover:bg-sidebar-hover transition-colors cursor-pointer'}`}
+        <button
+          type="button"
+          aria-label="Account menu"
+          aria-expanded={profileDropdown}
+          disabled={navCollapsed}
+          className={`flex w-full items-center gap-3 text-left ${navCollapsed ? 'justify-center' : 'p-2 rounded-lg hover:bg-sidebar-hover transition-colors cursor-pointer'}`}
           onClick={(e) => {
             e.stopPropagation();
             setProfileDropdown(!profileDropdown);
@@ -643,16 +718,14 @@ const Layout = ({ children, showNav = true }) => {
                 {user?.full_name?.charAt(0)}
               </div>
             )}
-            <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 rounded-full border-2 border-[#0b1a2c]" />
+            <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 rounded-full border-2 border-sidebar" />
           </div>
 
           {!navCollapsed && (
             <div className="flex-1 min-w-0 animate-fade-in">
               <p className="text-sm font-semibold text-white truncate">{user?.full_name}</p>
               <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                <span
-                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${roleBadgeColor[user?.role] || ''}`}
-                >
+                <span className="text-[11px] font-medium text-white/65">
                   {roleLabel[user?.role] || user?.role}
                 </span>
                 {user?.section_name && (
@@ -665,13 +738,13 @@ const Layout = ({ children, showNav = true }) => {
             </div>
           )}
 
-          {!navCollapsed && <ChevronDown className="w-4 h-4 text-sidebar-text/50 shrink-0" />}
-        </div>
+          {!navCollapsed && <ChevronDown className="w-4 h-4 text-sidebar-text/70 shrink-0" />}
+        </button>
 
         {/* Profile Dropdown */}
         {profileDropdown && !navCollapsed && (
           <div
-            className="absolute bottom-20 left-3 right-3 z-50 animate-scale-in rounded-xl border border-white/[0.08] bg-[#101f31] py-1 shadow-popover"
+            className="absolute bottom-20 left-3 right-3 z-50 animate-scale-in rounded-xl border border-white/[0.08] bg-sidebar-hover py-1 shadow-popover"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -720,6 +793,9 @@ const Layout = ({ children, showNav = true }) => {
     <BreadcrumbProvider>
       <RealtimeBridge user={user}>
         <div className="app-canvas min-h-screen overflow-hidden">
+          <a className="workspace-skip" href="#main-content">
+            Skip to content
+          </a>
           {/* Hidden file input for profile uploads */}
           <input
             type="file"
@@ -733,7 +809,7 @@ const Layout = ({ children, showNav = true }) => {
           {/* Mobile Overlay */}
           {mobileOpen && (
             <div
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden"
+              className="fixed inset-0 bg-black/50 z-40 md:hidden"
               onClick={() => setMobileOpen(false)}
             />
           )}
@@ -742,18 +818,25 @@ const Layout = ({ children, showNav = true }) => {
           <aside
             className={`sidebar hidden md:flex ${collapsed ? 'w-sidebar-collapsed' : 'w-sidebar'}`}
           >
-            {sidebarContent}
+            {sidebarContent(false)}
           </aside>
 
           {/* Sidebar - Mobile */}
-          <aside
-            className={`sidebar md:hidden w-sidebar max-w-[85vw] transform transition-transform duration-350 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
-          >
-            {sidebarContent}
-          </aside>
+          {mobileOpen && (
+            <aside
+              ref={mobileDrawer}
+              className="sidebar md:hidden w-sidebar max-w-[88vw]"
+              role="dialog"
+              aria-label="Navigation"
+              aria-modal="true"
+            >
+              {sidebarContent(true)}
+            </aside>
+          )}
 
           {/* Main Content */}
           <div
+            ref={shellRef}
             className={`${collapsed ? 'md:ml-sidebar-collapsed' : 'md:ml-sidebar'} app-shell overflow-hidden`}
           >
             {/* Header */}
@@ -761,16 +844,21 @@ const Layout = ({ children, showNav = true }) => {
               <div className="flex items-center gap-2 sm:gap-4 min-w-0">
                 {/* Mobile menu button */}
                 <button
+                  ref={mobileMenuTrigger}
                   onClick={() => setMobileOpen(true)}
-                  className="header-icon-button focus-ring -ml-1 sm:-ml-2 md:hidden"
+                  className="header-icon-button mobile-nav-trigger focus-ring -ml-1 sm:-ml-2 md:hidden"
                   aria-label="Open navigation"
+                  aria-expanded={mobileOpen}
                 >
                   <Menu className="w-5 h-5" />
                 </button>
 
                 {/* Breadcrumb title */}
                 <div className="min-w-0 flex-1 overflow-hidden">
-                  <Breadcrumbs userRole={user?.role} userName={user?.full_name} />
+                  <span className="text-sm font-bold text-label sm:hidden">Shekina</span>
+                  <div className="hidden sm:block">
+                    <Breadcrumbs userRole={user?.role} userName={user?.full_name} />
+                  </div>
                 </div>
               </div>
 
@@ -779,7 +867,7 @@ const Layout = ({ children, showNav = true }) => {
                 {/* Global search */}
                 <button
                   onClick={() => setSearchOpen(true)}
-                  className="header-icon-button focus-ring sm:hidden"
+                  className="header-icon-button mobile-search-trigger focus-ring sm:hidden"
                   title="Search"
                   aria-label="Search members, reports, and pages"
                 >
@@ -789,11 +877,12 @@ const Layout = ({ children, showNav = true }) => {
                   onClick={() => setSearchOpen(true)}
                   className="focus-ring hidden h-9 min-w-[12.5rem] items-center gap-2 rounded-lg bg-system-fill/70 px-3 text-secondary-label transition-colors hover:bg-system-fill hover:text-label sm:inline-flex dark:bg-white/[0.06] dark:hover:bg-white/[0.1]"
                   title="Search (Ctrl+K)"
+                  aria-label="Open global search"
                 >
                   <Search className="w-4 h-4" />
                   <span className="text-footnote font-medium">Search</span>
                   <kbd className="ml-auto hidden items-center rounded border border-separator/70 bg-system-background px-1.5 py-0.5 text-[11px] font-medium text-secondary-label md:inline-flex dark:border-white/10 dark:bg-white/[0.06]">
-                    ⌘K
+                    Ctrl K
                   </kbd>
                 </button>
                 {/* Live time */}
@@ -859,7 +948,7 @@ const Layout = ({ children, showNav = true }) => {
                 <button
                   onClick={handleRefreshApp}
                   disabled={refreshingApp}
-                  className="header-icon-button focus-ring hidden disabled:cursor-wait disabled:opacity-70 md:inline-flex"
+                  className="header-icon-button header-refresh-button focus-ring hidden disabled:cursor-wait disabled:opacity-70 md:inline-flex"
                   title="Refresh app"
                   aria-label="Refresh app"
                 >
@@ -904,8 +993,12 @@ const Layout = ({ children, showNav = true }) => {
             </header>
 
             {/* Page Content */}
-            <main className="app-shell-scroll overflow-y-auto scroll-smooth px-3 py-4 sm:px-6 lg:px-8 lg:py-7">
-              <div className="animate-fade-in">{children}</div>
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="app-shell-scroll overflow-y-auto px-3.5 py-5 sm:px-6 lg:px-8 lg:py-7"
+            >
+              <div className="workspace-content">{children}</div>
             </main>
           </div>
           {/* Search Modal */}

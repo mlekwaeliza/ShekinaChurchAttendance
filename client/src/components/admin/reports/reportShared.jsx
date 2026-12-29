@@ -7,8 +7,7 @@ import {
   Eye,
   Info,
   Layers,
-  UserCheck,
-  Zap
+  UserCheck
 } from 'lucide-react';
 
 // Shared primitives for the attendance report tabs. Extracted from
@@ -58,8 +57,7 @@ export const TABS = [
   { id: 'compare', label: 'Compare', icon: ArrowUp },
   { id: 'performance', label: 'Performance', icon: Layers },
   { id: 'members', label: 'Members', icon: UserCheck },
-  { id: 'history', label: 'History', icon: Calendar },
-  { id: 'ai', label: 'AI Insights', icon: Zap }
+  { id: 'history', label: 'History', icon: Calendar }
 ];
 
 export const MetricCard = ({

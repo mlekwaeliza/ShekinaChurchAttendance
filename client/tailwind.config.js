@@ -15,17 +15,17 @@ module.exports = {
     extend: {
       colors: {
         primary: {
-          50: '#ECFDF9',
-          100: '#D1FAF2',
-          200: '#A7F3E3',
-          300: '#6EE7D2',
-          400: '#35CBB5',
-          500: '#14A896',
-          600: '#0C8175',
-          700: '#0F6D64',
-          800: '#115750',
-          900: '#124842',
-          950: '#062D2A'
+          50: '#EEF6F2',
+          100: '#DDEDE4',
+          200: '#BBDCCA',
+          300: '#93C7AB',
+          400: '#68AE89',
+          500: '#398361',
+          600: '#28694E',
+          700: '#20553F',
+          800: '#194535',
+          900: '#16382C',
+          950: '#0D251C'
         },
         accent: {
           50: '#FFFBEB',
@@ -40,12 +40,12 @@ module.exports = {
           900: '#78350F'
         },
         sidebar: {
-          DEFAULT: '#0A1628',
-          hover: '#14243B',
-          active: '#173049',
-          border: '#20344D',
-          text: '#D8E4EF',
-          muted: '#7890A8'
+          DEFAULT: '#172F28',
+          hover: '#25453A',
+          active: '#345A49',
+          border: '#365249',
+          text: '#E3EDE6',
+          muted: '#9AB1A0'
         },
 
         // ── Apple semantic backgrounds ──────────────────────────────────
@@ -104,6 +104,7 @@ module.exports = {
         // next so Windows and Android keep the current face; the named
         // SF Pro entries cover machines with the font installed manually.
         sans: [
+          'DM Sans',
           '-apple-system',
           'BlinkMacSystemFont',
           'SF Pro Text',
@@ -115,6 +116,7 @@ module.exports = {
           'sans-serif'
         ],
         display: [
+          'DM Sans',
           '-apple-system',
           'BlinkMacSystemFont',
           'SF Pro Display',
@@ -274,9 +276,9 @@ module.exports = {
       },
       spacing: {
         4.5: '1.125rem',
-        sidebar: '16rem',
+        sidebar: '16.5rem',
         'sidebar-collapsed': '4.5rem',
-        header: '4rem'
+        header: '3.75rem'
       },
       transitionDuration: {
         250: '250ms',
