@@ -1,5 +1,5 @@
 // Bump this whenever a frontend release must replace previously cached assets.
-const CACHE_NAME = 'church-attendance-v15';
+const CACHE_NAME = 'church-attendance-v16';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
