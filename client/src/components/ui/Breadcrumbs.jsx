@@ -16,6 +16,9 @@ const Breadcrumbs = ({ userRole, userName }) => {
     admin: { label: 'Admin' },
     leader: { label: userRole === 'leader' && userName ? userName : 'Leader' },
     pastor: { label: 'Pastor' },
+    accountant: { label: 'Finance' },
+    evangelist: { label: 'Evangelism' },
+    'children-leader': { label: 'Children’s ministry' },
     sections: { label: 'Sections' },
     members: { label: 'Members' },
     leaders: { label: 'Leaders' },
@@ -33,14 +36,25 @@ const Breadcrumbs = ({ userRole, userName }) => {
     const last = index === pathnames.length - 1;
     const to = `/${pathnames.slice(0, index + 1).join('/')}`;
     const config = routeConfigs[value] || {
-      label: value.charAt(0).toUpperCase() + value.slice(1)
+      label: value
+        .split('-')
+        .map((part, index) => (index === 0 ? part.charAt(0).toUpperCase() + part.slice(1) : part))
+        .join(' ')
     };
 
     return { ...config, path: to, last };
   });
 
   const allCrumbs = [...breadcrumbs, ...extraBreadcrumbs];
-  const homePath = userRole === 'admin' ? '/admin' : userRole === 'leader' ? '/leader' : '/pastor';
+  const homePath =
+    {
+      admin: '/admin',
+      leader: '/leader',
+      pastor: '/pastor',
+      accountant: '/accountant',
+      evangelist: '/evangelist',
+      children_leader: '/children-leader'
+    }[userRole] || '/';
 
   return (
     <nav className="flex min-w-0 items-center gap-1 text-footnote" aria-label="Breadcrumb">

@@ -4,8 +4,6 @@ import {
   Users,
   Layers,
   UserCog,
-  CheckCircle2,
-  XCircle,
   Clock3,
   Cake,
   ShieldAlert,
@@ -97,6 +95,26 @@ const DashboardOverview = ({
   const todayStats = dashboardMetrics?.todayStats || { present: 0, absent: 0, excused: 0 };
   const totalToday = todayStats.present + todayStats.absent + todayStats.excused;
   const attendanceRate = totalToday > 0 ? Math.round((todayStats.present / totalToday) * 100) : 0;
+  const statusBreakdown = [
+    {
+      label: 'Present',
+      count: todayStats.present,
+      color: 'bg-system-green',
+      description: 'Recorded as present'
+    },
+    {
+      label: 'Absent',
+      count: todayStats.absent,
+      color: 'bg-system-red',
+      description: 'Recorded as absent'
+    },
+    {
+      label: 'Excused',
+      count: todayStats.excused,
+      color: 'bg-system-orange',
+      description: 'Recorded as excused'
+    }
+  ];
 
   const handleExportPDF = async () => {
     const [{ default: jsPDF }, autoTableModule] = await Promise.all([
@@ -108,7 +126,7 @@ const DashboardOverview = ({
     const m = 20;
     let y = 20;
 
-    doc.setFillColor(99, 102, 241);
+    doc.setFillColor(40, 105, 78);
     doc.rect(0, 0, pw, 35, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(18);
@@ -124,7 +142,7 @@ const DashboardOverview = ({
     doc.setFont('helvetica', 'bold');
     doc.text('Key Statistics', m, y);
     y += 8;
-    doc.setDrawColor(99, 102, 241);
+    doc.setDrawColor(40, 105, 78);
     doc.setLineWidth(0.5);
     doc.line(m, y, pw - m, y);
     y += 10;
@@ -145,7 +163,7 @@ const DashboardOverview = ({
       body: stats,
       margin: { left: m, right: m },
       styles: { fontSize: 10, cellPadding: 4 },
-      headStyles: { fillColor: [99, 102, 241], textColor: 255, fontStyle: 'bold' },
+      headStyles: { fillColor: [40, 105, 78], textColor: 255, fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [248, 250, 252] }
     });
     y = doc.lastAutoTable.finalY + 12;
@@ -168,7 +186,7 @@ const DashboardOverview = ({
         body: sectionData,
         margin: { left: m, right: m },
         styles: { fontSize: 10, cellPadding: 4 },
-        headStyles: { fillColor: [99, 102, 241], textColor: 255, fontStyle: 'bold' },
+        headStyles: { fillColor: [40, 105, 78], textColor: 255, fontStyle: 'bold' },
         alternateRowStyles: { fillColor: [248, 250, 252] }
       });
       y = doc.lastAutoTable.finalY + 12;
@@ -197,7 +215,7 @@ const DashboardOverview = ({
         body: leaderData,
         margin: { left: m, right: m },
         styles: { fontSize: 9, cellPadding: 3 },
-        headStyles: { fillColor: [99, 102, 241], textColor: 255, fontStyle: 'bold' },
+        headStyles: { fillColor: [40, 105, 78], textColor: 255, fontStyle: 'bold' },
         alternateRowStyles: { fillColor: [248, 250, 252] }
       });
     }
@@ -298,11 +316,6 @@ const DashboardOverview = ({
               <span className="text-[11px] font-semibold text-secondary-label">4-week trend</span>
               {renderSparkline()}
             </div>
-            {totalToday > 0 && (
-              <span className="shrink-0 rounded-full bg-primary-500/10 px-3 py-1 text-footnote font-semibold text-primary-700 dark:text-primary-300">
-                {attendanceRate}% rate
-              </span>
-            )}
           </div>
         </div>
       </div>
@@ -371,46 +384,54 @@ const DashboardOverview = ({
           );
         })()
       ) : (
-        <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-2 sm:px-6 xl:grid-cols-3">
-          <div className="rounded-xl border border-black/[0.06] bg-system-grouped-background/60 p-5 dark:border-white/[0.06]">
-            <div className="mb-3 flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-system-green/15">
-                <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-system-green" />
-              </div>
-              <span className="text-footnote font-medium text-secondary-label">Present</span>
+        <div className="grid gap-6 px-5 py-6 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center">
+          <div className="min-w-0 lg:border-r lg:border-separator lg:pr-7">
+            <p className="text-footnote font-medium text-secondary-label">Attendance rate</p>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="font-display text-[3.25rem] font-bold leading-none tracking-[-0.06em] text-label tabular-nums">
+                {attendanceRate}%
+              </span>
+              <span className="text-footnote text-secondary-label">
+                {todayStats.present} of {totalToday} marks
+              </span>
             </div>
-            <p className="text-[2rem] font-semibold leading-none text-label tabular-nums">
-              {todayStats.present}
-            </p>
-            <p className="mt-2 text-[11px] text-secondary-label">Active attendance today</p>
-          </div>
-
-          <div className="rounded-xl border border-black/[0.06] bg-system-grouped-background/60 p-5 dark:border-white/[0.06]">
-            <div className="mb-3 flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-system-red/15">
-                <XCircle className="h-4 w-4 text-rose-700 dark:text-system-red" />
-              </div>
-              <span className="text-footnote font-medium text-secondary-label">Absent</span>
-            </div>
-            <p className="text-[2rem] font-semibold leading-none text-label tabular-nums">
-              {todayStats.absent}
-            </p>
-            <p className="mt-2 text-[11px] text-secondary-label">
-              Review before creating a care follow-up
+            <p className="mt-3 text-footnote leading-5 text-secondary-label">
+              Based on recorded attendance for this selection, including excused marks.
             </p>
           </div>
-
-          <div className="rounded-xl border border-black/[0.06] bg-system-grouped-background/60 p-5 dark:border-white/[0.06]">
-            <div className="mb-3 flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-system-orange/15">
-                <Clock3 className="h-4 w-4 text-amber-700 dark:text-system-orange" />
-              </div>
-              <span className="text-footnote font-medium text-secondary-label">Excused</span>
+          <div className="min-w-0 space-y-4">
+            <div
+              className="attendance-breakdown"
+              role="img"
+              aria-label={`Recorded marks: ${todayStats.present} present, ${todayStats.absent} absent, ${todayStats.excused} excused`}
+            >
+              {statusBreakdown.map((status) => (
+                <span
+                  key={status.label}
+                  className={status.color}
+                  style={{ width: `${(status.count / totalToday) * 100}%` }}
+                />
+              ))}
             </div>
-            <p className="text-[2rem] font-semibold leading-none text-label tabular-nums">
-              {todayStats.excused}
-            </p>
-            <p className="mt-2 text-[11px] text-secondary-label">Known in advance</p>
+            <div className="grid grid-cols-3 gap-3">
+              {statusBreakdown.map((status) => (
+                <div key={status.label} className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-footnote text-secondary-label">
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-sm ${status.color}`}
+                      aria-hidden="true"
+                    />
+                    {status.label}
+                  </div>
+                  <p className="mt-1.5 text-2xl font-bold leading-none text-label tabular-nums">
+                    {status.count}
+                  </p>
+                  <p className="mt-1.5 hidden text-caption-1 leading-4 text-secondary-label md:block">
+                    {status.description}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -426,25 +447,18 @@ const DashboardOverview = ({
   }
 
   return (
-    <div className="space-y-6 animate-fade-in pb-12">
-      <section className="product-surface relative overflow-hidden px-5 py-6 sm:px-7">
-        <div className="relative flex min-w-0 flex-col justify-between gap-6 lg:flex-row lg:items-center">
+    <div className="space-y-5 pb-12">
+      <section className="relative pb-1">
+        <div className="flex min-w-0 flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="min-w-0">
-            <div className="mb-3 flex items-center gap-2 text-footnote text-secondary-label">
-              <span className="h-1.5 w-1.5 rounded-full bg-system-green" />
-              Live
-            </div>
-            <h2 className="break-words font-display text-title-1 font-semibold text-label">
-              Church overview
-            </h2>
+            <p className="workspace-kicker mb-2">Administration</p>
+            <h1 className="workspace-heading break-words">Church overview</h1>
             <p className="mt-2 max-w-2xl text-subheadline leading-6 text-secondary-label">
-              Attendance, care, and giving for{' '}
-              <span className="font-medium text-label">{showingLabel}</span>. Start with the people
-              and ministries that need attention.
+              Monitor attendance, coordinate care, and manage your congregation.
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="workspace-toolbar lg:justify-end">
             <button onClick={handleExportPDF} className="btn-secondary btn-sm focus-ring">
               <Download className="h-3.5 w-3.5" /> PDF summary
             </button>
@@ -459,64 +473,12 @@ const DashboardOverview = ({
         </div>
       </section>
 
-      <QuickActionsBar
-        serviceTypes={serviceTypes}
-        selectedServiceId={selectedServiceId}
-        onServiceChange={onServiceChange}
-        onMarkAttendance={() => navigate('/admin/reports')}
-        onAddMember={() => navigate('/admin/new-members')}
-        onSendAnnouncement={() => navigate('/admin/announcements')}
-        onViewFollowUps={() => navigate('/admin/follow-ups')}
-      />
-
-      {todaysAttendanceSection}
-
-      {trendChartData.length >= 2 && (
-        <section className="card overflow-hidden">
-          <div className="flex items-center justify-between gap-3 border-b border-separator/60 px-5 py-4 sm:px-6 dark:border-white/[0.08]">
-            <h3 className="flex items-center gap-3 text-title-3 font-semibold text-label">
-              <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-primary-500/[0.12] text-primary-700 dark:text-primary-300">
-                <TrendingUp className="h-[18px] w-[18px]" />
-              </div>
-              Attendance Trend
-            </h3>
-            <button
-              onClick={() => navigate('/admin/attendance-analytics')}
-              className="btn-sm btn-ghost text-primary-700 dark:text-primary-300"
-            >
-              Full analytics
-            </button>
-          </div>
-          <div className="p-5">
-            <React.Suspense
-              fallback={<div className="h-[260px] animate-pulse rounded-xl bg-system-fill" />}
-            >
-              <TrendAreaChart data={trendChartData} />
-            </React.Suspense>
-          </div>
-        </section>
-      )}
-
-      <NeedsAttentionWidget
-        birthdays={needsAttention?.birthdays || []}
-        absentees={needsAttention?.absentees || []}
-        visitors={needsAttention?.visitors || []}
-        onSendMessage={(member) => window.open(`mailto:${member.email}`)}
-        onAssignFollowUp={(member) =>
-          navigate('/admin/follow-ups?person=' + member.id + '&service=' + selectedServiceId)
-        }
-        onAddVisitorToFollowUp={(visitor) =>
-          navigate('/admin/follow-ups?person=' + visitor.id + '&service=' + selectedServiceId)
-        }
-      />
-
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="dashboard-kpis" aria-label="Church membership metrics">
         <StatCard
           label={t('dashboard.totalMembers')}
           value={totalMembers}
           icon={Users}
-          trend={newMembersMonth > 0 ? (newMembersMonth / totalMembers) * 100 : 0}
-          trendLabel={`+${newMembersMonth} vs last month`}
+          trendLabel={`${newMembersMonth} new this month`}
           onClick={() => navigate('/admin/members')}
         />
         <StatCard
@@ -532,6 +494,66 @@ const DashboardOverview = ({
           icon={UserCog}
           variant="success"
           onClick={() => navigate('/admin/leaders')}
+        />
+      </div>
+
+      <QuickActionsBar
+        serviceTypes={serviceTypes}
+        selectedServiceId={selectedServiceId}
+        onServiceChange={onServiceChange}
+        onMarkAttendance={() => navigate('/admin/reports')}
+        onAddMember={() => navigate('/admin/new-members')}
+        onSendAnnouncement={() => navigate('/admin/announcements')}
+        onViewFollowUps={() => navigate('/admin/follow-ups')}
+      />
+
+      {todaysAttendanceSection}
+
+      <div
+        className={
+          trendChartData.length >= 2
+            ? 'grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'
+            : 'min-w-0'
+        }
+      >
+        {trendChartData.length >= 2 && (
+          <section className="card overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-separator/60 px-5 py-4 sm:px-6 dark:border-white/[0.08]">
+              <h3 className="flex items-center gap-2 text-title-3 font-semibold text-label">
+                <TrendingUp
+                  className="h-5 w-5 shrink-0 text-primary-600 dark:text-primary-300"
+                  aria-hidden="true"
+                />{' '}
+                Attendance trend
+              </h3>
+              <button
+                onClick={() => navigate('/admin/attendance-analytics')}
+                className="btn-sm btn-ghost text-primary-700 dark:text-primary-300"
+              >
+                Full analytics
+              </button>
+            </div>
+            <div className="p-5">
+              <React.Suspense
+                fallback={<div className="h-[260px] animate-pulse rounded-xl bg-system-fill" />}
+              >
+                <TrendAreaChart data={trendChartData} />
+              </React.Suspense>
+            </div>
+          </section>
+        )}
+
+        <NeedsAttentionWidget
+          birthdays={needsAttention?.birthdays || []}
+          absentees={needsAttention?.absentees || []}
+          visitors={needsAttention?.visitors || []}
+          onSendMessage={(member) => window.open(`mailto:${member.email}`)}
+          onAssignFollowUp={(member) =>
+            navigate('/admin/follow-ups?person=' + member.id + '&service=' + selectedServiceId)
+          }
+          onAddVisitorToFollowUp={(visitor) =>
+            navigate('/admin/follow-ups?person=' + visitor.id + '&service=' + selectedServiceId)
+          }
         />
       </div>
 

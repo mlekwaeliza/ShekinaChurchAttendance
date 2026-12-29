@@ -124,19 +124,19 @@ const Login = () => {
 
   return (
     <main className="app-canvas min-h-screen p-3 sm:p-5 lg:p-6">
-      <div className="mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-[88rem] overflow-hidden rounded-[1.5rem] border border-black/[0.06] bg-secondary-system-grouped-background shadow-[0_24px_70px_rgba(10,22,40,0.12)] sm:min-h-[calc(100vh-2.5rem)] lg:grid-cols-[1.05fr_0.95fr] dark:border-white/[0.08]">
-        <section className="relative hidden overflow-hidden bg-[#0a1628] px-12 py-10 text-white lg:flex lg:flex-col xl:px-16 xl:py-12">
+      <div className="mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-[88rem] overflow-hidden rounded-xl border border-separator bg-secondary-system-grouped-background shadow-none sm:min-h-[calc(100vh-2.5rem)] lg:grid-cols-[1.05fr_0.95fr] dark:border-white/[0.08]">
+        <section className="relative hidden overflow-hidden bg-sidebar px-12 py-10 text-white lg:flex lg:flex-col xl:px-16 xl:py-12">
           <BrandMark inverse className="relative z-10" />
 
           <div className="relative z-10 my-auto max-w-lg py-12">
             <p className="text-[11px] font-semibold  text-primary-300">Church operations</p>
-            <h1 className="mt-4 font-display text-[2.75rem] font-semibold leading-[1.06] tracking-[-0.03em]">
-              Care for people.
-              <span className="mt-1 block text-primary-300">See the whole church.</span>
+            <h1 className="mt-4 font-display text-[2.75rem] font-bold leading-[1.08] tracking-[-0.045em]">
+              A clearer view of
+              <span className="mt-1 block text-primary-300">your congregation.</span>
             </h1>
-            <p className="mt-5 max-w-md text-subheadline leading-6 text-white/55">
-              Attendance, people, leaders, finance, and pastoral care in one workspace built for
-              clarity.
+            <p className="mt-5 max-w-md text-subheadline leading-6 text-white/75">
+              Manage attendance, people, leadership, finance and pastoral care from one organized
+              workspace.
             </p>
 
             <ul className="mt-10 divide-y divide-white/[0.08] border-y border-white/[0.08]">
@@ -147,14 +147,14 @@ const Login = () => {
                   </span>
                   <div className="min-w-0">
                     <h2 className="text-subheadline font-semibold text-white">{label}</h2>
-                    <p className="mt-1 text-footnote leading-5 text-white/45">{description}</p>
+                    <p className="mt-1 text-footnote leading-5 text-white/65">{description}</p>
                   </div>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="relative z-10 flex items-center gap-2 text-footnote text-white/40">
+          <div className="relative z-10 flex items-center gap-2 text-footnote text-white/65">
             <ShieldCheck className="h-4 w-4 text-primary-400" />
             Built for ministry teams, from Sunday service to weekday care.
           </div>

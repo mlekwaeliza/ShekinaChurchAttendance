@@ -6,7 +6,6 @@ import {
   Users,
   Building2,
   Heart,
-  Brain,
   CheckCircle2,
   Info,
   Activity,
@@ -231,8 +230,7 @@ const ExecutiveSummary = ({ days = 90, variant = 'analytics' }) => {
     leaderRankings,
     healthBreakdown,
     actions,
-    momentumData,
-    recommendations
+    momentumData
   } = data || {};
   const highPriorityAlerts = asArray(alerts).filter((a) => a.priority === 'high');
 
@@ -745,45 +743,6 @@ const ExecutiveSummary = ({ days = 90, variant = 'analytics' }) => {
                         <Badge variant={a.priority === 'high' ? 'danger' : 'warning'}>
                           {a.priority}
                         </Badge>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            )}
-
-            {/* AI Recommendations */}
-            {asArray(recommendations).length > 0 && (
-              <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] shadow-card p-4">
-                <h3 className="text-caption-1 font-semibold text-label mb-3 flex items-center gap-2">
-                  <Brain className="w-3.5 h-3.5 text-violet-500" />
-                  AI Recommendations
-                </h3>
-                <div className="space-y-2">
-                  {asArray(recommendations)
-                    .slice(0, 5)
-                    .map((r, i) => (
-                      <div
-                        key={i}
-                        className="flex items-start gap-3 p-2.5 rounded-xl bg-system-fill/30 border border-separator/60 dark:border-white/[0.08]"
-                      >
-                        <div
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${r.priority === 'high' ? 'bg-rose-100 text-rose-600 dark:bg-rose-900/30' : 'bg-amber-100 text-amber-600 dark:bg-amber-900/30'}`}
-                        >
-                          <Brain className="w-3.5 h-3.5" />
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-0.5">
-                            <p className="text-caption-1 font-semibold text-label">
-                              {r.recommendation}
-                            </p>
-                            <Badge variant={r.priority === 'high' ? 'danger' : 'warning'}>
-                              {r.priority}
-                            </Badge>
-                          </div>
-                          <p className="text-caption-2 text-tertiary-label">
-                            Expected: {r.expectedImpact}
-                          </p>
-                        </div>
                       </div>
                     ))}
                 </div>

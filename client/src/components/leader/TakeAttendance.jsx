@@ -54,7 +54,7 @@ const MemberCard = memo(function MemberCard({
 }) {
   return (
     <div
-      className={`card relative overflow-hidden ${compact ? 'p-3 sm:flex sm:items-center sm:justify-between sm:gap-4' : 'p-5'} ${
+      className={`card relative overflow-hidden ${compact ? 'attendance-roster-row p-3.5 sm:flex sm:items-center sm:justify-between sm:gap-4' : 'p-5'} ${
         status === 'present'
           ? 'border-system-green/40 dark:border-system-green/30'
           : status === 'absent'
@@ -77,7 +77,7 @@ const MemberCard = memo(function MemberCard({
               onClick={() => onViewPhoto(member)}
               aria-label={`View photo of ${member.full_name}`}
               title="Click to view full photo"
-              className={`flex shrink-0 items-center justify-center overflow-hidden bg-primary-500 font-semibold text-white ${compact ? 'h-10 w-10 rounded-full text-sm' : 'h-28 w-28 rounded-2xl text-3xl'} cursor-pointer transition-colors hover:ring-4 hover:ring-primary-500/25 focus-ring`}
+              className={`flex shrink-0 items-center justify-center overflow-hidden bg-primary-100 font-semibold text-primary-800 dark:bg-primary-800 dark:text-primary-100 ${compact ? 'h-10 w-10 rounded-full text-sm' : 'h-28 w-28 rounded-2xl text-3xl'} cursor-pointer transition-colors hover:ring-4 hover:ring-primary-500/25 focus-ring`}
             >
               <img
                 loading="lazy"
@@ -89,7 +89,7 @@ const MemberCard = memo(function MemberCard({
           ) : (
             <div
               aria-hidden="true"
-              className={`flex shrink-0 items-center justify-center overflow-hidden bg-primary-500 font-semibold text-white ${compact ? 'h-10 w-10 rounded-full text-sm' : 'h-28 w-28 rounded-2xl text-3xl'}`}
+              className={`flex shrink-0 items-center justify-center overflow-hidden bg-primary-100 font-semibold text-primary-800 dark:bg-primary-800 dark:text-primary-100 ${compact ? 'h-10 w-10 rounded-full text-sm' : 'h-28 w-28 rounded-2xl text-3xl'}`}
             >
               <span>
                 {member.full_name
@@ -130,7 +130,7 @@ const MemberCard = memo(function MemberCard({
               disabled={!isEditable}
               aria-pressed={isActive}
               aria-label={`Mark ${member.full_name} as ${option}`}
-              className={`flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold transition-colors duration-200 ${isActive ? config.active : config.inactive}`}
+              className={`focus-ring flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg py-2 text-xs font-semibold transition-colors duration-200 ${isActive ? config.active : config.inactive}`}
             >
               <StatusIcon className="hidden h-3.5 w-3.5 sm:block" />
               {t(`attendance.${option}`)}
@@ -189,7 +189,9 @@ const TakeAttendance = ({
   const [selectedPhotoMember, setSelectedPhotoMember] = useState(null);
   const [compact, setCompact] = useState(() => localStorage.getItem('roster-layout') !== 'cards');
   const isEditable = (!submitted || editMode) && !submitting && !editSaving && !isUnauthorized;
-  const grid = compact ? 'space-y-2' : 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3';
+  const grid = compact
+    ? 'attendance-roster'
+    : 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3';
   useEffect(() => {
     setViewMode('all');
     setSearchTerm('');
@@ -288,14 +290,12 @@ const TakeAttendance = ({
   const submittedCount = sectionLeaders.filter((l) => l.has_submitted).length;
 
   return (
-    <div className="space-y-3 sm:space-y-5 animate-fade-in">
+    <div className="space-y-4 sm:space-y-5">
       {/* Progress & Stats */}
       <div className="card p-3.5 sm:p-5">
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="min-w-0">
-            <h3 className="truncate text-title-3 font-semibold text-label">
-              {t('attendance.takeAttendance')}
-            </h3>
+            <h3 className="workspace-heading break-words">{t('attendance.takeAttendance')}</h3>
             <p className="mt-0.5 text-footnote text-secondary-label">
               {t('attendance.markAttendanceFor')}:{' '}
               <span className="font-semibold text-primary-700 dark:text-primary-300">

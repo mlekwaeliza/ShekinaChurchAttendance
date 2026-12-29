@@ -12,18 +12,15 @@ import {
   Settings2,
   ChevronRight,
   Zap,
-  BarChart2,
   Shield,
   CheckCircle2,
   AlertCircle,
-  Info,
   Loader2,
   RefreshCw,
   X,
   ArrowUpRight,
   ArrowDownRight,
   Minus,
-  Sparkles,
   Building2,
   Home,
   UserPlus,
@@ -121,46 +118,6 @@ const Badge = ({ badge }) => (
     {badge.icon} {badge.name}
   </span>
 );
-
-const InsightCard = ({ insight }) => {
-  const colors = {
-    success: {
-      bg: 'rgba(52,211,153,0.08)',
-      border: 'rgba(52,211,153,0.2)',
-      icon: <CheckCircle2 size={14} />,
-      text: '#34D399'
-    },
-    info: {
-      bg: 'rgba(20,168,150,0.08)',
-      border: 'rgba(20,168,150,0.2)',
-      icon: <Info size={14} />,
-      text: '#5ec7ba'
-    },
-    warning: {
-      bg: 'rgba(251,191,36,0.08)',
-      border: 'rgba(251,191,36,0.2)',
-      icon: <AlertCircle size={14} />,
-      text: '#FBBF24'
-    }
-  };
-  const c = colors[insight.type] || colors.info;
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'flex-start',
-        gap: 10,
-        padding: '12px 14px',
-        borderRadius: 10,
-        background: c.bg,
-        border: `1px solid ${c.border}`
-      }}
-    >
-      <span style={{ color: c.text, marginTop: 1, flexShrink: 0 }}>{c.icon}</span>
-      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: '#CBD5E1' }}>{insight.text}</p>
-    </div>
-  );
-};
 
 // ─── KPI Card ────────────────────────────────────────────────────────────────
 const KpiCard = ({ label, name, score, secondary, icon, color }) => (
@@ -753,8 +710,7 @@ const RewardsView = () => {
     { id: 'sections', label: 'Sections', icon: <Building2 size={14} /> },
     { id: 'departments', label: 'Ministries', icon: <Shield size={14} /> },
     { id: 'families', label: 'Families', icon: <Home size={14} /> },
-    { id: 'awards', label: 'Awards', icon: <Trophy size={14} /> },
-    { id: 'insights', label: 'Insights', icon: <Sparkles size={14} /> }
+    { id: 'awards', label: 'Awards', icon: <Trophy size={14} /> }
   ];
 
   const filters = [
@@ -1063,7 +1019,6 @@ const RewardsView = () => {
     }
     return filtered;
   })();
-  const insights = data?.insights || [];
   const awards = data?.awardsHistory || [];
 
   return (
@@ -1867,74 +1822,6 @@ const RewardsView = () => {
         </div>
       )}
 
-      {activeTab === 'insights' && (
-        <div style={s.section}>
-          <div style={s.sectionTitle}>
-            <Sparkles size={14} /> AI-Powered Performance Insights
-          </div>
-          {insights.length === 0 ? (
-            <p style={{ color: '#94A3B8', textAlign: 'center', padding: 40 }}>
-              No insights available for this period.
-            </p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {insights.map((ins, i) => (
-                <InsightCard key={i} insight={ins} />
-              ))}
-            </div>
-          )}
-
-          {/* Performance summary grid */}
-          <div style={{ marginTop: 20 }}>
-            <p style={{ ...s.sectionTitle, marginBottom: 10 }}>
-              <BarChart2 size={14} /> Period Summary
-            </p>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
-                gap: 8
-              }}
-            >
-              {[
-                { label: 'Total Members', value: members.length },
-                { label: 'Total Leaders', value: leaders.length },
-                { label: 'Home Cells', value: cells.length },
-                { label: 'Sections', value: sections.length },
-                { label: 'Departments', value: departments.length },
-                {
-                  label: 'Avg. Member Score',
-                  value:
-                    members.length > 0
-                      ? Math.round(
-                          members.reduce((s, m) => s + m.overallScore, 0) / members.length
-                        ) + '%'
-                      : '—'
-                }
-              ].map((stat, i) => (
-                <div
-                  key={i}
-                  style={{
-                    background: 'rgba(20,168,150,0.06)',
-                    border: '1px solid rgba(20,168,150,0.12)',
-                    borderRadius: 10,
-                    padding: '12px 14px',
-                    textAlign: 'center'
-                  }}
-                >
-                  <p style={{ margin: 0, fontSize: 22, fontWeight: 600, color: '#5ec7ba' }}>
-                    {stat.value}
-                  </p>
-                  <p style={{ margin: 0, fontSize: 11, color: '#94A3B8', marginTop: 2 }}>
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* ── Settings Modal ── */}
       {showSettings &&
         localWeights &&
@@ -2287,7 +2174,6 @@ const RewardsView = () => {
             const ach = d.achievements || [];
             const pred = d.predictions || {};
             const bk = d.breakdown || [];
-            const insight = d.aiInsight || '';
 
             const sectionTitle = {
               fontSize: 12,
@@ -2774,10 +2660,10 @@ const RewardsView = () => {
                     </>
                   )}
 
-                  {/* ── 5. Attendance Intelligence ── */}
+                  {/* ── 5. Attendance details ── */}
                   {!isGroup && ai.present != null && (
                     <>
-                      <p style={sectionTitle}>Attendance Intelligence</p>
+                      <p style={sectionTitle}>Attendance details</p>
                       <div style={{ ...card, marginBottom: 18 }}>
                         <MetricRow
                           label="Church Services"
@@ -2828,7 +2714,7 @@ const RewardsView = () => {
                     </>
                   )}
 
-                  {/* ── 6. Ministry Intelligence (leaders) ── */}
+                  {/* ── 6. Ministry activity (leaders) ── */}
                   {entityType === 'leader' && (
                     <>
                       <p style={sectionTitle}>Ministry Intelligence</p>
@@ -2992,30 +2878,12 @@ const RewardsView = () => {
                     </>
                   )}
 
-                  {/* ── 9. AI Pastoral Insight ── */}
-                  {insight && (
-                    <>
-                      <p style={sectionTitle}>Pastoral Insight</p>
-                      <div style={{ ...card, borderLeft: '3px solid #5ec7ba', marginBottom: 18 }}>
-                        <p
-                          style={{
-                            margin: 0,
-                            fontSize: 12,
-                            color: '#CBD5E1',
-                            lineHeight: 1.6,
-                            whiteSpace: 'pre-line'
-                          }}
-                        >
-                          {insight}
-                        </p>
-                      </div>
-                    </>
-                  )}
-
                   {/* ── 10. Predictions ── */}
                   {pred.attendanceNextMonth != null && (
-                    <>
-                      <p style={sectionTitle}>Predictions</p>
+                    <details>
+                      <summary style={{ ...sectionTitle, cursor: 'pointer' }}>
+                        Model estimates (optional)
+                      </summary>
                       <div
                         style={{
                           display: 'grid',
@@ -3064,7 +2932,7 @@ const RewardsView = () => {
                             </div>
                           ))}
                       </div>
-                    </>
+                    </details>
                   )}
 
                   {/* Close button */}

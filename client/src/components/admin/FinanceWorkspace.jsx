@@ -89,14 +89,6 @@ const StatusBadge = ({ status }) => {
   );
 };
 
-const WORKFLOW_STEPS = [
-  { key: 'income', label: 'Record Offerings', icon: DollarSign },
-  { key: 'tithes', label: 'Record Member Tithes', icon: HandCoins },
-  { key: 'expenses', label: 'Record Expenses', icon: Receipt },
-  { key: 'review', label: 'Review Summary', icon: BarChart3 },
-  { key: 'submit', label: 'Submit for Approval', icon: Send }
-];
-
 const WORKSPACE_TABS = [
   { key: 'overview', label: 'Overview', icon: BarChart3 },
   { key: 'income', label: 'Income', icon: DollarSign },
@@ -217,7 +209,8 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
 
   const loadMembers = useCallback(async () => {
     try {
-      const res = await adminAPI.getMembers({});
+      const res =
+        userRole === 'admin' ? await adminAPI.getMembers({}) : await evangelismAPI.getMemberNames();
       setAllMembers(res.data || []);
     } catch (e) {
       try {
@@ -227,7 +220,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
         console.error('Failed to load members:', e2);
       }
     }
-  }, []);
+  }, [userRole]);
 
   const loadRecord = useCallback(async () => {
     if (!recordId) return;
@@ -246,25 +239,22 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
         });
         setNotes(r.notes || '');
         setHistory(r.activity_log || []);
-        if (r.tithe_entries?.length) {
-          setTitheEntries(
-            r.tithe_entries.map((t) => ({
-              member_id: t.member_id,
-              full_name: t.full_name || 'Unknown',
-              amount: t.amount ? String(t.amount) : ''
-            }))
-          );
-        }
-        if (r.expenses?.length) {
-          setExpenses(
-            r.expenses.map((e) => ({
-              id: e.id,
-              category: e.category || '',
-              description: e.description || '',
-              amount: e.amount ? String(e.amount) : ''
-            }))
-          );
-        }
+        setTitheEntries(
+          (r.tithe_entries || []).map((t) => ({
+            member_id: t.member_id,
+            full_name: t.full_name || 'Unknown',
+            amount: t.amount == null ? '' : String(t.amount)
+          }))
+        );
+        setExpenses(
+          (r.expenses || []).map((e) => ({
+            id: e.id,
+            category: e.category || '',
+            description: e.description || '',
+            amount: e.amount == null ? '' : String(e.amount),
+            receipt_path: e.receipt_path || null
+          }))
+        );
       }
     } catch (e) {
       showMessage?.('Failed to load record');
@@ -300,15 +290,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
   const isReadonly = record?.status === 'approved';
   const isEditable = !isReadonly;
 
-  const workflowStep = useMemo(() => {
-    if (record?.status === 'submitted') return 5;
-    if (record?.status === 'approved') return 5;
-    if (calc.total > 0 && totalTitheAmount > 0 && totalExpenses > 0) return 4;
-    if (calc.total > 0 && totalTitheAmount > 0) return 3;
-    if (calc.total > 0) return 2;
-    if (Number(morning) > 0 || Number(afternoon) > 0) return 1;
-    return 0;
-  }, [calc, morning, afternoon, totalTitheAmount, totalExpenses, record]);
+  const hasFinancialEntry = calc.total > 0 || calc.evangelism > 0 || totalExpenses > 0;
 
   const handleSaveDraft = async () => {
     setSaving(true);
@@ -334,14 +316,24 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
       };
       let savedRecord = null;
       if (record?.id) {
-        await financeAPI.updateRecord(record.id, payload);
-        savedRecord = { ...record, ...payload };
+        const res = await financeAPI.updateRecord(record.id, payload);
+        savedRecord = res.data?.record || { ...record, ...payload, status: 'draft' };
       } else {
         const res = await financeAPI.createRecord(payload);
 
         savedRecord = res.data?.record || res.data;
-        setRecord(savedRecord);
       }
+      setRecord(savedRecord);
+      if (Array.isArray(savedRecord.expenses))
+        setExpenses(
+          savedRecord.expenses.map((e) => ({
+            id: e.id,
+            category: e.category,
+            description: e.description || '',
+            amount: String(e.amount),
+            receipt_path: e.receipt_path || null
+          }))
+        );
       setLastSaved(new Date());
       showMessage?.('Draft saved');
       return savedRecord;
@@ -360,7 +352,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
   };
 
   const handleSubmitForApproval = async () => {
-    if (calc.total <= 0 && totalExpenses <= 0) {
+    if (!hasFinancialEntry) {
       showMessage?.('Add an income amount or expense before submitting');
       return;
     }
@@ -370,7 +362,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
       const currentRecord = await handleSaveDraft();
       if (!currentRecord?.id) return;
       await financeAPI.submitRecord(currentRecord.id);
-      alert('Daily record submitted for approval');
+      showMessage?.('Daily record submitted for approval');
       if (onBack) {
         onBack();
       } else {
@@ -524,9 +516,9 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
   }
 
   return (
-    <div className="space-y-4 animate-fade-in">
+    <div className="space-y-4">
       {/* Workspace Header */}
-      <div className="card p-5">
+      <div className="pb-2">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <button onClick={onBack} className="btn-icon shrink-0" aria-label="Back">
@@ -534,9 +526,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
             </button>
             <div className="min-w-0">
               {record?.record_date ? (
-                <h2 className="text-headline font-semibold text-label">
-                  {fdate(record.record_date)}
-                </h2>
+                <h2 className="workspace-heading">{fdate(record.record_date)}</h2>
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
                   <label className="text-caption-1 font-semibold text-secondary-label">
@@ -575,7 +565,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
               record?.status === 'rejected') && (
               <>
                 <button
-                  onClick={handleSaveDraft}
+                  onClick={() => handleSaveDraft().catch(() => {})}
                   disabled={saving}
                   className="btn-secondary btn-sm"
                 >
@@ -586,7 +576,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
                   )}
                   Save Draft
                 </button>
-                {workflowStep >= 4 && (
+                {hasFinancialEntry && (
                   <button
                     onClick={handleSubmitForApproval}
                     disabled={saving}
@@ -612,47 +602,15 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
                 <ArrowUpCircle className="h-3.5 w-3.5" /> Send back
               </button>
             )}
-            <button onClick={handleRecalculate} className="btn-icon" title="Recalculate tithes">
+            <button
+              onClick={handleRecalculate}
+              disabled={!record?.id || !['draft', 'rejected'].includes(record.status)}
+              className="btn-icon"
+              title="Recalculate tithes"
+            >
               <RefreshCw className="h-4 w-4" />
             </button>
           </div>
-        </div>
-      </div>
-
-      {/* Workflow Indicator */}
-      <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-4">
-        <div className="flex items-center justify-between">
-          {WORKFLOW_STEPS.map((step, i) => {
-            const done = i < workflowStep;
-            const current = i === workflowStep;
-            return (
-              <React.Fragment key={step.key}>
-                <div className="flex items-center gap-2">
-                  <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-caption-1 font-semibold transition-colors ${
-                      done
-                        ? 'bg-system-green text-white'
-                        : current
-                          ? 'bg-primary-600 text-white ring-4 ring-primary-500/15'
-                          : 'bg-system-fill text-tertiary-label'
-                    }`}
-                  >
-                    {done ? <CheckCheck className="w-4 h-4" /> : i + 1}
-                  </div>
-                  <span
-                    className={`hidden text-caption-2 font-semibold md:block ${done ? 'text-emerald-700 dark:text-system-green' : current ? 'text-primary-700 dark:text-primary-300' : 'text-tertiary-label'}`}
-                  >
-                    {step.label}
-                  </span>
-                </div>
-                {i < WORKFLOW_STEPS.length - 1 && (
-                  <div
-                    className={`mx-2 h-0.5 flex-1 rounded ${done ? 'bg-system-green/40' : 'bg-system-gray-4'}`}
-                  />
-                )}
-              </React.Fragment>
-            );
-          })}
         </div>
       </div>
 
@@ -666,6 +624,8 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
               return (
                 <button
                   key={tab.key}
+                  type="button"
+                  aria-pressed={activeTab === tab.key}
                   onClick={() => handleTabClick(tab.key)}
                   className={`tab-pill whitespace-nowrap ${activeTab === tab.key ? 'active' : ''}`}
                 >
@@ -761,23 +721,6 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
                       </p>
                     </div>
                   ))}
-                </div>
-                {/* Workflow Progress */}
-                <div className="rounded-xl bg-primary-500/[0.07] p-4">
-                  <p className="mb-2 text-caption-1 font-semibold text-primary-700 dark:text-primary-300">
-                    Workflow Progress
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-primary-500/20">
-                      <div
-                        className="h-full rounded-full bg-primary-600 transition-[width]"
-                        style={{ width: `${(workflowStep / 5) * 100}%` }}
-                      />
-                    </div>
-                    <span className="text-caption-1 font-semibold tabular-nums text-primary-700 dark:text-primary-300">
-                      {workflowStep}/5
-                    </span>
-                  </div>
                 </div>
               </div>
             )}
@@ -1194,7 +1137,7 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
                       ) : (
                         <button
                           onClick={() => handleReceiptUpload(type)}
-                          disabled={!!uploadingReceipt}
+                          disabled={!isEditable || !!uploadingReceipt}
                           className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-secondary-system-grouped-background text-caption-1 font-medium text-secondary-label hover:bg-system-grouped-background/60 border border-black/[0.06] dark:border-white/[0.08]"
                         >
                           {uploadingReceipt === type ? (
@@ -1250,94 +1193,63 @@ const FinanceWorkspace = ({ recordId, onBack, onNewRecord, showMessage, userRole
         {/* Right Column - Sticky Summary Panel */}
         <div className="w-full lg:w-80 shrink-0">
           <div className="lg:sticky lg:top-4 space-y-4">
-            {/* Live Financial Summary */}
-            <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-card">
-              <h4 className="text-caption-1 font-semibold text-label mb-3 flex items-center gap-2">
-                <DollarSign className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400" /> Live
-                Summary
-              </h4>
-              <div className="divide-y divide-separator/50 dark:divide-white/[0.06]">
-                <MiniStat label="Morning Offering" value={fmt(calc.morning)} color="emerald" />
-                <MiniStat label="Afternoon Offering" value={fmt(calc.afternoon)} color="sky" />
-                <MiniStat
-                  label="Member Tithes ({titheEntries.length})"
-                  value={fmt(calc.tithes)}
-                  color="violet"
-                />
-                <div className="py-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-caption-1 font-semibold text-label">Total Income</span>
-                    <span className="text-footnote font-semibold text-primary-700 dark:text-primary-300">
-                      {fmt(calc.total)}
-                    </span>
-                  </div>
-                </div>
-                <MiniStat label="Mission Fund (10%)" value={fmt(calc.mission)} color="amber" />
-                <MiniStat label="Bishop Fund (10%)" value={fmt(calc.bishop)} color="rose" />
-                <MiniStat label="Total Expenses" value={fmt(totalExpenses)} color="rose" />
-                <div className="pt-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-caption-1 font-semibold text-label">Usable Funds</span>
-                    <span className="text-footnote font-semibold text-emerald-600 dark:text-emerald-400">
-                      {fmt(calc.usable)}
-                    </span>
-                  </div>
-                </div>
-                <div className="pt-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-caption-1 font-semibold text-label">Net Balance</span>
-                    <span
-                      className={`text-footnote font-semibold ${netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}
-                    >
-                      {fmt(netBalance)}
-                    </span>
-                  </div>
-                </div>
-                <div className="pt-2 border-t border-dashed border-purple-200 dark:border-purple-700/30">
-                  <div className="flex items-center justify-between">
-                    <span className="text-caption-2 font-semibold text-purple-700 dark:text-system-purple flex items-center gap-1">
-                      <Sparkles className="w-3 h-3" /> Evangelism
-                    </span>
-                    <span className="text-caption-1 font-semibold text-purple-700 dark:text-system-purple">
-                      {fmt(Number(evangelismOffering) || 0)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Workflow Status */}
-            <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-card">
-              <h4 className="text-caption-1 font-semibold text-label mb-3 flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> Workflow Status
-              </h4>
-              <div className="space-y-2">
-                {WORKFLOW_STEPS.map((step, i) => {
-                  const done = i < workflowStep;
-                  const current = i === workflowStep;
-                  return (
-                    <div key={step.key} className="flex items-center gap-2">
-                      <div
-                        className={`flex h-5 w-5 items-center justify-center rounded-full text-caption-2 font-semibold ${
-                          done
-                            ? 'bg-system-green text-white'
-                            : current
-                              ? 'bg-primary-600 text-white'
-                              : 'bg-system-fill text-tertiary-label'
-                        }`}
-                      >
-                        {done ? <CheckCheck className="w-3 h-3" /> : i + 1}
-                      </div>
-                      <span
-                        className={`text-caption-2 font-medium ${done ? 'text-emerald-700 line-through dark:text-system-green' : current ? 'font-semibold text-primary-700 dark:text-primary-300' : 'text-tertiary-label'}`}
-                      >
-                        {step.label}
+            {/* Current entry totals are useful while editing other tabs. */}
+            {activeTab !== 'overview' && (
+              <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-card">
+                <h4 className="text-caption-1 font-semibold text-label mb-3 flex items-center gap-2">
+                  <DollarSign className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400" /> Live
+                  Summary
+                </h4>
+                <div className="divide-y divide-separator/50 dark:divide-white/[0.06]">
+                  <MiniStat label="Morning Offering" value={fmt(calc.morning)} color="emerald" />
+                  <MiniStat label="Afternoon Offering" value={fmt(calc.afternoon)} color="sky" />
+                  <MiniStat
+                    label={`Member Tithes (${titheEntries.length})`}
+                    value={fmt(calc.tithes)}
+                    color="violet"
+                  />
+                  <div className="py-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-caption-1 font-semibold text-label">Total Income</span>
+                      <span className="text-footnote font-semibold text-primary-700 dark:text-primary-300">
+                        {fmt(calc.total)}
                       </span>
                     </div>
-                  );
-                })}
+                  </div>
+                  <MiniStat label="Mission Fund (10%)" value={fmt(calc.mission)} color="amber" />
+                  <MiniStat label="Bishop Fund (10%)" value={fmt(calc.bishop)} color="rose" />
+                  <MiniStat label="Total Expenses" value={fmt(totalExpenses)} color="rose" />
+                  <div className="pt-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-caption-1 font-semibold text-label">Usable Funds</span>
+                      <span className="text-footnote font-semibold text-emerald-600 dark:text-emerald-400">
+                        {fmt(calc.usable)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="pt-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-caption-1 font-semibold text-label">Net Balance</span>
+                      <span
+                        className={`text-footnote font-semibold ${netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}
+                      >
+                        {fmt(netBalance)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-dashed border-purple-200 dark:border-purple-700/30">
+                    <div className="flex items-center justify-between">
+                      <span className="text-caption-2 font-semibold text-purple-700 dark:text-system-purple flex items-center gap-1">
+                        <Sparkles className="w-3 h-3" /> Evangelism
+                      </span>
+                      <span className="text-caption-1 font-semibold text-purple-700 dark:text-system-purple">
+                        {fmt(Number(evangelismOffering) || 0)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Record Info */}
             <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-card">

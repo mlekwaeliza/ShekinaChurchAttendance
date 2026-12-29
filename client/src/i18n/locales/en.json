@@ -57,7 +57,9 @@
       "servicesAttendance": "Services & attendance",
       "outreach": "Outreach",
       "finance": "Finance",
-      "system": "System"
+      "system": "System",
+      "insights": "Insights",
+      "administration": "Administration"
     },
     "items": {
       "dashboard": "Dashboard",

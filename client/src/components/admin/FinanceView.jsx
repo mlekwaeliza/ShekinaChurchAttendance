@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { financeAPI, contributionAPI, adminAPI } from '../../services/api';
+import { financeAPI, contributionAPI, adminAPI, evangelismAPI } from '../../services/api';
 import {
   DollarSign,
   Calendar,
@@ -13,13 +13,10 @@ import {
   PieChart,
   Plus,
   FileText,
-  ArrowUpCircle,
   HandCoins,
   Download,
   AlertCircle,
   LayoutDashboard,
-  Users,
-  Building2,
   Receipt,
   TrendingUp,
   TrendingDown
@@ -39,6 +36,7 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import FinanceWorkspace from './FinanceWorkspace';
+import { ReportMetrics, ReportTable } from './reports/ReportOverview';
 import ContributionsView from './ContributionsView';
 
 const fmt = (v) => `TZS ${Number(v || 0).toLocaleString()}`;
@@ -109,18 +107,31 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
       const firstDay = new Date();
       firstDay.setDate(1);
       const from = `${firstDay.getFullYear()}-${String(firstDay.getMonth() + 1).padStart(2, '0')}-01`;
-      const [conRes, finRes, memRes, memberConRes] = await Promise.all([
+      const [conRes, finRes, memberConRes] = await Promise.all([
         contributionAPI.getSummary({ date_from: from, date_to: todayVal }),
         financeAPI.getRecords({ date_from: from, date_to: todayVal }),
-        adminAPI.getMembers({}),
         contributionAPI.getContributions({ date_from: from, date_to: todayVal })
       ]);
-      const membersList = memRes.data || [];
+      // Accountant role cannot read the admin-only member directory. The existing
+      // authenticated name selector gives only IDs/names; never make finance load
+      // fail because the broader member directory is denied.
+      let membersList = [];
+      let directoryCount = null;
+      try {
+        const memRes =
+          userRole === 'admin'
+            ? await adminAPI.getMembers({})
+            : await evangelismAPI.getMemberNames();
+        membersList = memRes.data || [];
+        directoryCount = membersList.length;
+      } catch (error) {
+        console.warn('Member selection list unavailable:', error.message);
+      }
       setAllMembers(membersList);
       setDbData({
         contributions: conRes.data?.rows || [],
         finance: finRes.data || [],
-        members: membersList.length || 0,
+        members: directoryCount,
         memberContributions: memberConRes.data || []
       });
     } catch (e) {
@@ -128,7 +139,7 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
     } finally {
       setDbLoading(false);
     }
-  }, []);
+  }, [userRole]);
 
   const loadRecords = useCallback(async () => {
     setLoading(true);
@@ -368,13 +379,14 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 pb-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-title-2 font-semibold text-label">Accountant Dashboard</h2>
+          <p className="workspace-kicker mb-1">Finance</p>
+          <h1 className="workspace-heading">Finance workspace</h1>
           <p className="mt-0.5 text-footnote text-secondary-label">
-            Daily records, tithes, expenses &amp; reports
+            Daily records, approvals, contributions and reports.
           </p>
         </div>
         <button onClick={createNew} className="btn-primary shrink-0">
@@ -398,6 +410,8 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
         ].map((t) => (
           <button
             key={t.key}
+            type="button"
+            aria-pressed={activeTab === t.key}
             onClick={() => setActiveTab(t.key)}
             className={`tab-pill whitespace-nowrap ${activeTab === t.key ? 'active' : ''}`}
           >
@@ -672,79 +686,36 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
             </button>
           </div>
           {summary ? (
-            <>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {[
-                  { label: 'Days Recorded', value: summary.day_count, icon: Calendar },
+            <div className="space-y-4">
+              <ReportMetrics
+                metrics={[
+                  { label: 'Total income', value: fmt(summary.total_income) },
+                  { label: 'Expenses', value: fmt(summary.total_expenses) },
+                  { label: 'Usable church funds', value: fmt(summary.total_usable) },
                   {
-                    label: 'Morning Total',
-                    value: fmt(summary.total_morning),
-                    icon: ArrowUpCircle
-                  },
-                  {
-                    label: 'Afternoon Total',
-                    value: fmt(summary.total_afternoon),
-                    icon: ArrowUpCircle
-                  },
-                  { label: 'Tithes Total', value: fmt(summary.total_tithes), icon: HandCoins }
-                ].map((card) => (
-                  <div
-                    key={card.label}
-                    className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4"
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-caption-2 font-semibold text-tertiary-label">
-                        {card.label}
-                      </span>
-                      <card.icon className="w-4 h-4 text-tertiary-label" />
-                    </div>
-                    <p className="text-headline font-semibold text-label">{card.value}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {[
-                  { label: 'Total Income', value: fmt(summary.total_income), color: 'indigo' },
-                  {
-                    label: 'Mission Fund (10%)',
-                    value: fmt(summary.total_mission),
-                    color: 'amber'
-                  },
-                  { label: 'Bishop Fund (10%)', value: fmt(summary.total_bishop), color: 'rose' },
-                  { label: 'Total Expenses', value: fmt(summary.total_expenses), color: 'rose' }
-                ].map((card) => (
-                  <div
-                    key={card.label}
-                    className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4"
-                  >
-                    <span className="text-caption-2 font-semibold text-tertiary-label">
-                      {card.label}
-                    </span>
-                    <p className={`text-headline font-semibold ${cardTone(card.color).value} mt-1`}>
-                      {card.value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4">
-                  <span className="text-caption-2 font-semibold text-tertiary-label">
-                    Usable Church Funds
-                  </span>
-                  <p className="text-headline font-semibold text-emerald-600 mt-1">
-                    {fmt(summary.total_usable)}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4">
-                  <span className="text-caption-2 font-semibold text-tertiary-label">
-                    Net Balance
-                  </span>
-                  <p className="text-headline font-semibold text-emerald-600 mt-1">
-                    {fmt(summary.total_usable - summary.total_expenses)}
-                  </p>
-                </div>
-              </div>
-            </>
+                    label: 'Net balance',
+                    value: fmt(
+                      Number(summary.total_usable || 0) - Number(summary.total_expenses || 0)
+                    )
+                  }
+                ]}
+              />
+              <ReportTable
+                title="Reconciliation"
+                columns={[
+                  { label: 'Item', key: 'label', format: (v) => v },
+                  { label: 'Amount / count', key: 'value', format: (v) => v, align: 'right' }
+                ]}
+                rows={[
+                  { label: 'Days recorded', value: String(summary.day_count ?? '—') },
+                  { label: 'Morning offering', value: fmt(summary.total_morning) },
+                  { label: 'Afternoon offering', value: fmt(summary.total_afternoon) },
+                  { label: 'Tithes', value: fmt(summary.total_tithes) },
+                  { label: 'Mission fund (10%)', value: fmt(summary.total_mission) },
+                  { label: 'Bishop fund (10%)', value: fmt(summary.total_bishop) }
+                ]}
+              />
+            </div>
           ) : (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="w-5 h-5 animate-spin text-primary-600" />
@@ -768,107 +739,28 @@ const FinanceView = ({ showMessage, userRole = 'admin' }) => {
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
-              {[
+            <ReportMetrics
+              metrics={[
+                { label: 'Finance income', value: fmt(financeIncomeTotal) },
+                { label: 'Finance expenses', value: fmt(financeExpenseTotal) },
+                { label: 'Available funds', value: fmt(usableFundsTotal - financeExpenseTotal) },
+                { label: 'Finance tithes', value: fmt(financeContributionTotal) },
+                { label: 'All contributions', value: fmt(allContributionTotal) },
+                { label: 'Finance records', value: String(dbData.finance.length) },
                 {
-                  label: 'Finance Tithes',
-                  value: `TZS ${financeContributionTotal.toLocaleString()}`,
-                  icon: HandCoins,
-                  border: 'border-emerald-200/70',
-                  darkBorder: 'dark:border-emerald-700',
-                  textColor: 'text-emerald-600',
-                  darkText: 'dark:text-emerald-400',
-                  iconColor: 'text-emerald-500'
+                  label: 'Finance tithe contributors',
+                  value: String(new Set(financeMemberContributions.map((c) => c.member_id)).size)
                 },
                 {
-                  label: 'All Contributions',
-                  value: `TZS ${allContributionTotal.toLocaleString()}`,
-                  icon: HandCoins,
-                  border: 'border-violet-200/70',
-                  darkBorder: 'dark:border-violet-700',
-                  textColor: 'text-violet-600',
-                  darkText: 'dark:text-violet-400',
-                  iconColor: 'text-violet-500'
-                },
-                {
-                  label: 'Finance Income',
-                  value: `TZS ${financeIncomeTotal.toLocaleString()}`,
-                  icon: DollarSign,
-                  border: 'border-blue-200/70',
-                  darkBorder: 'dark:border-blue-700',
-                  textColor: 'text-blue-600',
-                  darkText: 'dark:text-blue-400',
-                  iconColor: 'text-blue-500'
-                },
-                {
-                  label: 'Finance Expenses',
-                  value: `TZS ${financeExpenseTotal.toLocaleString()}`,
-                  icon: AlertCircle,
-                  border: 'border-rose-200/70',
-                  darkBorder: 'dark:border-rose-700',
-                  textColor: 'text-rose-600',
-                  darkText: 'dark:text-rose-400',
-                  iconColor: 'text-rose-500'
-                },
-                {
-                  label: 'Available Funds',
-                  value: `TZS ${(usableFundsTotal - financeExpenseTotal).toLocaleString()}`,
-                  icon: Building2,
-                  border: 'border-teal-200/70',
-                  darkBorder: 'dark:border-teal-700',
-                  textColor: 'text-teal-600',
-                  darkText: 'dark:text-teal-400',
-                  iconColor: 'text-teal-500'
-                },
-                {
-                  label: 'Finance Entries',
-                  value: dbData.finance.length.toString(),
-                  icon: Building2,
-                  border: 'border-blue-200/70',
-                  darkBorder: 'dark:border-blue-700',
-                  textColor: 'text-blue-600',
-                  darkText: 'dark:text-blue-400',
-                  iconColor: 'text-blue-500'
-                },
-                {
-                  label: 'Contributors (This Month)',
-                  value: new Set(
-                    financeMemberContributions.map((c) => c.member_id)
-                  ).size.toString(),
-                  icon: Users,
-                  border: 'border-violet-200/70',
-                  darkBorder: 'dark:border-violet-700',
-                  textColor: 'text-violet-600',
-                  darkText: 'dark:text-violet-400',
-                  iconColor: 'text-violet-500'
-                },
-                {
-                  label: 'Total Members',
-                  value: dbData.members.toLocaleString(),
-                  icon: Users,
-                  border: 'border-amber-200/70',
-                  darkBorder: 'dark:border-amber-700',
-                  textColor: 'text-amber-600',
-                  darkText: 'dark:text-amber-400',
-                  iconColor: 'text-amber-500'
+                  label: 'Members recorded',
+                  value: dbData.members == null ? '—' : String(dbData.members)
                 }
-              ].map((card, i) => (
-                <div
-                  key={i}
-                  className={`rounded-2xl border ${card.border} bg-secondary-system-grouped-background dark:bg-white/[0.04] ${card.darkBorder} p-4 shadow-card`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-caption-1 font-medium text-secondary-label ">
-                      {card.label}
-                    </span>
-                    <card.icon className={`w-4 h-4 ${card.iconColor}`} />
-                  </div>
-                  <p className={`text-title-1 font-semibold ${card.textColor} ${card.darkText}`}>
-                    {card.value}
-                  </p>
-                </div>
-              ))}
-            </div>
+              ]}
+            />
+            <p className="text-xs text-secondary-label">
+              Finance tithes are part of all contributions, not additional income. Available funds
+              are usable funds less expenses.
+            </p>
 
             {/* ── Charts ──────────────────────────────────────────────── */}
             {(() => {

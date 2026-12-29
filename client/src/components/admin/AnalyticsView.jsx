@@ -7,16 +7,11 @@ import {
   Building2,
   Heart,
   Shield,
-  Brain,
   Layers,
   UserCheck,
   Award,
   PieChart as PieChartIcon,
-  CheckCircle2,
-  XCircle,
   TrendingDown,
-  Info,
-  Zap,
   DollarSign,
   HandCoins,
   Wallet
@@ -118,14 +113,13 @@ const Badge = ({ children, variant = 'default' }) => {
 };
 
 const TABS = [
-  { key: 'executive', label: 'Executive', icon: Layers },
+  { key: 'executive', label: 'Overview', icon: Layers },
   { key: 'finance', label: 'Finance', icon: DollarSign },
   { key: 'sections', label: 'Sections', icon: Building2 },
   { key: 'leaders', label: 'Leaders', icon: Users },
   { key: 'departments', label: 'Departments', icon: PieChartIcon },
   { key: 'members', label: 'Members', icon: UserCheck },
   { key: 'trends', label: 'Trends', icon: TrendingUp },
-  { key: 'insights', label: 'AI Insights', icon: Brain },
   { key: 'health', label: 'Church Health', icon: Heart },
   { key: 'risk', label: 'Risk Analysis', icon: Shield }
 ];
@@ -621,9 +615,7 @@ const MembersTab = ({ data }) => {
       {members.length > 0 && (
         <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] shadow-card">
           <div className="p-4 border-b border-separator/60 dark:border-white/[0.08]">
-            <h3 className="text-footnote font-semibold text-label">
-              Member Attendance Intelligence
-            </h3>
+            <h3 className="text-footnote font-semibold text-label">Member attendance</h3>
           </div>
           <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
             <table className="min-w-full text-footnote">
@@ -813,78 +805,6 @@ const TrendsTab = ({ data }) => {
                   })}
               </tbody>
             </table>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-const InsightsTab = ({ data }) => {
-  const insights = Array.isArray(data.insights) ? data.insights : [];
-  // Recommendations come from the executive summary payload (fetched
-  // alongside everything else below) — surfacing them here keeps insights
-  // and their follow-up actions on one screen.
-  const recommendations = Array.isArray(data.execSummary?.recommendations)
-    ? data.execSummary.recommendations
-    : [];
-  const icons = {
-    success: CheckCircle2,
-    warning: AlertTriangle,
-    danger: XCircle,
-    info: TrendingUp
-  };
-  return (
-    <div className="space-y-4">
-      <h3 className="text-headline font-semibold text-label">AI Executive Insights</h3>
-      {insights.length === 0 && (
-        <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] p-10 text-center text-tertiary-label">
-          No insights available
-        </div>
-      )}
-      {insights.map((ins, i) => {
-        const Icon = icons[ins.type] || Info;
-        return (
-          <div
-            key={i}
-            className="flex items-start gap-3 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card"
-          >
-            <div className="w-8 h-8 rounded-lg bg-primary-500/15 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
-              <Icon className="w-4 h-4 text-primary-700 dark:text-primary-300" />
-            </div>
-            <p className="text-footnote text-secondary-label">{ins.text}</p>
-          </div>
-        );
-      })}
-      {recommendations.length > 0 && (
-        <div className="pt-2">
-          <h3 className="text-headline font-semibold text-label mb-3">Recommended Actions</h3>
-          <div className="space-y-3">
-            {recommendations.slice(0, 5).map((r, i) => (
-              <div
-                key={i}
-                className="flex items-start gap-3 rounded-2xl border border-violet-200/60 dark:border-violet-800/50 bg-violet-50/50 dark:bg-violet-900/10 p-4 shadow-card"
-              >
-                <div className="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center shrink-0">
-                  <Zap className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-footnote font-semibold text-label">{r.recommendation}</p>
-                    {r.priority && (
-                      <Badge variant={r.priority === 'high' ? 'danger' : 'warning'}>
-                        {r.priority}
-                      </Badge>
-                    )}
-                  </div>
-                  {r.expectedImpact && (
-                    <p className="text-caption-1 text-secondary-label mt-0.5">
-                      Expected: {r.expectedImpact}
-                    </p>
-                  )}
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       )}
@@ -1472,41 +1392,33 @@ const AnalyticsView = () => {
     setLoading(true);
     try {
       const r = await Promise.allSettled([
-        analyticsAPI.getExecutiveDashboard(),
         analyticsAPI.getSectionRankings(period),
         analyticsAPI.getLeaderRankings(period),
         analyticsAPI.getDepartments(period),
         analyticsAPI.getMemberIntelligence(period),
         analyticsAPI.getTrendsMA(26),
-        analyticsAPI.getAIInsights(),
         analyticsAPI.getChurchGrowthIndex(),
         analyticsAPI.getRiskAnalysis(),
         analyticsAPI.getHeadLeaderAnalytics(period),
         analyticsAPI.getLeaderWorkload(period),
         analyticsAPI.getSectionComparison(period),
-        analyticsAPI.getYearOverYear(),
         analyticsAPI.getAttendancePatterns(period),
-        analyticsAPI.getFinanceAnalytics(),
-        analyticsAPI.getExecutiveSummary(period)
+        analyticsAPI.getFinanceAnalytics()
       ]);
       const ok = (i) => (r[i].status === 'fulfilled' ? r[i].value.data : null);
       setData({
-        executive: ok(0),
-        sections: ok(1) || [],
-        leaders: ok(2) || [],
-        departments: ok(3) || [],
-        members: ok(4) || [],
-        trends: ok(5) || [],
-        insights: ok(6) || [],
-        growth: ok(7),
-        risk: ok(8),
-        headLeaders: ok(9) || [],
-        workload: ok(10) || [],
-        sectionComparison: ok(11) || [],
-        yearOverYear: ok(12) || [],
-        dayPatterns: ok(13) || [],
-        finance: ok(14) || null,
-        execSummary: ok(15) || null
+        sections: ok(0) || [],
+        leaders: ok(1) || [],
+        departments: ok(2) || [],
+        members: ok(3) || [],
+        trends: ok(4) || [],
+        growth: ok(5),
+        risk: ok(6),
+        headLeaders: ok(7) || [],
+        workload: ok(8) || [],
+        sectionComparison: ok(9) || [],
+        dayPatterns: ok(10) || [],
+        finance: ok(11) || null
       });
     } catch (e) {
       console.error(e);
@@ -1528,7 +1440,7 @@ const AnalyticsView = () => {
         <div>
           <h2 className="text-title-2 font-semibold text-label">Analytics</h2>
           <p className="mt-1 text-footnote text-secondary-label">
-            Attendance, giving, and ministry health across the church.
+            Attendance, giving and ministry statistics.
           </p>
         </div>
         <select
@@ -1563,7 +1475,6 @@ const AnalyticsView = () => {
       {tab === 'departments' && <DepartmentsTab data={data} />}
       {tab === 'members' && <MembersTab data={data} />}
       {tab === 'trends' && <TrendsTab data={data} />}
-      {tab === 'insights' && <InsightsTab data={data} />}
       {tab === 'health' && <HealthTab data={data} />}
       {tab === 'risk' && <RiskTab data={data} />}
     </div>

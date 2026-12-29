@@ -1,8 +1,18 @@
-/* ===== Fonts =====
- * Inter and Outfit are self-hosted under /fonts/. The CSS variables below
- * are overridden in /fonts/inter.css and /fonts/outfit.css via @font-face.
- * No third-party CDN; no font-blocking network round-trip.
- */
+/* Shekina design system. DM Sans is self-hosted under the SIL OFL license. */
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/dm-sans-regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/dm-sans-bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 
 @tailwind base;
 @tailwind components;
@@ -22,39 +32,39 @@
    */
   :root {
     /* Backgrounds — system set, then grouped set */
-    --system-background: 255 255 255; /* #FFFFFF */
-    --secondary-system-background: 242 242 247; /* #F2F2F7 */
-    --tertiary-system-background: 255 255 255; /* #FFFFFF */
-    --system-grouped-background: 242 242 247; /* #F2F2F7 */
-    --secondary-system-grouped-background: 255 255 255; /* #FFFFFF */
-    --tertiary-system-grouped-background: 242 242 247; /* #F2F2F7 */
+    --system-background: 255 255 255;
+    --secondary-system-background: 244 246 242;
+    --tertiary-system-background: 255 255 255;
+    --system-grouped-background: 242 245 240;
+    --secondary-system-grouped-background: 255 255 255;
+    --tertiary-system-grouped-background: 248 249 246;
 
     /* Foreground content */
-    --label: 0 0 0; /* #000000 */
-    --secondary-label: 110 110 115; /* AA on white: 5.1:1 */
-    --tertiary-label: 138 138 143; /* de-emphasized but still readable */
-    --quaternary-label: 220 220 221; /* rgba(60,60,67,.18) on white */
-    --placeholder-text: 197 197 199; /* rgba(60,60,67,.3) on white */
+    --label: 28 44 36;
+    --secondary-label: 76 91 81;
+    --tertiary-label: 91 106 96;
+    --quaternary-label: 205 214 207;
+    --placeholder-text: 99 113 104;
 
     /* Separators */
-    --separator: 198 198 201; /* rgba(60,60,67,.29) on white */
-    --opaque-separator: 198 198 200; /* #C6C6C8 */
+    --separator: 208 218 209;
+    --opaque-separator: 198 209 200;
 
     /* Fills */
-    --system-fill: 228 228 230; /* rgba(120,120,128,.2) on white */
-    --secondary-system-fill: 233 233 235; /* rgba(120,120,128,.16) */
-    --tertiary-system-fill: 239 239 240; /* rgba(120,120,128,.12) */
-    --quaternary-system-fill: 244 244 245; /* rgba(120,120,128,.08) */
+    --system-fill: 229 236 229;
+    --secondary-system-fill: 234 239 232;
+    --tertiary-system-fill: 239 243 237;
+    --quaternary-system-fill: 247 249 244;
 
     /* System accent colors */
-    --system-red: 255 59 48;
-    --system-orange: 255 149 0;
+    --system-red: 198 58 56;
+    --system-orange: 178 105 30;
     --system-yellow: 255 204 0;
-    --system-green: 52 199 89;
+    --system-green: 45 125 82;
     --system-mint: 0 199 190;
     --system-teal: 48 176 199;
     --system-cyan: 50 173 230;
-    --system-blue: 0 122 255;
+    --system-blue: 39 98 152;
     --system-indigo: 88 86 214;
     --system-purple: 175 82 222;
     --system-pink: 255 45 85;
@@ -70,35 +80,35 @@
   }
 
   .dark {
-    --system-background: 0 0 0; /* #000000 */
-    --secondary-system-background: 28 28 30; /* #1C1C1E */
-    --tertiary-system-background: 44 44 46; /* #2C2C2E */
-    --system-grouped-background: 0 0 0; /* #000000 */
-    --secondary-system-grouped-background: 28 28 30; /* #1C1C1E */
-    --tertiary-system-grouped-background: 44 44 46; /* #2C2C2E */
+    --system-background: 22 31 27;
+    --secondary-system-background: 29 42 35;
+    --tertiary-system-background: 36 49 42;
+    --system-grouped-background: 18 27 23;
+    --secondary-system-grouped-background: 26 39 32;
+    --tertiary-system-grouped-background: 34 48 40;
 
-    --label: 255 255 255; /* #FFFFFF */
-    --secondary-label: 166 166 171; /* AA on #1C1C1E: 7.2:1 */
-    --tertiary-label: 142 142 147; /* AA on #1C1C1E: 5.3:1 */
-    --quaternary-label: 38 38 39; /* rgba(235,235,245,.16) on black */
-    --placeholder-text: 71 71 74; /* rgba(235,235,245,.3) on black */
+    --label: 238 244 239;
+    --secondary-label: 177 192 181;
+    --tertiary-label: 150 169 156;
+    --quaternary-label: 61 81 70;
+    --placeholder-text: 151 169 157;
 
-    --separator: 50 50 53; /* rgba(84,84,88,.6) on black */
-    --opaque-separator: 56 56 58; /* #38383A */
+    --separator: 53 73 62;
+    --opaque-separator: 67 88 75;
 
-    --system-fill: 43 43 46; /* rgba(120,120,128,.36) on black */
-    --secondary-system-fill: 38 38 41; /* rgba(120,120,128,.32) */
-    --tertiary-system-fill: 29 29 31; /* rgba(120,120,128,.24) */
-    --quaternary-system-fill: 22 22 23; /* rgba(120,120,128,.18) */
+    --system-fill: 43 62 51;
+    --secondary-system-fill: 38 54 45;
+    --tertiary-system-fill: 33 47 40;
+    --quaternary-system-fill: 29 41 34;
 
-    --system-red: 255 69 58;
-    --system-orange: 255 159 10;
+    --system-red: 246 126 117;
+    --system-orange: 238 176 103;
     --system-yellow: 255 214 10;
-    --system-green: 48 209 88;
+    --system-green: 116 204 154;
     --system-mint: 99 230 226;
     --system-teal: 64 200 224;
     --system-cyan: 100 210 255;
-    --system-blue: 10 132 255;
+    --system-blue: 131 191 239;
     --system-indigo: 94 92 230;
     --system-purple: 191 90 242;
     --system-pink: 255 55 95;
@@ -129,7 +139,7 @@
     @apply font-sans text-label;
     /* SF Pro's 16 pt tracking step. Text that uses a text-* utility takes
        that step's tracking instead; this covers unstyled body copy. */
-    letter-spacing: -0.02em;
+    letter-spacing: -0.008em;
     background-color: rgb(var(--system-grouped-background));
     min-width: 320px;
     overflow-x: hidden;
@@ -183,11 +193,11 @@
 @layer components {
   /* --- Cards --- */
   .card {
-    @apply bg-secondary-system-grouped-background rounded-2xl border border-black/[0.06] shadow-card transition-shadow duration-300 dark:border-white/[0.08];
+    @apply bg-secondary-system-grouped-background rounded-xl border border-separator shadow-none transition-shadow duration-300 dark:border-white/[0.08];
   }
 
   .card-stat {
-    @apply bg-secondary-system-grouped-background rounded-2xl border border-black/[0.06] shadow-card p-5 sm:p-6 relative overflow-hidden transition-shadow duration-200 dark:border-white/[0.08];
+    @apply bg-secondary-system-grouped-background rounded-xl border border-separator shadow-none p-5 sm:p-6 relative overflow-hidden transition-shadow duration-200 dark:border-white/[0.08];
   }
   .card-stat:hover {
     @apply shadow-card-hover;
@@ -211,7 +221,7 @@
 
   /* --- Buttons --- */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5 
+    @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-lg px-4 py-2.5
            transition-[background-color,color,border-color,box-shadow,transform] duration-200 cursor-pointer
            disabled:opacity-50 disabled:cursor-not-allowed
            active:scale-[0.98];
@@ -220,7 +230,7 @@
   /* Apple's filled control: one solid tint, one darker pressed state, no
      gradient or colored glow. The tint is the product's brand color. */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5
+    @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-lg px-4 py-2.5
            transition-[background-color,color,border-color,box-shadow,transform] duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
            active:scale-[0.98]
            bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800
@@ -230,15 +240,15 @@
 
   /* Apple's gray control: a system fill rather than a bordered white card. */
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5
+    @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-lg px-4 py-2.5
            transition-[background-color,color,border-color,box-shadow,transform] duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
            active:scale-[0.98]
-           bg-system-fill text-label hover:bg-system-gray-4 active:bg-system-gray-4
+           bg-system-background text-label border border-separator hover:bg-system-fill active:bg-secondary-system-fill
            focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/20;
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5
+    @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-lg px-4 py-2.5
            transition-[background-color,color,border-color,box-shadow,transform] duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
            active:scale-[0.98]
            bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800
@@ -247,7 +257,7 @@
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5
+    @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-lg px-4 py-2.5
            transition-[background-color,color,border-color,box-shadow,transform] duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
            active:scale-[0.98]
            bg-transparent text-secondary-label hover:bg-system-fill hover:text-label
@@ -270,7 +280,7 @@
 
   /* --- Inputs --- */
   .input {
-    @apply w-full px-3.5 py-2.5 text-sm bg-system-background border border-separator/70 rounded-xl
+    @apply w-full px-3.5 py-2.5 text-sm bg-system-background border border-separator rounded-lg
            text-label placeholder:text-placeholder-text
            transition-[border-color,box-shadow] duration-200
            focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15
@@ -282,7 +292,7 @@
   }
 
   .select {
-    @apply w-full px-3.5 py-2.5 text-sm bg-system-background border border-separator/70 rounded-xl
+    @apply w-full px-3.5 py-2.5 text-sm bg-system-background border border-separator rounded-lg
            text-label placeholder:text-placeholder-text
            transition-[border-color,box-shadow] duration-200
            focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15
@@ -329,7 +339,7 @@
    * Hairline separators instead of heavy dividers, sentence-case headers,
    * and tabular figures so money and attendance columns align. */
   .table-container {
-    @apply bg-secondary-system-grouped-background rounded-2xl border border-black/[0.06] shadow-card overflow-hidden transition-shadow duration-300 dark:border-white/[0.08];
+    @apply bg-secondary-system-grouped-background rounded-xl border border-separator shadow-none overflow-hidden transition-shadow duration-300 dark:border-white/[0.08];
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -364,22 +374,22 @@
    * tinted icon, the way a macOS source list reads. */
   .sidebar {
     @apply fixed left-0 top-0 bottom-0 z-50 flex flex-col shadow-sidebar;
-    background: #0a1628;
+    background: #172f28;
     border-right: 1px solid rgba(255, 255, 255, 0.07);
   }
 
   .sidebar-nav-item {
     @apply flex items-center gap-3 px-3 py-2 rounded-lg text-footnote font-medium
-           text-white/60 hover:text-white/95 hover:bg-white/[0.06]
+           text-white/75 hover:text-white hover:bg-white/[0.08]
            transition-colors duration-150 cursor-pointer relative;
   }
 
   .sidebar-nav-item.active {
-    @apply bg-white/[0.1] text-white font-semibold;
+    @apply bg-[#345a49] text-white font-semibold;
   }
 
   .sidebar-nav-item .nav-icon {
-    @apply w-[18px] h-[18px] shrink-0 text-white/45 transition-colors duration-150;
+    @apply w-[18px] h-[18px] shrink-0 text-white/60 transition-colors duration-150;
   }
 
   .sidebar-nav-item:hover .nav-icon {
@@ -387,16 +397,16 @@
   }
 
   .sidebar-nav-item.active .nav-icon {
-    color: #6ee7d2;
+    color: #badecb;
   }
 
   .sidebar-section-label {
-    @apply text-[11px] font-medium text-white/40 px-3 mt-6 mb-1.5 first:mt-0;
+    @apply text-[11px] font-medium text-white/60 px-3 mt-4 mb-1 first:mt-0;
   }
 
   /* --- Header --- */
   .app-header {
-    @apply h-header bg-system-background/85 dark:bg-system-background/70 backdrop-blur-xl border-b border-separator/60 dark:border-white/[0.08]
+    @apply h-header bg-system-background dark:bg-system-background border-b border-separator/60 dark:border-white/[0.08]
            flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 sticky top-0 z-40;
   }
 
@@ -416,7 +426,7 @@
 
   /* --- Modal Overlay --- */
   .modal-overlay {
-    @apply fixed inset-0 bg-black/30 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center overflow-y-auto z-[100] p-2 sm:p-4;
+    @apply fixed inset-0 bg-black/45 dark:bg-black/60 flex items-center justify-center overflow-y-auto z-[100] p-2 sm:p-4;
   }
 
   .modal-content {
@@ -507,13 +517,13 @@
 }
 
 .dark svg .recharts-cartesian-axis-tick text {
-  fill: #8e8e93;
+  fill: rgb(var(--secondary-label));
 }
 
 .dark .recharts-default-tooltip {
-  background-color: #1c1c1e !important;
+  background-color: rgb(var(--system-background)) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
-  color: #f2f2f7 !important;
+  color: rgb(var(--label)) !important;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -540,11 +550,11 @@
 }
 
 .dark .bg-white {
-  background-color: #1c1c1e;
+  background-color: rgb(var(--secondary-system-grouped-background));
 }
 
 .dark .bg-slate-800 {
-  background-color: #2c2c2e;
+  background-color: rgb(var(--tertiary-system-background));
 }
 
 .dark .bg-slate-900\/30 {
@@ -562,7 +572,7 @@
 }
 
 .dark .sidebar {
-  background: #070f1b;
+  background: #10231c;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -609,17 +619,8 @@
 /* ===== Shekina product identity ===== */
 .brand-mark-symbol {
   @apply relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white;
-  background: linear-gradient(145deg, #14a896 0%, #0d897b 100%);
-  box-shadow:
-    0 6px 16px rgba(13, 137, 123, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-
-.brand-mark-symbol::after {
-  content: '';
-  @apply absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-current;
-  border-color: #0a1628;
-  background: #f2b84b;
+  background: #28694e;
+  box-shadow: none;
 }
 
 .brand-mark-name {
@@ -639,7 +640,7 @@
 }
 
 .product-surface {
-  @apply rounded-2xl border border-black/[0.06] bg-secondary-system-grouped-background shadow-card dark:border-white/[0.08];
+  @apply rounded-xl border border-separator bg-secondary-system-grouped-background shadow-none dark:border-white/[0.08];
 }
 
 .header-icon-button {
@@ -663,8 +664,8 @@
 }
 
 .app-shell-scroll {
-  height: calc(100vh - 4rem);
-  height: calc(100dvh - 4rem);
+  height: calc(100vh - 3.75rem);
+  height: calc(100dvh - 3.75rem);
 }
 
 /* ===== Touch-first sizing =====
@@ -715,5 +716,328 @@
   .animate-fade-in-down,
   .animate-scale-in {
     animation: none !important;
+  }
+}
+
+/* Shared Shekina workspace design: functional hierarchy and keyboard access. */
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+.app-shell-scroll {
+  overscroll-behavior: contain;
+}
+.workspace-content {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+}
+.workspace-skip {
+  position: absolute;
+  z-index: 110;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #20553f;
+  transform: translateY(-200%);
+}
+.workspace-skip:focus {
+  transform: translateY(0);
+}
+.sidebar-nav-item {
+  min-height: 36px;
+  border-inline-start: 3px solid transparent;
+}
+.sidebar-nav-item.active {
+  border-inline-start-color: #98c9af;
+  background: #345a49;
+}
+.dark .sidebar-nav-item.active {
+  background: #2b4b3a;
+}
+.sidebar-nav-item:focus-visible,
+.sidebar-group-toggle:focus-visible {
+  outline: 2px solid #badecb;
+  outline-offset: 2px;
+}
+.sidebar-group-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.375rem;
+  text-align: left;
+}
+.sidebar-group-toggle:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: white;
+}
+.sidebar-nav-item span {
+  overflow-wrap: anywhere;
+}
+.brand-mark-inverse .brand-mark-symbol {
+  background: #e4eee5;
+  color: #20553f;
+}
+.workspace-heading {
+  font-size: clamp(1.6rem, 2.5vw, 2rem);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: rgb(var(--label));
+}
+.workspace-kicker {
+  color: rgb(var(--secondary-label));
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.workspace-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dashboard-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid rgb(var(--separator));
+  border-radius: 0.75rem;
+  background: rgb(var(--secondary-system-grouped-background));
+}
+.dashboard-kpis > * {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-inline-end: 1px solid rgb(var(--separator));
+}
+.dashboard-kpis > :last-child {
+  border-inline-end: 0;
+}
+.dashboard-kpis > button:hover {
+  background: rgb(var(--tertiary-system-background));
+  box-shadow: none;
+}
+.dashboard-kpis > button:focus-visible {
+  outline-offset: -3px;
+}
+.stat-card-value {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.7rem, 2.7vw, 2.2rem);
+  letter-spacing: -0.04em;
+}
+.attendance-breakdown {
+  display: flex;
+  overflow: hidden;
+  height: 0.65rem;
+  border-radius: 0.5rem;
+  background: rgb(var(--system-fill));
+}
+.attendance-breakdown > span {
+  flex-shrink: 0;
+}
+.route-enter {
+  animation: none;
+}
+@media (max-width: 639px) {
+  .dashboard-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dashboard-kpis > * {
+    padding: 0.85rem 0.6rem;
+  }
+  .dashboard-kpis .stat-card-icon {
+    display: none;
+  }
+  .dashboard-kpis .stat-card-value {
+    font-size: 1.7rem;
+  }
+  .dashboard-kpis .stat-card .text-footnote {
+    min-height: 2.4rem;
+    line-height: 1.2;
+  }
+  .dashboard-kpis .stat-card .mt-3 {
+    font-size: 0.68rem;
+    line-height: 1.25;
+    min-height: 1.8em;
+    margin-top: 0.5rem;
+  }
+  .app-header {
+    padding-inline: 0.5rem;
+  }
+  .app-header .header-icon-button {
+    width: 42px;
+    height: 44px;
+  }
+
+  .workspace-content {
+    padding-inline: 0;
+  }
+}
+@media (pointer: coarse) {
+  .sidebar-nav-item,
+  .sidebar-group-toggle {
+    min-height: 44px;
+  }
+}
+
+/* Compact attendance is a single roster, rather than dozens of floating cards. */
+.attendance-roster {
+  border: 1px solid rgb(var(--separator));
+  border-radius: 0.75rem;
+  background: rgb(var(--secondary-system-grouped-background));
+  overflow: hidden;
+}
+.attendance-roster > .attendance-roster-row {
+  border: 0;
+  border-radius: 0;
+  border-inline-start: 3px solid transparent;
+  box-shadow: none;
+}
+.attendance-roster > .attendance-roster-row + .attendance-roster-row {
+  border-top: 1px solid rgb(var(--separator));
+}
+.attendance-roster
+  > .attendance-roster-row:has(button[aria-pressed='true'][aria-label$='as present']) {
+  border-inline-start-color: rgb(var(--system-green));
+}
+.attendance-roster
+  > .attendance-roster-row:has(button[aria-pressed='true'][aria-label$='as absent']) {
+  border-inline-start-color: rgb(var(--system-red));
+}
+.attendance-roster
+  > .attendance-roster-row:has(button[aria-pressed='true'][aria-label$='as excused']) {
+  border-inline-start-color: rgb(var(--system-orange));
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+.dashboard-kpis > .stat-card {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+.header-refresh-button {
+  display: none;
+}
+@media (min-width: 640px) {
+  .mobile-search-trigger {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .mobile-nav-trigger {
+    display: none;
+  }
+  .header-refresh-button {
+    display: inline-flex;
+  }
+}
+
+/* Compact report layout: facts first, secondary detail on demand. */
+.report-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid rgb(var(--separator));
+  border-radius: 0.75rem;
+  background: rgb(var(--secondary-system-grouped-background));
+}
+.report-metrics > div {
+  padding: 1rem;
+  border-inline-end: 1px solid rgb(var(--separator));
+  border-bottom: 1px solid rgb(var(--separator));
+  margin-bottom: -1px;
+}
+.report-metrics dt {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: rgb(var(--secondary-label));
+}
+.report-metrics dd {
+  margin-top: 0.35rem;
+  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  line-height: 1.15;
+  font-weight: 700;
+  color: rgb(var(--label));
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+}
+.report-table th,
+.report-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgb(var(--separator));
+  vertical-align: top;
+}
+.report-table th {
+  color: rgb(var(--secondary-label));
+  background: rgb(var(--system-grouped-background));
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.report-table td {
+  min-width: 5.5rem;
+}
+.report-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.report-table tbody tr:hover {
+  background: rgb(var(--tertiary-system-background));
+}
+.report-detail summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+  font-size: 0.875rem;
+  min-height: 44px;
+}
+.report-detail summary::-webkit-details-marker,
+.report-export-menu summary::-webkit-details-marker {
+  display: none;
+}
+.report-detail[open] summary {
+  border-bottom: 1px solid rgb(var(--separator));
+}
+.report-detail[open] summary svg {
+  transform: rotate(180deg);
+}
+.report-detail summary:focus-visible,
+.report-export-menu summary:focus-visible {
+  outline: 2px solid rgb(var(--system-green));
+  outline-offset: 3px;
+}
+@media (max-width: 639px) {
+  .report-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-metrics > div {
+    padding: 0.85rem;
+  }
+  .report-table th,
+  .report-table td {
+    padding: 0.65rem 0.8rem;
   }
 }

@@ -16,12 +16,12 @@ const TrendAreaChart = ({ data }) => (
     <AreaChart data={data} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
       <defs>
         <linearGradient id="presentGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#14a896" stopOpacity={0.3} />
-          <stop offset="100%" stopColor="#14a896" stopOpacity={0.02} />
+          <stop offset="0%" stopColor="#398361" stopOpacity={0.16} />
+          <stop offset="100%" stopColor="#398361" stopOpacity={0.01} />
         </linearGradient>
       </defs>
       <CartesianGrid
-        strokeDasharray="4 4"
+        strokeDasharray="3 5"
         vertical={false}
         stroke="rgb(var(--separator))"
         strokeOpacity={0.6}
@@ -42,8 +42,10 @@ const TrendAreaChart = ({ data }) => (
         formatter={(v) => [`${v} present`, 'Attendance']}
         labelStyle={{ fontSize: 12, fontWeight: 600 }}
         contentStyle={{
-          borderRadius: 10,
-          border: '1px solid rgba(0,0,0,0.06)',
+          borderRadius: 8,
+          border: '1px solid rgb(var(--separator))',
+          backgroundColor: 'rgb(var(--system-background))',
+          color: 'rgb(var(--label))',
           boxShadow: '0 8px 28px rgba(16,24,40,0.12)',
           fontSize: 12
         }}
@@ -51,7 +53,7 @@ const TrendAreaChart = ({ data }) => (
       <Area
         type="monotone"
         dataKey="present"
-        stroke="#14a896"
+        stroke="#398361"
         strokeWidth={2}
         fill="url(#presentGrad)"
       />

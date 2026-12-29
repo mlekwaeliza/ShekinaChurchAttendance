@@ -247,7 +247,7 @@ export class PDFReportGenerator {
     const statsY = this.currentY;
     this.addStatCard(
       'Total Contributions',
-      `₦${(data.overview?.total_contributions || 0).toLocaleString()}`,
+      `TZS ${(data.overview?.total_contributions || 0).toLocaleString()}`,
       this.margin,
       statsY,
       55
@@ -261,7 +261,7 @@ export class PDFReportGenerator {
     );
     this.addStatCard(
       'Avg/Day',
-      `₦${(data.overview?.avg_per_day || 0).toLocaleString()}`,
+      `TZS ${(data.overview?.avg_per_day || 0).toLocaleString()}`,
       this.margin + 110,
       statsY,
       45
@@ -275,7 +275,7 @@ export class PDFReportGenerator {
       const headers = ['Type', 'Total', 'Count'];
       const tableData = data.byType.map((t) => [
         t.type_name,
-        `₦${t.total.toLocaleString()}`,
+        `TZS ${t.total.toLocaleString()}`,
         t.count
       ]);
       this.addTable(headers, tableData);
@@ -291,7 +291,7 @@ export class PDFReportGenerator {
         .map((c, i) => [
           i + 1,
           c.name,
-          `₦${c.total_contributed.toLocaleString()}`,
+          `TZS ${c.total_contributed.toLocaleString()}`,
           c.contribution_count
         ]);
       this.addTable(headers, tableData);
