@@ -285,14 +285,15 @@ export default function ContributionsView({ showMessage, allMembers = [] }) {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-2 sm:w-auto">
           <button onClick={loadInitial} className="btn-icon btn-ghost" title="Refresh">
             <RotateCw className="h-4 w-4" />
           </button>
-          <div className="tab-pills shrink-0">
+          <div className="tab-pills order-first w-full sm:order-none sm:w-auto">
             <button
               onClick={() => setViewMode('list')}
-              className="tab-pill inline-flex items-center gap-1.5"
+              className={`tab-pill inline-flex items-center gap-1.5 ${viewMode === 'list' ? 'active' : ''}`}
+              aria-pressed={viewMode === 'list'}
             >
               <List className="h-4 w-4" /> List
             </button>
@@ -301,7 +302,8 @@ export default function ContributionsView({ showMessage, allMembers = [] }) {
                 setViewMode('summary');
                 loadSummary();
               }}
-              className="tab-pill inline-flex items-center gap-1.5"
+              className={`tab-pill inline-flex items-center gap-1.5 ${viewMode === 'summary' ? 'active' : ''}`}
+              aria-pressed={viewMode === 'summary'}
             >
               <PieChart className="h-4 w-4" /> Summary
             </button>

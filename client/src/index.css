@@ -412,12 +412,12 @@
 
   /* --- Tab Pills --- */
   .tab-pills {
-    @apply flex gap-1 p-1 bg-system-fill/80 dark:bg-white/[0.06] rounded-xl;
+    @apply flex flex-wrap items-stretch gap-1 p-1 bg-system-fill/80 dark:bg-white/[0.06] rounded-xl min-w-0 max-w-full;
   }
 
   .tab-pill {
-    @apply px-3 sm:px-4 py-1.5 text-footnote font-medium rounded-[9px] transition-colors duration-150
-           text-secondary-label hover:text-label whitespace-nowrap;
+    @apply inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 text-footnote font-medium rounded-[9px] transition-colors duration-150
+           text-secondary-label hover:text-label;
   }
 
   .tab-pill.active {
@@ -732,7 +732,63 @@
 .workspace-content {
   width: 100%;
   max-width: 90rem;
+  min-width: 0;
   margin-inline: auto;
+}
+
+/* Keep labels inside their controls instead of shrinking the pill behind them.
+ * The row wraps when there is not enough space, including translated labels.
+ * Scope this to shared controls so data tables retain their own scroll region. */
+.tab-pills > .tab-pill {
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+  text-align: center;
+}
+.tab-pills > .tab-pill > svg,
+.btn > svg,
+.btn-primary > svg,
+.btn-secondary > svg,
+.btn-danger > svg,
+.btn-ghost > svg {
+  flex-shrink: 0;
+}
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-ghost {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.input,
+.select,
+.modal-content,
+.modal-body {
+  min-width: 0;
+}
+.workspace-heading,
+.workspace-content h1,
+.workspace-content h2,
+.workspace-content h3,
+.modal-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workspace-content :is(.card, .card-stat, .product-surface, .stat-card, .report-metrics) {
+  min-width: 0;
+}
+.workspace-content :is(.card, .card-stat, .product-surface, .stat-card) > * {
+  min-width: 0;
+}
+.workspace-toolbar > * {
+  min-width: 0;
+  max-width: 100%;
 }
 .workspace-skip {
   position: absolute;
@@ -848,6 +904,27 @@
   animation: none;
 }
 @media (max-width: 639px) {
+  .tab-pills > .tab-pill {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding: 0.5rem 0.65rem;
+  }
+  .workspace-toolbar {
+    align-items: stretch;
+  }
+  .workspace-toolbar > :is(button, a) {
+    flex: 0 1 auto;
+    min-height: 44px;
+  }
+  .workspace-content .input,
+  .workspace-content .select,
+  .modal-body .input,
+  .modal-body .select {
+    min-width: 0;
+  }
+  .modal-footer > :is(button, a) {
+    flex: 1 1 auto;
+  }
   .dashboard-kpis {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1013,6 +1090,14 @@
   font-weight: 700;
   font-size: 0.875rem;
   min-height: 44px;
+}
+.report-detail summary > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.report-detail summary > span:nth-child(2) {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .report-detail summary::-webkit-details-marker,
 .report-export-menu summary::-webkit-details-marker {

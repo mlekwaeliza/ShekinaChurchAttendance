@@ -15,7 +15,16 @@ import {
   Loader2,
   Users
 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer
+} from 'recharts';
 
 const AGE_GROUPS = ['Nursery', 'Toddler', 'Preschool', 'Primary', 'Pre-Teen', 'Youth'];
 
@@ -222,40 +231,46 @@ export default function ChildrenLeaderDashboard() {
                 Weekly Attendance Trend
               </h3>
               {dashboard.weeklyStats?.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <BarChart width={500} height={280} data={dashboard.weeklyStats}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
-                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#1e293b',
-                        border: 'none',
-                        borderRadius: '12px',
-                        color: '#f1f5f9',
-                        fontSize: 12
-                      }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar
-                      dataKey="present_count"
-                      name="Present"
-                      fill="#10B981"
-                      radius={[4, 4, 0, 0]}
-                    />
-                    <Bar
-                      dataKey="absent_count"
-                      name="Absent"
-                      fill="#EF4444"
-                      radius={[4, 4, 0, 0]}
-                    />
-                    <Bar
-                      dataKey="excused_count"
-                      name="Excused"
-                      fill="#F59E0B"
-                      radius={[4, 4, 0, 0]}
-                    />
-                  </BarChart>
+                <div className="min-w-0 w-full h-[280px]">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                    <BarChart data={dashboard.weeklyStats}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+                      <XAxis
+                        dataKey="date"
+                        minTickGap={12}
+                        tick={{ fontSize: 11, fill: '#94a3b8' }}
+                      />
+                      <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#1e293b',
+                          border: 'none',
+                          borderRadius: '12px',
+                          color: '#f1f5f9',
+                          fontSize: 12
+                        }}
+                      />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Bar
+                        dataKey="present_count"
+                        name="Present"
+                        fill="#10B981"
+                        radius={[4, 4, 0, 0]}
+                      />
+                      <Bar
+                        dataKey="absent_count"
+                        name="Absent"
+                        fill="#EF4444"
+                        radius={[4, 4, 0, 0]}
+                      />
+                      <Bar
+                        dataKey="excused_count"
+                        name="Excused"
+                        fill="#F59E0B"
+                        radius={[4, 4, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               ) : (
                 <div className="flex h-64 items-center justify-center text-footnote text-tertiary-label">
@@ -385,11 +400,12 @@ export default function ChildrenLeaderDashboard() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-label">Record Attendance</h2>
-            <div className="flex items-center gap-3">
+            <div className="flex w-full min-w-0 flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
               <select
                 value={ageGroupFilter}
                 onChange={(e) => setAgeGroupFilter(e.target.value)}
-                className="input w-auto min-w-[160px]"
+                className="select w-full sm:w-auto sm:min-w-[160px]"
+                aria-label="Age group"
               >
                 <option value="">All Age Groups</option>
                 {AGE_GROUPS.map((ag) => (
@@ -398,13 +414,14 @@ export default function ChildrenLeaderDashboard() {
                   </option>
                 ))}
               </select>
-              <div className="flex items-center gap-2">
-                <label className="text-footnote font-medium text-secondary-label">Date:</label>
+              <div className="flex min-w-0 items-center gap-2">
+                <label htmlFor="children-attendance-date" className="shrink-0 text-footnote font-medium text-secondary-label">Date:</label>
                 <input
+                  id="children-attendance-date"
                   type="date"
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="input w-auto"
+                  className="input min-w-0 flex-1 sm:w-auto"
                 />
               </div>
             </div>
@@ -571,40 +588,46 @@ export default function ChildrenLeaderDashboard() {
           ) : (
             <div className="rounded-2xl border border-black/[0.06] bg-secondary-system-grouped-background dark:border-white/[0.08] p-5 shadow-card">
               {trends.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <BarChart width={800} height={400} data={trends}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
-                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#1e293b',
-                        border: 'none',
-                        borderRadius: '12px',
-                        color: '#f1f5f9',
-                        fontSize: 12
-                      }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar
-                      dataKey="present_count"
-                      name="Present"
-                      fill="#10B981"
-                      radius={[4, 4, 0, 0]}
-                    />
-                    <Bar
-                      dataKey="absent_count"
-                      name="Absent"
-                      fill="#EF4444"
-                      radius={[4, 4, 0, 0]}
-                    />
-                    <Bar
-                      dataKey="excused_count"
-                      name="Excused"
-                      fill="#F59E0B"
-                      radius={[4, 4, 0, 0]}
-                    />
-                  </BarChart>
+                <div className="min-w-0 w-full h-[280px] sm:h-[400px]">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                    <BarChart data={trends}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+                      <XAxis
+                        dataKey="date"
+                        minTickGap={12}
+                        tick={{ fontSize: 11, fill: '#94a3b8' }}
+                      />
+                      <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#1e293b',
+                          border: 'none',
+                          borderRadius: '12px',
+                          color: '#f1f5f9',
+                          fontSize: 12
+                        }}
+                      />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Bar
+                        dataKey="present_count"
+                        name="Present"
+                        fill="#10B981"
+                        radius={[4, 4, 0, 0]}
+                      />
+                      <Bar
+                        dataKey="absent_count"
+                        name="Absent"
+                        fill="#EF4444"
+                        radius={[4, 4, 0, 0]}
+                      />
+                      <Bar
+                        dataKey="excused_count"
+                        name="Excused"
+                        fill="#F59E0B"
+                        radius={[4, 4, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               ) : (
                 <EmptyState

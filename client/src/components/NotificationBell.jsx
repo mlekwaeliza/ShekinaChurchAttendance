@@ -208,10 +208,10 @@ const NotificationBell = ({ user }) => {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-[calc(100vw-2rem)] max-w-[420px] overflow-hidden rounded-2xl border border-black/[0.08] bg-secondary-system-grouped-background shadow-popover dark:border-white/[0.1] animate-scale-in">
+        <div className="fixed inset-x-2 top-[3.75rem] z-50 mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-black/[0.08] bg-secondary-system-grouped-background shadow-popover dark:border-white/[0.1] animate-scale-in sm:absolute sm:left-auto sm:right-0 sm:top-full sm:w-[420px] sm:max-w-[calc(100vw-2rem)]">
           {/* Header */}
           <div className="border-b border-separator/60 px-4 py-4 sm:px-5 dark:border-white/[0.08]">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-headline font-semibold text-label">Notifications</h3>
               {unreadCount > 0 && (
                 <button

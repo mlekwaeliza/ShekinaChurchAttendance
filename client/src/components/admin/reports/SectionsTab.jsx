@@ -670,7 +670,7 @@ const SectionsTab = ({ data, actions }) => {
       <div className="p-3 border-b border-separator/60 dark:border-white/[0.08]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <p className="text-caption-2 text-secondary-label font-medium">Period comparison</p>
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="grid w-full min-w-0 grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             {[
               { id: 'week', label: 'This Week vs Last Week' },
               { id: 'month', label: 'This Month vs Last Month' },
@@ -681,7 +681,8 @@ const SectionsTab = ({ data, actions }) => {
               <button
                 key={p.id}
                 onClick={() => setSecPeriod(p.id)}
-                className={`text-caption-2 font-semibold px-3 py-1.5 rounded-lg transition-colors ${
+                aria-pressed={secPeriod === p.id}
+                className={`min-h-[44px] min-w-0 break-words text-footnote font-semibold px-2 py-2 rounded-lg leading-snug transition-colors last:col-span-2 sm:min-h-0 sm:px-3 sm:py-1.5 ${
                   secPeriod === p.id
                     ? 'bg-primary-600 text-white shadow-card'
                     : 'text-secondary-label hover:bg-system-gray-4 dark:hover:bg-white/[0.04]'
@@ -699,14 +700,14 @@ const SectionsTab = ({ data, actions }) => {
               <p className="text-caption-2 font-semibold text-secondary-label">
                 Period 1 (Current Period)
               </p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
                 <div>
                   <label className="text-caption-2 text-tertiary-label">Start Date</label>
                   <input
                     type="date"
                     value={secP1Start}
                     onChange={(e) => setSecP1Start(e.target.value)}
-                    className="w-full text-caption-1 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-1.5 text-label"
+                    className="w-full min-w-0 text-caption-1 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-1.5 text-label"
                   />
                 </div>
                 <div>
@@ -715,7 +716,7 @@ const SectionsTab = ({ data, actions }) => {
                     type="date"
                     value={secP1End}
                     onChange={(e) => setSecP1End(e.target.value)}
-                    className="w-full text-caption-1 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-1.5 text-label"
+                    className="w-full min-w-0 text-caption-1 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-1.5 text-label"
                   />
                 </div>
               </div>
@@ -724,14 +725,14 @@ const SectionsTab = ({ data, actions }) => {
               <p className="text-caption-2 font-semibold text-secondary-label">
                 Period 2 (Comparison Period)
               </p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
                 <div>
                   <label className="text-caption-2 text-tertiary-label">Start Date</label>
                   <input
                     type="date"
                     value={secP2Start}
                     onChange={(e) => setSecP2Start(e.target.value)}
-                    className="w-full text-caption-1 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-1.5 text-label"
+                    className="w-full min-w-0 text-caption-1 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-1.5 text-label"
                   />
                 </div>
                 <div>
@@ -740,7 +741,7 @@ const SectionsTab = ({ data, actions }) => {
                     type="date"
                     value={secP2End}
                     onChange={(e) => setSecP2End(e.target.value)}
-                    className="w-full text-caption-1 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-1.5 text-label"
+                    className="w-full min-w-0 text-caption-1 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-1.5 text-label"
                   />
                 </div>
               </div>
@@ -768,7 +769,7 @@ const SectionsTab = ({ data, actions }) => {
         <>
           {/* Key Highlights — 4 primary KPIs, 3 secondary on toggle */}
           <div className="space-y-2">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4 gap-3">
               <div className={`rounded-2xl border p-4 shadow-card ${healthColor}`}>
                 <p className="text-caption-2 font-semibold text-secondary-label/80">
                   Roster Health
@@ -789,7 +790,7 @@ const SectionsTab = ({ data, actions }) => {
                 <p className="text-caption-2 font-semibold text-tertiary-label">
                   Performance Leader
                 </p>
-                <p className="text-subheadline font-semibold text-label truncate mt-1">
+                <p className="text-subheadline font-semibold text-label break-words mt-1">
                   {bestSection?.name || '—'}
                 </p>
                 <p
@@ -803,7 +804,7 @@ const SectionsTab = ({ data, actions }) => {
 
               <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card">
                 <p className="text-caption-2 font-semibold text-tertiary-label">Growth Leader</p>
-                <p className="text-subheadline font-semibold text-label truncate mt-1">
+                <p className="text-subheadline font-semibold text-label break-words mt-1">
                   {fastestGrowing?.name || '—'}
                 </p>
                 <p className="text-caption-1 text-primary-700 dark:text-primary-300 font-semibold mt-0.5">
@@ -813,7 +814,7 @@ const SectionsTab = ({ data, actions }) => {
 
               <div className="rounded-2xl border border-red-200/60 bg-red-50/50 dark:bg-red-950/15 dark:border-red-900/30 p-4 shadow-card">
                 <p className="text-caption-2 font-semibold text-red-600/80">Requires Review</p>
-                <p className="text-subheadline font-semibold text-red-900 dark:text-red-400 truncate mt-1">
+                <p className="text-subheadline font-semibold text-red-900 dark:text-red-400 break-words mt-1">
                   {attentionSection?.name || '—'}
                 </p>
                 <p className="text-caption-1 text-red-600 dark:text-red-400/80 mt-0.5">
@@ -832,9 +833,7 @@ const SectionsTab = ({ data, actions }) => {
               ) : (
                 <ChevronDown className="w-3 h-3" />
               )}
-              {showExtraKPIs
-                ? 'Hide detailed metrics'
-                : 'Show detailed metrics (Most Improved, Retention Leader, Consistency Leader)'}
+              {showExtraKPIs ? 'Hide detailed metrics' : 'Show detailed metrics'}
             </button>
 
             {showExtraKPIs && (
@@ -998,7 +997,7 @@ const SectionsTab = ({ data, actions }) => {
                     <button
                       type="button"
                       onClick={() => toggleSection(section.id || section.name)}
-                      className="w-full p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-left hover:bg-system-grouped-background/60 dark:hover:bg-white/[0.03] transition-colors"
+                      className="w-full p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4 text-left hover:bg-system-grouped-background/60 dark:hover:bg-white/[0.03] transition-colors"
                     >
                       <div className="flex items-start gap-3 min-w-0">
                         <div className="w-11 h-11 rounded-xl bg-primary-500/15 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 flex items-center justify-center font-semibold shrink-0">
@@ -1028,7 +1027,7 @@ const SectionsTab = ({ data, actions }) => {
                           </p>
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 lg:min-w-[560px]">
+                      <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5 xl:min-w-[480px]">
                         <MiniMetric
                           label="Health"
                           value={item.sectionHealthScore}
@@ -1444,7 +1443,7 @@ const SectionsTab = ({ data, actions }) => {
 
           {/* Roster Rankings Table — core columns by default, toggle for extras */}
           <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] shadow-card overflow-hidden">
-            <div className="p-4 border-b border-separator/60 dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-system-grouped-background/60 dark:bg-white/[0.04]">
+            <div className="p-4 border-b border-separator/60 dark:border-white/[0.08] flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-system-grouped-background/60 dark:bg-white/[0.04]">
               <div>
                 <h3 className="text-footnote font-semibold text-label">
                   Roster Rankings & Comparisons
@@ -1457,10 +1456,10 @@ const SectionsTab = ({ data, actions }) => {
                   (members, leaders, AI insights, follow-up).
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <button
                   onClick={() => setShowAllColumns(!showAllColumns)}
-                  className="text-caption-2 font-semibold text-primary-700 dark:text-primary-300 hover:underline flex items-center gap-1"
+                  className="text-caption-2 font-semibold text-primary-700 dark:text-primary-300 hover:underline flex shrink-0 items-center gap-1"
                 >
                   {showAllColumns ? (
                     <ChevronUp className="w-3 h-3" />
@@ -1469,7 +1468,7 @@ const SectionsTab = ({ data, actions }) => {
                   )}
                   {showAllColumns ? 'Fewer columns' : 'All columns'}
                 </button>
-                <div className="relative w-full md:w-64">
+                <div className="relative min-w-0 flex-1 min-[480px]:min-w-[12rem] xl:w-64">
                   <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-tertiary-label" />
                   <input
                     type="text"
@@ -1681,7 +1680,7 @@ const SectionsTab = ({ data, actions }) => {
               <Badge variant="danger">{absentStreaks.length} Total Absentees</Badge>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
               {/* 1 Week Streak */}
               <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-system-fill/20 p-3 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
