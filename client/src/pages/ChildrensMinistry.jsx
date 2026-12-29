@@ -64,28 +64,6 @@ export default function ChildrensMinistry() {
     { id: 'promotions', label: 'Promotions', icon: TrendingUp }
   ];
 
-  useEffect(() => {
-    if (activeTab !== 'attendance') return undefined;
-    let cancelled = false;
-    setMemberAttendanceLoading(true);
-    setMemberAttendanceError('');
-    adminAPI
-      .getAttendance({ date: attendanceDate })
-      .then((response) => {
-        if (!cancelled) setMemberAttendance(Array.isArray(response.data) ? response.data : []);
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        setMemberAttendanceError(error.message || 'Could not load member attendance.');
-      })
-      .finally(() => {
-        if (!cancelled) setMemberAttendanceLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab, attendanceDate]);
-
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
@@ -135,6 +113,28 @@ export default function ChildrensMinistry() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (activeTab !== 'attendance') return undefined;
+    let cancelled = false;
+    setMemberAttendanceLoading(true);
+    setMemberAttendanceError('');
+    adminAPI
+      .getAttendance({ date: attendanceDate })
+      .then((response) => {
+        if (!cancelled) setMemberAttendance(Array.isArray(response.data) ? response.data : []);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setMemberAttendanceError(error.message || 'Could not load member attendance.');
+      })
+      .finally(() => {
+        if (!cancelled) setMemberAttendanceLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, attendanceDate]);
 
   const handleSave = async () => {
     try {
@@ -830,6 +830,7 @@ export default function ChildrensMinistry() {
       {/* Modals */}
       {showModal && (
         <Modal
+          isOpen
           onClose={() => setShowModal(null)}
           title={
             showModal === 'class'
