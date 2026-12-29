@@ -169,6 +169,13 @@
     "calendar": "Kalenda"
   },
   "attendance": {
+    "manualReview": "Kagua jumla na uthibitishe kabla ya kuwasilisha. Utumaji wa kiotomatiki umezimwa.",
+    "cards": "Kadi za picha",
+    "list": "Orodha fupi",
+    "fillPresent": "Weka waliobaki wamefika",
+    "confirmClear": "Futa alama {{count}} zinazoonekana? Huwezi kutendua hatua hii.",
+    "noMatches": "Hakuna mwanachama anayelingana.",
+    "reset": "Ondoa vichujio",
     "takeAttendance": "Chukua Mahudhurio",
     "markAttendanceFor": "Weka mahudhurio ya",
     "selectDate": "Chagua Tarehe",
@@ -195,7 +202,7 @@
     "markAllPresent": "Weka wote wamefika",
     "clearMarks": "Futa alama",
     "completeToSubmit": "Weka alama kwa wanachama wote — mahudhurio yatawasilishwa kiotomatiki baada ya orodha kukamilika.",
-    "markRemaining": "Weka alama kwa {{count}} waliobaki — mahudhurio yatawasilishwa kiotomatiki baada ya orodha kukamilika.",
+    "markRemaining": "Weka alama kwa {{count}} waliobaki.",
     "autoSubmitOn": "Mahudhurio yatawasilishwa kiotomatiki baada ya kila mwanachama kuwekewa alama.",
     "autoSubmitTitle": "Inawasilisha kiotomatiki",
     "autoSubmitSoon": "Wanachama wote wa {{service}} wamewekewa alama. Inawasilisha baada ya sekunde {{seconds}}. Chagua Hakiki kwanza ili kusimamisha, au badilisha alama ili kuanzisha tena muda.",

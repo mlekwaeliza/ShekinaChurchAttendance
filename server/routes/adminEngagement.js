@@ -70,8 +70,12 @@ router.get('/follow-up-tasks', async (req, res) => {
       FROM admin_followup_tasks t
       LEFT JOIN leaders l ON l.id = t.owner_id
       LEFT JOIN users owner_user ON owner_user.id = l.user_id
-      ORDER BY CASE WHEN t.status = 'open' THEN 0 ELSE 1 END, t.created_at DESC
-      LIMIT 100
+      WHERE t.status = 'open' OR t.id IN (
+        SELECT id FROM admin_followup_tasks WHERE status = 'done'
+        ORDER BY completed_at DESC, id DESC LIMIT 100
+      )
+      ORDER BY CASE WHEN t.status = 'open' THEN 0 ELSE 1 END,
+        CASE WHEN t.status = 'open' THEN t.created_at END ASC, t.completed_at DESC, t.id DESC
     `);
     res.json(rows);
   } catch (error) {
@@ -92,7 +96,7 @@ router.post('/follow-up-tasks', async (req, res) => {
     const result = await run(`
       INSERT INTO admin_followup_tasks
         (person_type, person_id, full_name, section_name, reason, owner_id, created_by)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM admin_followup_tasks WHERE person_id = ? AND status = 'open')
     `, [
       personType,
       req.body.person_id || null,
@@ -100,10 +104,11 @@ router.post('/follow-up-tasks', async (req, res) => {
       req.body.section_name || null,
       req.body.reason || null,
       req.body.owner_id || null,
-      req.session.userId
+      req.session.userId,
+      req.body.person_id || null
     ]);
-
-    res.status(201).json({ id: result.id, message: 'Follow-up task created' });
+    if (!result.changes) return res.status(409).json({ error: 'An open task already exists for this person.' });
+    res.status(201).json({ id: result.lastID, message: 'Follow-up task created' });
   } catch (error) {
     console.error('Create follow-up task error:', error);
     res.status(500).json({ error: 'Failed to create follow-up task' });
@@ -112,14 +117,30 @@ router.post('/follow-up-tasks', async (req, res) => {
 
 router.put('/follow-up-tasks/:id', async (req, res) => {
   try {
-    const status = req.body.status === 'done' ? 'done' : 'open';
-    await run(`
+    if (Object.prototype.hasOwnProperty.call(req.body, 'owner_id')) {
+      const owner = req.body.owner_id;
+      if (owner !== null && (!Number.isSafeInteger(owner) || owner < 1)) {
+        return res.status(400).json({ error: 'Invalid leader' });
+      }
+      const result = await run(
+        "UPDATE admin_followup_tasks SET owner_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'open'",
+        [owner, req.params.id]
+      );
+      if (!result.changes) return res.status(409).json({ error: 'Refresh the board and try again.' });
+      return res.json({ message: 'Assignment updated' });
+    }
+    if (!['open', 'done'].includes(req.body.status)) {
+      return res.status(400).json({ error: 'Invalid follow-up status' });
+    }
+    const status = req.body.status;
+    const result = await run(`
       UPDATE admin_followup_tasks
       SET status = ?,
           completed_at = CASE WHEN ? = 'done' THEN CURRENT_TIMESTAMP ELSE NULL END,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `, [status, status, req.params.id]);
+    if (!result.changes) return res.status(404).json({ error: 'Task not found' });
     res.json({ message: 'Follow-up task updated' });
   } catch (error) {
     console.error('Update follow-up task error:', error);

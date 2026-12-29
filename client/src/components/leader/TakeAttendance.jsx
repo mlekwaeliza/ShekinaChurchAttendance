@@ -44,6 +44,7 @@ const STATUS_CONFIG = {
 // card on large rosters. Receives a per-member status string plus stable
 // callbacks, so untouched cards bail out via shallow prop comparison.
 const MemberCard = memo(function MemberCard({
+  compact,
   member,
   status,
   isEditable,
@@ -53,7 +54,7 @@ const MemberCard = memo(function MemberCard({
 }) {
   return (
     <div
-      className={`card relative overflow-hidden p-5 ${
+      className={`card relative overflow-hidden ${compact ? 'p-3 sm:flex sm:items-center sm:justify-between sm:gap-4' : 'p-5'} ${
         status === 'present'
           ? 'border-system-green/40 dark:border-system-green/30'
           : status === 'absent'
@@ -63,18 +64,23 @@ const MemberCard = memo(function MemberCard({
               : ''
       }`}
     >
-      <div className="relative z-10 mb-4 pt-1">
+      <div
+        className={
+          compact ? 'flex min-w-0 items-center gap-3 mb-2 sm:mb-0' : 'relative z-10 mb-4 pt-1'
+        }
+      >
         {/* Avatar */}
-        <div className="flex justify-center mb-3">
+        <div className={compact ? 'shrink-0' : 'flex justify-center mb-3'}>
           {member.profile_picture ? (
             <button
               type="button"
               onClick={() => onViewPhoto(member)}
               aria-label={`View photo of ${member.full_name}`}
               title="Click to view full photo"
-              className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary-500 text-3xl font-semibold text-white cursor-pointer transition-colors hover:ring-4 hover:ring-primary-500/25 focus-ring"
+              className={`flex shrink-0 items-center justify-center overflow-hidden bg-primary-500 font-semibold text-white ${compact ? 'h-10 w-10 rounded-full text-sm' : 'h-28 w-28 rounded-2xl text-3xl'} cursor-pointer transition-colors hover:ring-4 hover:ring-primary-500/25 focus-ring`}
             >
               <img
+                loading="lazy"
                 src={member.profile_picture}
                 alt={member.full_name}
                 className="h-full w-full object-cover object-[center_20%]"
@@ -83,7 +89,7 @@ const MemberCard = memo(function MemberCard({
           ) : (
             <div
               aria-hidden="true"
-              className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary-500 text-3xl font-semibold text-white"
+              className={`flex shrink-0 items-center justify-center overflow-hidden bg-primary-500 font-semibold text-white ${compact ? 'h-10 w-10 rounded-full text-sm' : 'h-28 w-28 rounded-2xl text-3xl'}`}
             >
               <span>
                 {member.full_name
@@ -96,20 +102,22 @@ const MemberCard = memo(function MemberCard({
             </div>
           )}
         </div>
-        <p className="mb-0.5 text-center text-caption-1 font-medium text-tertiary-label">
-          ID: {member.membership_id}
-        </p>
-        <h4 className="text-center text-subheadline font-semibold leading-tight text-label">
-          {member.full_name}
-        </h4>
-        {member.phone && (
-          <p className="mt-0.5 text-center text-footnote font-medium text-secondary-label">
-            {member.phone}
+        <div className={compact ? 'min-w-0 break-words text-left' : 'text-center'}>
+          <p className="mb-0.5 text-caption-1 font-medium text-tertiary-label">
+            ID: {member.membership_id}
           </p>
-        )}
+          <h4 className="text-subheadline font-semibold leading-tight text-label">
+            {member.full_name}
+          </h4>
+          {!compact && member.phone && (
+            <p className="mt-0.5 text-center text-footnote font-medium text-secondary-label">
+              {member.phone}
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="flex gap-2 relative z-10">
+      <div className={compact ? 'flex gap-1 sm:w-[19rem] sm:shrink-0' : 'flex gap-2 relative z-10'}>
         {['present', 'absent', 'excused'].map((option) => {
           const isActive = status === option;
           const config = STATUS_CONFIG[option];
@@ -122,9 +130,9 @@ const MemberCard = memo(function MemberCard({
               disabled={!isEditable}
               aria-pressed={isActive}
               aria-label={`Mark ${member.full_name} as ${option}`}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition-colors duration-200 ${isActive ? config.active : config.inactive}`}
+              className={`flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold transition-colors duration-200 ${isActive ? config.active : config.inactive}`}
             >
-              <StatusIcon className="w-3.5 h-3.5" />
+              <StatusIcon className="hidden h-3.5 w-3.5 sm:block" />
               {t(`attendance.${option}`)}
             </button>
           );
@@ -146,6 +154,7 @@ const TakeAttendance = ({
   submitting,
   submitError,
   onStatusChange,
+  reviewRequired,
   onBulkMark,
   onSubmit,
   autoSubmitPhase = 'idle',
@@ -178,7 +187,14 @@ const TakeAttendance = ({
   const [viewMode, setViewMode] = useState('all');
   const [editReason, setEditReason] = useState('');
   const [selectedPhotoMember, setSelectedPhotoMember] = useState(null);
-  const isEditable = !submitted || editMode;
+  const [compact, setCompact] = useState(() => localStorage.getItem('roster-layout') !== 'cards');
+  const isEditable = (!submitted || editMode) && !submitting && !editSaving && !isUnauthorized;
+  const grid = compact ? 'space-y-2' : 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3';
+  useEffect(() => {
+    setViewMode('all');
+    setSearchTerm('');
+    setEditReason('');
+  }, [selectedDate, selectedServiceId, attendanceLeaderId]);
   const currentService = serviceTypes.find((s) => s.id === selectedServiceId);
   const serviceName = currentService?.name || 'Main Service';
 
@@ -194,18 +210,19 @@ const TakeAttendance = ({
   // Two-tap confirm on large rosters: bulk actions make it easy to submit
   // without noticing a mis-tap, so the first tap arms and shows the
   // present/absent/excused breakdown instead of submitting immediately.
-  const needsConfirm = members.length >= 15;
+  const needsConfirm = reviewRequired || members.length >= 15;
   const [confirmArmed, setConfirmArmed] = useState(false);
   useEffect(() => {
     setConfirmArmed(false);
   }, [attendance]);
   const statusCounts = useMemo(() => {
     const counts = { present: 0, absent: 0, excused: 0 };
-    Object.values(attendance).forEach((s) => {
+    members.forEach(({ id }) => {
+      const s = attendance[id];
       if (counts[s] !== undefined) counts[s] += 1;
     });
     return counts;
-  }, [attendance]);
+  }, [attendance, members]);
   const requestSubmit = () => {
     if (needsConfirm && !confirmArmed) {
       setConfirmArmed(true);
@@ -221,8 +238,18 @@ const TakeAttendance = ({
       members.filter((member) => {
         if (viewMode === 'unmarked' && attendance[member.id]) return false;
         if (viewMode === 'marked' && !attendance[member.id]) return false;
+        if (STATUS_CONFIG[viewMode] && attendance[member.id] !== viewMode) return false;
         if (!normalizedSearch) return true;
 
+        const digits = normalizedSearch.replace(/\D/g, '');
+        if (
+          digits &&
+          /^[+()\d -]+$/.test(normalizedSearch) &&
+          String(member.phone || '')
+            .replace(/\D/g, '')
+            .includes(digits)
+        )
+          return true;
         return [member.full_name, member.membership_id, member.phone].some((value) =>
           String(value || '')
             .toLowerCase()
@@ -247,6 +274,7 @@ const TakeAttendance = ({
   const renderMemberCard = (member) => (
     <MemberCard
       key={member.id}
+      compact={compact}
       member={member}
       status={attendance[member.id]}
       isEditable={isEditable}
@@ -260,15 +288,15 @@ const TakeAttendance = ({
   const submittedCount = sectionLeaders.filter((l) => l.has_submitted).length;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-3 sm:space-y-5 animate-fade-in">
       {/* Progress & Stats */}
-      <div className="card p-5">
+      <div className="card p-3.5 sm:p-5">
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="min-w-0">
             <h3 className="truncate text-title-3 font-semibold text-label">
               {t('attendance.takeAttendance')}
             </h3>
-            <p className="mt-0.5 truncate text-footnote text-secondary-label">
+            <p className="mt-0.5 text-footnote text-secondary-label">
               {t('attendance.markAttendanceFor')}:{' '}
               <span className="font-semibold text-primary-700 dark:text-primary-300">
                 {serviceName}
@@ -311,14 +339,16 @@ const TakeAttendance = ({
           />
         </div>
         {!submitted && !editMode && members.length > 0 && (
-          <p className="mt-2 text-caption-1 text-secondary-label">{t('attendance.autoSubmitOn')}</p>
+          <p className="mt-2 text-caption-1 text-secondary-label">
+            {t(needsConfirm ? 'attendance.manualReview' : 'attendance.autoSubmitOn')}
+          </p>
         )}
       </div>
 
       {/* Context & Selection */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {isHead && sectionLeaders.length > 0 && (
-          <div className="card p-5">
+          <div className="card p-4 sm:col-span-2">
             <div className="flex items-center gap-2 mb-2">
               <UserCheck className="w-4 h-4 text-emerald-700 dark:text-system-green" />
               <label className="text-footnote font-semibold text-secondary-label">
@@ -326,6 +356,8 @@ const TakeAttendance = ({
               </label>
             </div>
             <select
+              aria-label="Roster owner"
+              disabled={editMode || submitting || isAutoCounting}
               value={attendanceLeaderId || ''}
               onChange={(event) => onAttendanceLeaderChange?.(event.target.value)}
               className="input w-full"
@@ -346,17 +378,24 @@ const TakeAttendance = ({
         )}
 
         {/* Date Selector */}
-        <div className="card p-5">
+        <div
+          className={
+            serviceTypes.length === 1 && currentService ? 'card p-3.5 sm:col-span-2' : 'card p-3.5'
+          }
+        >
           <div className="mb-2 flex items-center gap-2">
             <Clock className="w-4 h-4 text-primary-700 dark:text-primary-300" />
             <label className="text-footnote font-semibold text-secondary-label">Target Date</label>
           </div>
           <input
+            aria-label="Target date"
             type="date"
             value={selectedDate}
             max={todayStr}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            disabled={submitted && !editMode}
+            onChange={(e) =>
+              e.target.value && e.target.value <= todayStr && setSelectedDate(e.target.value)
+            }
+            disabled={editMode || submitting || isAutoCounting}
             className="input w-full"
           />
           {submitted && !editMode && (
@@ -368,34 +407,32 @@ const TakeAttendance = ({
         </div>
 
         {/* Service Selector */}
-        <div className="card p-5">
-          <div className="mb-2 flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-purple-700 dark:text-system-purple" />
-            <label className="text-footnote font-semibold text-secondary-label">
-              Select Service Type
-            </label>
+        {(serviceTypes.length !== 1 || !currentService) && (
+          <div className="card p-3.5 sm:p-5">
+            <div className="mb-2 flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-purple-700 dark:text-system-purple" />
+              <label className="text-footnote font-semibold text-secondary-label">
+                Select Service Type
+              </label>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {serviceTypes.map((service) => (
+                <button
+                  key={service.id}
+                  onClick={() => onServiceChange(service.id)}
+                  disabled={editMode || submitting || isAutoCounting}
+                  className={`rounded-lg px-3 py-2 text-caption-1 font-semibold transition-colors focus-ring ${
+                    selectedServiceId === service.id
+                      ? 'bg-primary-500 text-white'
+                      : 'bg-system-fill text-secondary-label hover:text-label dark:bg-white/[0.06]'
+                  } disabled:cursor-not-allowed disabled:opacity-50`}
+                >
+                  {service.name}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {serviceTypes.map((service) => (
-              <button
-                key={service.id}
-                onClick={() => onServiceChange(service.id)}
-                disabled={submitted && !editMode}
-                className={`rounded-lg px-3 py-2 text-caption-1 font-semibold transition-colors focus-ring ${
-                  selectedServiceId === service.id
-                    ? 'bg-primary-500 text-white'
-                    : 'bg-system-fill text-secondary-label hover:text-label dark:bg-white/[0.06]'
-                } disabled:cursor-not-allowed disabled:opacity-50`}
-              >
-                {service.name}
-              </button>
-            ))}
-          </div>
-          <p className="mt-3 text-footnote text-secondary-label">
-            The roster auto-selects the scheduled service for the chosen date, and you can still
-            switch it when needed.
-          </p>
-        </div>
+        )}
       </div>
 
       {actingOnBehalf && (
@@ -415,24 +452,39 @@ const TakeAttendance = ({
       )}
 
       {members.length > 0 && !isUnauthorized && (
-        <div className="card p-5">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="card p-3.5 sm:p-5">
+          <div className="space-y-3">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary-label" />
               <input
+                aria-label={t('attendance.searchMembers')}
                 type="search"
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder={t('attendance.searchMembers')}
-                className="input w-full pl-10"
+                className="input w-full !pl-10"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className="btn-secondary btn-sm min-h-10"
+                onClick={() => {
+                  localStorage.setItem('roster-layout', compact ? 'cards' : 'list');
+                  setCompact(!compact);
+                }}
+              >
+                {t(compact ? 'attendance.cards' : 'attendance.list')}
+              </button>
               {[
                 ['all', t('attendance.filterAll')],
                 ['unmarked', t('attendance.filterUnmarked')],
-                ['marked', t('attendance.filterMarked')]
+                ['marked', t('attendance.filterMarked')],
+                ...Object.keys(STATUS_CONFIG).map((key) => [
+                  key,
+                  t('attendance.' + key) + ' · ' + statusCounts[key]
+                ])
               ].map(([mode, label]) => (
                 <button
                   key={mode}
@@ -456,22 +508,23 @@ const TakeAttendance = ({
               onClick={() =>
                 onBulkMark?.(
                   'present',
-                  filteredMembers.map((m) => m.id)
+                  filteredUnmarked.map((m) => m.id)
                 )
               }
-              disabled={!canBulkEdit || filteredMembers.length === 0}
-              title={`${t('attendance.markAllPresent')} (${filteredMembers.length})`}
+              disabled={!canBulkEdit || filteredUnmarked.length === 0}
+              title={`${t('attendance.fillPresent')} (${filteredUnmarked.length})`}
               className="btn btn-sm h-9 gap-1.5 bg-emerald-700 px-3 text-white hover:bg-emerald-800 focus-ring disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ListChecks className="h-4 w-4" />
-              {t('attendance.markAllPresent')}
-              {filteredMembers.length !== members.length && (
-                <span className="opacity-80">({filteredMembers.length})</span>
+              {t('attendance.fillPresent')}
+              {filteredUnmarked.length > 0 && (
+                <span className="opacity-80">({filteredUnmarked.length})</span>
               )}
             </button>
             <button
               type="button"
               onClick={() =>
+                window.confirm(t('attendance.confirmClear', { count: filteredCompleted.length })) &&
                 onBulkMark?.(
                   null,
                   filteredMembers.map((m) => m.id)
@@ -561,7 +614,7 @@ const TakeAttendance = ({
           {filteredUnmarked.length > 0 && !editMode && (
             <div className="space-y-4">
               <h3 className="section-eyebrow">Remaining Members</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className={grid}>
                 {filteredUnmarked.map((member) => renderMemberCard(member))}
               </div>
             </div>
@@ -640,7 +693,7 @@ const TakeAttendance = ({
                 <button
                   onClick={isAutoCounting ? onAutoSubmitNow : requestSubmit}
                   disabled={submitting}
-                  className={`h-12 flex-1 rounded-xl text-subheadline font-semibold text-white transition-colors ${
+                  className={`min-h-12 py-2 flex-1 rounded-xl text-subheadline font-semibold text-white transition-colors ${
                     confirmArmed || (!isOnline && !isAutoCounting)
                       ? 'bg-system-orange hover:bg-amber-600'
                       : 'btn-primary'
@@ -748,7 +801,7 @@ const TakeAttendance = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className={grid}>
                 {filteredMembers.map((member) => renderMemberCard(member))}
               </div>
             </div>
@@ -797,69 +850,85 @@ const TakeAttendance = ({
           {filteredCompleted.length > 0 && !editMode && (
             <div className="space-y-4 border-t border-separator/60 pt-5 dark:border-white/[0.08]">
               <h3 className="section-eyebrow">Completed</h3>
-              <div className="grid grid-cols-1 gap-4 opacity-75 md:grid-cols-2 lg:grid-cols-3">
+              <div className={grid}>
                 {filteredCompleted.map((member) => renderMemberCard(member))}
               </div>
             </div>
           )}
 
-          {filteredMembers.length === 0 && !editMode && (
+          {filteredMembers.length === 0 && (
             <div className="rounded-2xl border border-dashed border-separator/70 bg-secondary-system-grouped-background p-8 text-center text-footnote font-medium text-secondary-label dark:border-white/[0.12]">
-              No members match the current search or filter.
+              {t('attendance.noMatches')}{' '}
+              <button
+                type="button"
+                className="underline"
+                onClick={() => {
+                  setSearchTerm('');
+                  setViewMode('all');
+                }}
+              >
+                {t('attendance.reset')}
+              </button>
             </div>
           )}
         </div>
       )}
 
       {/* Sticky action bar — keeps progress + submit reachable on long rosters */}
-      {members.length > 0 && !isUnauthorized && !submitted && !editMode && (
-        <div className="sticky bottom-4 z-20 flex flex-col gap-3 rounded-2xl border border-black/[0.06] bg-secondary-system-grouped-background/95 p-3.5 shadow-popover backdrop-blur dark:border-white/[0.1] sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-baseline gap-1.5 text-footnote" aria-live="polite">
-            <span className="text-headline font-semibold tabular-nums text-label">
-              {completed.length}
-            </span>
-            <span className="font-medium tabular-nums text-tertiary-label">/ {members.length}</span>
-            <span className="ml-1 text-caption-2 font-semibold text-tertiary-label">
-              {t('attendance.marked')}
-            </span>
-          </p>
-          <button
-            type="button"
-            onClick={isAutoCounting ? onAutoSubmitNow : requestSubmit}
-            disabled={submitting || unmarked.length > 0}
-            title={
-              unmarked.length > 0
-                ? t('attendance.completeToSubmit')
-                : isAutoCounting
-                  ? t('attendance.autoSubmitNow')
-                  : confirmArmed
-                    ? confirmLabel
-                    : t('attendance.submit')
-            }
-            className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-footnote font-semibold text-white transition-colors disabled:cursor-not-allowed ${
-              confirmArmed && !isAutoCounting
-                ? 'bg-system-orange hover:bg-amber-600'
-                : 'btn-primary'
-            } disabled:bg-system-fill disabled:text-tertiary-label`}
-          >
-            {submitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {t('attendance.submitting')}
-              </>
-            ) : isAutoCounting ? (
-              <>
-                {t('attendance.autoSubmitNow')}
-                <span className="tabular-nums opacity-80">· {autoSubmitSeconds}s</span>
-              </>
-            ) : confirmArmed ? (
-              confirmLabel
-            ) : (
-              <>{t('attendance.submit')} →</>
-            )}
-          </button>
-        </div>
-      )}
+      {members.length > 0 &&
+        unmarked.length === 0 &&
+        !isUnauthorized &&
+        !submitted &&
+        !editMode && (
+          <div className="sticky bottom-4 z-20 flex flex-col gap-3 rounded-2xl border border-black/[0.06] bg-secondary-system-grouped-background/95 p-3.5 shadow-popover backdrop-blur dark:border-white/[0.1] sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-baseline gap-1.5 text-footnote" aria-live="polite">
+              <span className="text-headline font-semibold tabular-nums text-label">
+                {completed.length}
+              </span>
+              <span className="font-medium tabular-nums text-tertiary-label">
+                / {members.length}
+              </span>
+              <span className="ml-1 text-caption-2 font-semibold text-tertiary-label">
+                {t('attendance.marked')}
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={isAutoCounting ? onAutoSubmitNow : requestSubmit}
+              disabled={submitting || unmarked.length > 0}
+              title={
+                unmarked.length > 0
+                  ? t('attendance.completeToSubmit')
+                  : isAutoCounting
+                    ? t('attendance.autoSubmitNow')
+                    : confirmArmed
+                      ? confirmLabel
+                      : t('attendance.submit')
+              }
+              className={`inline-flex min-h-10 py-2 items-center justify-center gap-2 rounded-xl px-4 text-footnote font-semibold text-white transition-colors disabled:cursor-not-allowed ${
+                confirmArmed && !isAutoCounting
+                  ? 'bg-system-orange hover:bg-amber-600'
+                  : 'btn-primary'
+              } disabled:bg-system-fill disabled:text-tertiary-label`}
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {t('attendance.submitting')}
+                </>
+              ) : isAutoCounting ? (
+                <>
+                  {t('attendance.autoSubmitNow')}
+                  <span className="tabular-nums opacity-80">· {autoSubmitSeconds}s</span>
+                </>
+              ) : confirmArmed ? (
+                confirmLabel
+              ) : (
+                <>{t('attendance.submit')} →</>
+              )}
+            </button>
+          </div>
+        )}
 
       {selectedPhotoMember && (
         <PhotoViewer

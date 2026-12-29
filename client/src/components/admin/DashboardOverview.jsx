@@ -502,8 +502,12 @@ const DashboardOverview = ({
         absentees={needsAttention?.absentees || []}
         visitors={needsAttention?.visitors || []}
         onSendMessage={(member) => window.open(`mailto:${member.email}`)}
-        onAssignFollowUp={() => navigate('/admin/follow-ups')}
-        onAddVisitorToFollowUp={() => navigate('/admin/follow-ups')}
+        onAssignFollowUp={(member) =>
+          navigate('/admin/follow-ups?person=' + member.id + '&service=' + selectedServiceId)
+        }
+        onAddVisitorToFollowUp={(visitor) =>
+          navigate('/admin/follow-ups?person=' + visitor.id + '&service=' + selectedServiceId)
+        }
       />
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">

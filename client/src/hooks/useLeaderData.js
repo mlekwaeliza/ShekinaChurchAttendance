@@ -149,6 +149,7 @@ const useLeaderData = () => {
   const [editError, setEditError] = useState('');
   // Auto-submit: a completed roster submits itself after a short review
   // window so a leader can never finish marking and walk away unsaved.
+  const [reviewRequired, setReviewRequired] = useState(false);
   const [hasMarked, setHasMarked] = useState(false);
   const [loadedRosterKey, setLoadedRosterKey] = useState('');
   const [autoSubmitPhase, setAutoSubmitPhase] = useState('idle');
@@ -277,6 +278,8 @@ const useLeaderData = () => {
     !editMode &&
     !isUnauthorized &&
     hasMarked &&
+    !reviewRequired &&
+    eligibleMembers.length < 15 &&
     loadedRosterKey === rosterContextKey &&
     rosterComplete;
 
@@ -285,6 +288,7 @@ const useLeaderData = () => {
     const seq = ++membersLoadSeqRef.current;
     setLoading(true);
     setHasMarked(false);
+    setReviewRequired(false);
     setAutoSubmitted(false);
     try {
       if (user?.is_new_member_leader) {
@@ -387,6 +391,8 @@ const useLeaderData = () => {
       console.error('Failed to load leader core data:', error);
       const cached = readLeaderCoreCache(attendanceLeaderId);
       if (cached) {
+        setAttendance({});
+        draftRestoredRef.current = '';
         setSectionInfo(cached.sectionInfo);
         setMembers(cached.members || []);
         setIsHead(Boolean(cached.isHead));
@@ -638,6 +644,7 @@ const useLeaderData = () => {
       if (submitted && !editMode) return;
       const key = getDraftKey(attendanceLeaderId, selectedServiceId, selectedDate);
       const targets = Array.isArray(ids) ? ids : eligibleMembers.map((m) => m.id);
+      if (targets.length) setReviewRequired(true);
       if (status == null) {
         if (!Array.isArray(ids)) {
           setAttendance({});
@@ -991,6 +998,7 @@ const useLeaderData = () => {
         validIds.has(String(id)) && ['present', 'absent', 'excused'].includes(status)
     );
     if (entries.length === 0) return;
+    setReviewRequired(true);
     setAttendance(Object.fromEntries(entries));
     setHasMarked(true);
     showMessage(
@@ -1015,10 +1023,20 @@ const useLeaderData = () => {
   // or when the server reports the roster submitted — plus 7-day TTL.
   // Skipped for unauthorized rosters (nothing markable is shown).
   useEffect(() => {
-    if (submitted || isUnauthorized) return;
+    if (submitted || isUnauthorized || loading || loadedRosterKey !== rosterContextKey) return;
     if (Object.keys(attendance).length === 0) return;
     writeDraft(getDraftKey(attendanceLeaderId, selectedServiceId, selectedDate), attendance);
-  }, [attendance, submitted, isUnauthorized, attendanceLeaderId, selectedServiceId, selectedDate]);
+  }, [
+    attendance,
+    submitted,
+    isUnauthorized,
+    attendanceLeaderId,
+    selectedServiceId,
+    selectedDate,
+    loading,
+    loadedRosterKey,
+    rosterContextKey
+  ]);
 
   // --- Automatic submission ---
   // Once the leader has marked every member, the roster submits itself after
@@ -1064,7 +1082,7 @@ const useLeaderData = () => {
   }, [autoSubmitReady]);
 
   useEffect(() => {
-    if (autoSubmitPhase !== 'counting' || submitting) return;
+    if (!autoSubmitReady || autoSubmitPhase !== 'counting' || submitting) return;
     if (loadedRosterKey !== rosterContextKey) return;
     if (autoSubmitSeconds > 0) {
       const timer = setTimeout(
@@ -1075,6 +1093,7 @@ const useLeaderData = () => {
     }
     fireAutoSubmit();
   }, [
+    autoSubmitReady,
     autoSubmitPhase,
     autoSubmitSeconds,
     submitting,
@@ -1178,6 +1197,7 @@ const useLeaderData = () => {
     handleAttendanceLeaderSelection,
     handleStatusChange,
     handleBulkMark,
+    reviewRequired,
     handleSubmit,
     queuedForDate,
     submitError,

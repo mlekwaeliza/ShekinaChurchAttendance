@@ -125,6 +125,7 @@ const LeaderDashboard = () => {
             onAttendanceLeaderChange={data.handleAttendanceLeaderSelection}
             onStatusChange={data.handleStatusChange}
             onBulkMark={data.handleBulkMark}
+            reviewRequired={data.reviewRequired}
             onSubmit={handleSubmitAndRedirect}
             autoSubmitPhase={data.autoSubmitPhase}
             autoSubmitSeconds={data.autoSubmitSeconds}

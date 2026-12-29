@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   build: {
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -22,8 +23,7 @@ export default defineConfig({
           if (modulePath.includes('/recharts/')) return 'charts';
           if (modulePath.includes('/jspdf/') || modulePath.includes('/pptxgenjs/')) return 'export';
           return undefined;
-        },
-        chunkSizeWarningLimit: 600
+        }
       }
     }
   },

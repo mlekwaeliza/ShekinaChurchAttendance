@@ -372,234 +372,74 @@ function createQueries({ run, get, all, usePostgres }) {
         [visitorCutoff]
       );
 
-      // 3. Absent 3+ Weeks PER SERVICE Logic.
-      //
-      // DBA P1-#2: collapsed the per-service loop (2*N queries) into
-      // three batched queries: services, last-3-dates-per-service,
-      // absent members in one shot. The final visitor-present-count
-      // query is also a single round-trip across all services.
-      const services =
-        serviceId === 'all'
-          ? await all('SELECT id, name FROM service_types WHERE is_active = 1')
-          : await all('SELECT id, name FROM service_types WHERE id = ?', [serviceId]);
-      if (services.length === 0) {
-        return [...birthdays, ...visitors].slice(0, 50);
-      }
-      const serviceIds = services.map((s) => s.id);
-      const serviceNameById = new Map(services.map((s) => [Number(s.id), s.name]));
-
-      // 3a. Last 3 distinct dates per service in a single query.
-      // ROW_NUMBER() partitions the attendance rows by service and
-      // orders by date desc; we keep only rn <= 3.
-      const datesPerService = usePostgres
-        ? await all(
-            `
-        SELECT service_type_id, date
-        FROM (
-          SELECT service_type_id, date,
-                 ROW_NUMBER() OVER (PARTITION BY service_type_id ORDER BY date DESC) AS rn
-          FROM attendance
-          WHERE service_type_id = ANY($1::int[])
-        ) ranked
-        WHERE rn <= 3
-      `,
-            [serviceIds]
-          )
-        : await (() => {
-            // SQLite: single batched query with IN clause + ROW_NUMBER()
-            // (supported since SQLite 3.25). Filter to 3 dates per service in JS.
-            const placeholders = serviceIds.map(() => '?').join(',');
-            return all(
-              `
-          SELECT service_type_id, date
-          FROM (
-            SELECT service_type_id, date,
-                   ROW_NUMBER() OVER (PARTITION BY service_type_id ORDER BY date DESC) AS rn
-            FROM attendance
-            WHERE service_type_id IN (${placeholders})
-          ) ranked
-          WHERE rn <= 3
-        `,
-              serviceIds
-            );
-          })();
-
-      // Group dates by service: Map<serviceId, string[]>
-      const normalizeDateStr = (d) =>
-        d instanceof Date ? d.toISOString().slice(0, 10) : String(d).slice(0, 10);
-      const datesByService = new Map();
-      for (const row of datesPerService) {
-        const sid = Number(row.service_type_id);
-        if (!datesByService.has(sid)) datesByService.set(sid, []);
-        datesByService.get(sid).push(normalizeDateStr(row.date));
-      }
-
-      // Only proceed for services that have at least 3 dates.
-      const eligibleServices = services.filter(
-        (s) => (datesByService.get(Number(s.id)) || []).length >= 3
-      );
-      if (eligibleServices.length === 0) {
-        return [...birthdays, ...visitors].slice(0, 50);
-      }
-
-      // 3b. Oldest "third" date across eligible services is the
-      // universal "is the member old enough?" cutoff. The original
-      // per-service query used the oldest of the 3 dates for that
-      // service, which is correct but can differ across services.
-      // Use the earliest such oldest-date so we don't miss any
-      // member.
-      const cutoff = eligibleServices.map((s) => datesByService.get(Number(s.id))[2]).sort()[0];
-
-      // 3c. Single batched query: members absent on all 3 dates for a
-      // given service, in one round-trip. Returns one row per
-      // (member_id, service_type_id).
-      const eligibleServiceIds = eligibleServices.map((s) => Number(s.id));
-      const absentRows = usePostgres
-        ? await all(
-            `
-        SELECT a.member_id, a.service_type_id, a.date,
-               m.full_name, m.section_id, m.opt_out_services, m.status, m.created_at,
-               sec.name AS section_name
-        FROM attendance a
-        JOIN members m ON m.id = a.member_id
-        JOIN sections sec ON m.section_id = sec.id
-        WHERE a.service_type_id = ANY($1::int[])
-          AND a.status = 'absent'
-          AND ${dateOnly('m.created_at')} <= $2::date
-        GROUP BY a.member_id, a.service_type_id, a.date,
-                 m.full_name, m.section_id, m.opt_out_services, m.status, m.created_at,
-                 sec.name
-        HAVING COUNT(DISTINCT a.date) >= 1
-      `,
-            [eligibleServiceIds, cutoff]
-          )
-        : (() => {
-            // SQLite: build a single IN-list for service ids, then group
-            // by member to count distinct dates.
-            const placeholders = eligibleServiceIds.map(() => '?').join(',');
-            return all(
-              `
-          SELECT a.member_id, a.service_type_id, a.date,
-                 m.full_name, m.section_id, m.opt_out_services, m.status, m.created_at,
-                 sec.name AS section_name
+      // Rank service dates before joining members. Several hundred marks on
+      // one Sunday must still count as just one gathering.
+      const allServices = String(serviceId) === 'all';
+      const rows = await all(
+        `
+        WITH gatherings AS (
+          SELECT a.service_type_id, a.date,
+                 ROW_NUMBER() OVER (PARTITION BY a.service_type_id ORDER BY a.date DESC) AS rn
           FROM attendance a
-          JOIN members m ON m.id = a.member_id
-          JOIN sections sec ON m.section_id = sec.id
-          WHERE a.service_type_id IN (${placeholders})
-            AND a.status = 'absent'
-            AND ${dateOnly('m.created_at')} <= ${dateOnly('?')}
-          GROUP BY a.member_id, a.service_type_id, a.date,
-                   m.full_name, m.section_id, m.opt_out_services, m.status, m.created_at,
-                   sec.name
-          HAVING COUNT(DISTINCT a.date) >= 1
+          JOIN service_types st ON st.id = a.service_type_id
+          WHERE a.date <= ? AND ${allServices ? 'st.is_active = 1' : 'st.id = ?'}
+          GROUP BY a.service_type_id, a.date
+        )
+        SELECT a.member_id, st.name AS service_name, a.service_type_id,
+               CAST(a.date AS TEXT) AS missed_date, m.full_name, m.section_id,
+               m.opt_out_services, sec.name AS section_name
+        FROM gatherings g
+        JOIN attendance a ON a.service_type_id = g.service_type_id AND a.date = g.date
+        JOIN service_types st ON st.id = a.service_type_id
+        JOIN members m ON m.id = a.member_id
+        JOIN sections sec ON sec.id = m.section_id
+        WHERE g.rn <= 3 AND a.status = 'absent' AND m.is_active = 1
+          AND ${dateOnly('m.created_at')} <= a.date
+          AND (COALESCE(m.status, '') <> 'Visitor' OR (
+            SELECT COUNT(DISTINCT p.date) FROM attendance p
+            WHERE p.member_id = m.id AND p.service_type_id = a.service_type_id
+              AND p.status = 'present' AND p.date <= ?
+          ) >= 3)
+        ORDER BY a.member_id, a.service_type_id, a.date DESC
         `,
-              [...eligibleServiceIds, cutoff]
-            );
-          })();
-
-      // 3d. Keep only members whose absent-row count for a service
-      // equals the 3 dates we know about. This is the "missed all 3"
-      // condition from the original code.
-      const absentMembersByService = new Map();
-      for (const r of absentRows) {
-        const sid = Number(r.service_type_id);
-        const key = `${r.member_id}_${sid}`;
-        if (!absentMembersByService.has(key)) {
-          absentMembersByService.set(key, { ...r, _absentDates: [] });
-        }
-        absentMembersByService.get(key)._absentDates.push(normalizeDateStr(r.date));
+        allServices ? [today, today] : [today, serviceId, today]
+      );
+      const groups = new Map();
+      for (const row of rows) {
+        const key = `${row.member_id}/${row.service_type_id}`;
+        if (!groups.has(key)) groups.set(key, { row, dates: new Set() });
+        groups.get(key).dates.add(row.missed_date);
       }
 
-      // 3e. Single batched visitor-present-count query across all
-      // eligible services. Use distinct (member_id, service_type_id)
-      // pairs.
-      const visitorKeys = Array.from(absentMembersByService.values())
-        .filter((a) => a.status === 'Visitor')
-        .map((a) => `${a.member_id}_${a.service_type_id}`);
-      const visitorPresentCounts = new Map();
-      if (visitorKeys.length > 0) {
-        const visitorMemberIds = Array.from(
-          new Set(visitorKeys.map((k) => Number(k.split('_')[0])))
-        );
-        const visitorServiceIds = Array.from(
-          new Set(visitorKeys.map((k) => Number(k.split('_')[1])))
-        );
-        const visitorRows = usePostgres
-          ? await all(
-              `
-          SELECT member_id, service_type_id, COUNT(*) AS c
-          FROM attendance
-          WHERE status = 'present'
-            AND member_id = ANY($1::int[])
-            AND service_type_id = ANY($2::int[])
-          GROUP BY member_id, service_type_id
-        `,
-              [visitorMemberIds, visitorServiceIds]
-            )
-          : (() => {
-              const mh = visitorMemberIds.map(() => '?').join(',');
-              const sh = visitorServiceIds.map(() => '?').join(',');
-              return all(
-                `
-            SELECT member_id, service_type_id, COUNT(*) AS c
-            FROM attendance
-            WHERE status = 'present'
-              AND member_id IN (${mh})
-              AND service_type_id IN (${sh})
-            GROUP BY member_id, service_type_id
-          `,
-                [...visitorMemberIds, ...visitorServiceIds]
-              );
-            })();
-        for (const r of visitorRows) {
-          visitorPresentCounts.set(
-            `${Number(r.member_id)}_${Number(r.service_type_id)}`,
-            Number(r.c)
-          );
-        }
-      }
-
-      // 3f. Build the per-member absentee map.
-      const absenteesMap = new Map();
-      for (const a of absentMembersByService.values()) {
-        const sid = Number(a.service_type_id);
-        const knownDates = datesByService.get(sid) || [];
-        // Must have absent on ALL 3 known dates for this service.
-        const allThree =
-          knownDates.length === 3 && knownDates.every((d) => a._absentDates.includes(d));
-        if (!allThree) continue;
-
-        // Opt-out check.
-        let optOuts = [];
+      const absentees = new Map();
+      for (const { row, dates } of groups.values()) {
+        if (dates.size !== 3) continue;
+        let excluded;
         try {
-          optOuts = JSON.parse(a.opt_out_services || '[]');
-        } catch (_) {
-          /* noop */
+          excluded = JSON.parse(row.opt_out_services || '[]');
+        } catch {
+          excluded = [];
         }
-        if (optOuts.includes(serviceNameById.get(sid))) continue;
-
-        // Visitor present-count check.
-        if (a.status === 'Visitor') {
-          const c = visitorPresentCounts.get(`${Number(a.member_id)}_${sid}`) || 0;
-          if (c < 3) continue;
-        }
-
-        if (absenteesMap.has(Number(a.member_id))) {
-          absenteesMap.get(Number(a.member_id)).missed_services.push(serviceNameById.get(sid));
-        } else {
-          absenteesMap.set(Number(a.member_id), {
+        if (Array.isArray(excluded) && excluded.includes(row.service_name)) continue;
+        const id = Number(row.member_id);
+        if (!absentees.has(id)) {
+          absentees.set(id, {
             reason: 'absentee',
-            id: Number(a.member_id),
-            full_name: a.full_name,
-            section_id: a.section_id,
-            section_name: a.section_name,
-            missed_services: [serviceNameById.get(sid)],
-            missed_dates: knownDates
+            id,
+            full_name: row.full_name,
+            section_id: row.section_id,
+            section_name: row.section_name,
+            missed_services: [],
+            missed_dates: [...dates],
+            service_history: []
           });
         }
+        const member = absentees.get(id);
+        member.missed_services.push(row.service_name);
+        member.service_history.push({ service: row.service_name, dates: [...dates] });
       }
+      return [...birthdays, ...visitors, ...absentees.values()];
 
-      return [...birthdays, ...visitors, ...Array.from(absenteesMap.values())].slice(0, 50);
     },
 
     getAttendanceSparkline: (

@@ -348,6 +348,8 @@ const AdminDashboard = () => {
       case 'follow-ups':
         return (
           <FollowUpsView
+            key={searchParams.get('person')}
+            initialPerson={searchParams.get('person')}
             dashboardMetrics={data.dashboardMetrics}
             leaders={data.leaders}
             allMembers={data.allMembers}

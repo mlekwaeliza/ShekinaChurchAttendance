@@ -169,6 +169,13 @@
     "calendar": "Calendar"
   },
   "attendance": {
+    "manualReview": "Review totals and confirm before submitting. Automatic submission is off.",
+    "cards": "Photo cards",
+    "list": "Compact list",
+    "fillPresent": "Mark unmarked as present",
+    "confirmClear": "Clear {{count}} visible marks? This cannot be undone.",
+    "noMatches": "No matching members.",
+    "reset": "Reset filters",
     "takeAttendance": "Take Attendance",
     "markAttendanceFor": "Mark attendance for",
     "selectDate": "Select Date",
@@ -195,7 +202,7 @@
     "markAllPresent": "Mark all present",
     "clearMarks": "Clear marks",
     "completeToSubmit": "Mark all members — attendance submits automatically when the roster is complete.",
-    "markRemaining": "Mark {{count}} remaining — attendance submits automatically when the roster is complete.",
+    "markRemaining": "{{count}} still to mark.",
     "autoSubmitOn": "Attendance submits automatically once every member is marked.",
     "autoSubmitTitle": "Submitting automatically",
     "autoSubmitSoon": "All {{service}} members are marked. Submitting in {{seconds}}s. Choose Review first to pause, or change a mark to restart the timer.",
