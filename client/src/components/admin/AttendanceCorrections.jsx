@@ -1769,15 +1769,15 @@ const AttendanceCorrections = ({ showMessage }) => {
               </table>
             </div>
             <div className="flex flex-col gap-3 border-t border-black/[0.06] px-4 py-3 dark:border-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2 text-caption-1 text-secondary-label">
-                <label htmlFor="corrections-page-size" className="font-semibold">
+              <div className="flex flex-wrap items-center gap-2 text-caption-1 text-secondary-label">
+                <label htmlFor="corrections-page-size" className="font-semibold shrink-0">
                   Rows
                 </label>
                 <select
                   id="corrections-page-size"
                   value={pageSize}
                   onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                  className="input h-8 text-caption-1"
+                  className="select h-8 w-auto min-w-[4.5rem] text-caption-1 shrink-0"
                 >
                   {[25, 50, 100, 200].map((size) => (
                     <option key={size} value={size}>
@@ -1789,7 +1789,7 @@ const AttendanceCorrections = ({ showMessage }) => {
                   Page {page} of {totalPages}
                 </span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1">
                 <button
                   type="button"
                   onClick={() => handlePageChange(page - 1)}

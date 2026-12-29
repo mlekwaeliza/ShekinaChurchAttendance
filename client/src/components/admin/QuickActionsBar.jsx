@@ -50,7 +50,7 @@ const QuickActionsBar = ({
         </select>
       </div>
       <div
-        className="grid min-w-0 grid-cols-2 gap-2 lg:flex lg:flex-wrap lg:justify-end"
+        className="grid min-w-0 grid-cols-1 gap-2 min-[360px]:grid-cols-2 lg:flex lg:flex-wrap lg:justify-end"
         aria-label="Quick actions"
       >
         {actions.map(({ label, icon: Icon, onClick }, index) => (
@@ -61,7 +61,7 @@ const QuickActionsBar = ({
             className={`${index === 0 ? 'btn-primary' : 'btn-secondary'} focus-ring min-h-[42px] min-w-0 justify-start px-3 text-left`}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="break-words leading-snug">{label}</span>
+            <span className="min-w-0 break-words leading-snug">{label}</span>
           </button>
         ))}
       </div>

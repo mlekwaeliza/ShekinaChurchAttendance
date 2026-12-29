@@ -98,21 +98,21 @@ const STATUS_TONE = {
 const KpiCard = ({ label, value, prev, diff, pctChg, status, icon: Icon }) => {
   const tone = STATUS_TONE[status] || STATUS_TONE.below;
   return (
-    <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card hover:shadow-card transition-shadow">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-caption-2 font-semibold text-tertiary-label tracking-wider">
+    <div className="min-w-0 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-secondary-system-grouped-background p-4 shadow-card hover:shadow-card transition-shadow">
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <span className="min-w-0 break-words text-caption-2 font-semibold text-tertiary-label tracking-wider">
           {label}
         </span>
-        {Icon && <Icon className={`w-4 h-4 ${tone.icon}`} />}
+        {Icon && <Icon className={`w-4 h-4 shrink-0 ${tone.icon}`} />}
       </div>
-      <p className={`text-title-2 font-semibold ${tone.value}`}>{value}</p>
-      <div className="flex items-center gap-2 mt-1.5 text-caption-2">
+      <p className={`break-words text-title-2 font-semibold ${tone.value}`}>{value}</p>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5 text-caption-2">
         {diff !== undefined && (
           <span
             className={`flex items-center gap-0.5 font-semibold ${diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}
           >
-            {diff >= 0 ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />}
-            {R(diff)} ({pctChg || '0%'})
+            {diff >= 0 ? <ArrowUp className="w-3 h-3 shrink-0" /> : <ArrowDown className="w-3 h-3 shrink-0" />}
+            <span className="min-w-0 break-words">{R(diff)} ({pctChg || '0%'})</span>
           </span>
         )}
         {prev !== undefined && <span className="text-tertiary-label">prev: {prev}</span>}
@@ -382,7 +382,7 @@ const ExecutiveComparison = () => {
           {view === 'summary' && (
             <div className="space-y-4">
               {/* Executive KPI Cards — 6 meaningful metrics */}
-              <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
                 <KpiCard
                   label="Church Health"
                   value={`${kpis?.church_health_score || 0}%`}
