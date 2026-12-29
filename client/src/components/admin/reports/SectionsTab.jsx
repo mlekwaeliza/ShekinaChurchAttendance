@@ -769,7 +769,7 @@ const SectionsTab = ({ data, actions }) => {
         <>
           {/* Key Highlights — 4 primary KPIs, 3 secondary on toggle */}
           <div className="space-y-2">
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4 gap-3">
               <div className={`rounded-2xl border p-4 shadow-card ${healthColor}`}>
                 <p className="text-caption-2 font-semibold text-secondary-label/80">
                   Roster Health
@@ -997,7 +997,7 @@ const SectionsTab = ({ data, actions }) => {
                     <button
                       type="button"
                       onClick={() => toggleSection(section.id || section.name)}
-                      className="w-full p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-left hover:bg-system-grouped-background/60 dark:hover:bg-white/[0.03] transition-colors"
+                      className="w-full p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4 text-left hover:bg-system-grouped-background/60 dark:hover:bg-white/[0.03] transition-colors"
                     >
                       <div className="flex items-start gap-3 min-w-0">
                         <div className="w-11 h-11 rounded-xl bg-primary-500/15 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 flex items-center justify-center font-semibold shrink-0">
@@ -1027,7 +1027,7 @@ const SectionsTab = ({ data, actions }) => {
                           </p>
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 lg:min-w-[560px]">
+                      <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5 xl:min-w-[480px]">
                         <MiniMetric
                           label="Health"
                           value={item.sectionHealthScore}
@@ -1443,7 +1443,7 @@ const SectionsTab = ({ data, actions }) => {
 
           {/* Roster Rankings Table — core columns by default, toggle for extras */}
           <div className="rounded-2xl bg-secondary-system-grouped-background border border-black/[0.06] dark:border-white/[0.08] shadow-card overflow-hidden">
-            <div className="p-4 border-b border-separator/60 dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-system-grouped-background/60 dark:bg-white/[0.04]">
+            <div className="p-4 border-b border-separator/60 dark:border-white/[0.08] flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-system-grouped-background/60 dark:bg-white/[0.04]">
               <div>
                 <h3 className="text-footnote font-semibold text-label">
                   Roster Rankings & Comparisons
@@ -1456,10 +1456,10 @@ const SectionsTab = ({ data, actions }) => {
                   (members, leaders, AI insights, follow-up).
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <button
                   onClick={() => setShowAllColumns(!showAllColumns)}
-                  className="text-caption-2 font-semibold text-primary-700 dark:text-primary-300 hover:underline flex items-center gap-1"
+                  className="text-caption-2 font-semibold text-primary-700 dark:text-primary-300 hover:underline flex shrink-0 items-center gap-1"
                 >
                   {showAllColumns ? (
                     <ChevronUp className="w-3 h-3" />
@@ -1468,7 +1468,7 @@ const SectionsTab = ({ data, actions }) => {
                   )}
                   {showAllColumns ? 'Fewer columns' : 'All columns'}
                 </button>
-                <div className="relative w-full md:w-64">
+                <div className="relative min-w-0 flex-1 min-[480px]:min-w-[12rem] xl:w-64">
                   <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-tertiary-label" />
                   <input
                     type="text"
@@ -1680,7 +1680,7 @@ const SectionsTab = ({ data, actions }) => {
               <Badge variant="danger">{absentStreaks.length} Total Absentees</Badge>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
               {/* 1 Week Streak */}
               <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-system-fill/20 p-3 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
